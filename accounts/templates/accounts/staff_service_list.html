@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    لیست سرویس های ارائه شده
+{% endblock title %}
+
+{% block content %}
+    <div class="container" style="margin-top: 50px;">
+        <div class="row" style="margin-bottom: 20px;">
+            <div class="col-md-12" style="text-align: center;">
+                <h3>لیست سرویس های ارائه شده</h3>
+                
+                {% for service in services  %}
+                    <h4>{{ service.service_type }}نوع سرویس</h4>
+                    <p>{{ service.assigned_to }} اختصاص داده شده به</p>
+                    <p>{{ service.requested_at }}روز درخواست</p>
+                    <p>{{ service.completed_at }}کامل شده در:</p>
+                    <p>{{ service.done}}وضعیت</p>
+                    <a href="{% url "staff_service_update" %}">ویرایش</a>
+                    
+                {% endfor %}
+                    
+            </div>
+        </div>
+    </div>
+{% endblock content %}

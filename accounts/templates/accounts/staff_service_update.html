@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}ویرایش خدمات{% endblock title %}
+{% block content %}
+    <div class="container" style="margin-top: 50px;">
+        <div class="row" style="margin-bottom: 20px;">
+            <div class="col-md-12" style="text-align: center;">
+                <h3>ویرایش خدمات</h3>
+                <form method="post" action="{% url 'update_service' service.id %}">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit">ثبت</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+{% endblock content %}

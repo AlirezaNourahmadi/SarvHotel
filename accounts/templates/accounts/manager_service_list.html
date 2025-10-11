@@ -13,36 +13,41 @@
             <th>توضیحات</th>
             <th>وضعیت</th>
             <th>تاریخ ثبت</th>
+            <th></th>
         </tr>
     </thead>
     <tbody>
         {% for service in services %}
             <tr>
                 <td>{{ service.room.title }}</td>
-                <td>{{service.assigned_to}}</td>
+                <td>{{ service.assigned_to }}</td>
                 <td>{{ service.service_type }}</td>
                 <td>{{ service.description }}</td>
                 <td>
-                    {% if service.done == False %}
+                    {% if not service.done %}
                         در حال انجام
-                    {% elif service.done == True %}
+                    {% else %}
                         انجام شده
                     {% endif %}
                 </td>
                 <td>{{ service.requested_at|date:"Y-m-d H:i" }}</td>
                 <td>
-                    <a href="{% url 'manager_service_detail' service.id %}" class="btn btn-primary">مشاهده</a>
+                    <a href="{% url 'manager_service_detail' service.id %}" class="btn btn-primary btn-sm">مشاهده</a>
+                </td>
             </tr>
         {% empty %}
             <tr>
-                <td colspan="5">هیچ خدمتی ثبت نشده است.</td>
-            </tr>
-            <tr>
-                <td colspan="5" class="text-center">
-                    <a href="{% url 'manager_service_add' %}" class="btn btn-primary mt-3">افزودن خدمت جدید</a>
-                </td>
+                <td colspan="7" class="text-center">هیچ خدمتی ثبت نشده است.</td>
             </tr>
         {% endfor %}
     </tbody>
 </table>
+
+<!-- Create Service Button (below the table) -->
+<div class="mt-3 text-end">
+    <a href="{% url 'manager_service_add' %}" class="btn btn-success">
+        + افزودن خدمت جدید
+    </a>
+</div>
+
 {% endblock content %}
