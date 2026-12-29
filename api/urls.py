@@ -1,0 +1,17 @@
+from django.urls import path
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
+from rest_framework.routers import DefaultRouter
+from rest_framework_simplejwt.views import TokenBlacklistView, TokenObtainPairView, TokenRefreshView
+
+from .views import Registration, RoomDirectory
+
+router = DefaultRouter()
+router.register("rooms", RoomDirectory)
+urlpatterns = router.urls + [
+    path("register/", Registration.as_view(), name="api-register"),
+    path("token/", TokenObtainPairView.as_view(), name="token-pair"),
+    path("token/refresh/", TokenRefreshView.as_view(), name="token-refresh"),
+    path("token/logout/", TokenBlacklistView.as_view(), name="token-logout"),
+    path("schema/", SpectacularAPIView.as_view(), name="schema"),
+    path("docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="api-docs"),
+]
