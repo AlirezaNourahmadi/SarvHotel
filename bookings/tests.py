@@ -37,3 +37,32 @@ class ReservationTests(TestCase):
         cancel(guest, booking.pk)
         payment.refresh_from_db()
         reserve(guest, room.pk, arrival, departure)
+
+
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
+from unittest import skipUnless
+from django.db import connection, connections
+from django.test import TransactionTestCase
+
+
+@skipUnless(connection.vendor == "postgresql", "Requires PostgreSQL row locking")
+class ConcurrentReservationTests(TransactionTestCase):
+    def test_only_one_guest_secures_room(self):
+        guests = [Guest.objects.create_user(username=f"guest{i}") for i in range(2)]
+        room = Room.objects.create(room_type="suite_city")
+        start = Barrier(2)
+
+        def compete(guest):
+            try:
+                start.wait(timeout=5)
+                reserve(guest, room.pk, date(2090, 3, 1), date(2090, 3, 2))
+                return True
+            except ValidationError:
+                return False
+            finally:
+                connections.close_all()
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            self.assertCountEqual(pool.map(compete, guests), [True, False])
+        self.assertEqual(room.booking_set.count(), 1)
