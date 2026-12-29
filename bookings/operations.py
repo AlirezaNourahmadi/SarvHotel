@@ -10,13 +10,23 @@ from .models import Booking
 
 
 @transaction.atomic
-def reserve(guest, room_id, arrival, departure):
+def reserve(
+    guest, room_id, arrival, departure, *, adults=1, children=0, expected_rate=None
+):
     room = Room.objects.select_for_update().get(pk=room_id)
     if (
         arrival < timezone.localdate(timezone=ZoneInfo("Asia/Tehran"))
         or departure <= arrival
     ):
         raise ValidationError("تاریخ رزرو معتبر نیست.")
+    if (
+        adults < 1
+        or children < 0
+        or adults + children > (room.capacity if room.capacity is not None else 1)
+    ):
+        raise ValidationError("تعداد مهمانان بیشتر از ظرفیت اتاق است.")
+    if expected_rate is not None and expected_rate != room.price_per_night:
+        raise ValidationError("قیمت اتاق تغییر کرده است. دوباره جستجو کنید.")
     overlaps = Booking.objects.filter(
         room=room,
         cancelled_at__isnull=True,
@@ -31,6 +41,8 @@ def reserve(guest, room_id, arrival, departure):
     total = None if rate is None else rate * (departure - arrival).days
     return Booking.objects.create(
         quoted_total_toman=total,
+        adults=adults,
+        children=children,
         guest=guest,
         room=room,
         check_in=arrival,

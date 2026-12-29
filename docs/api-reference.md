@@ -19,6 +19,7 @@ Use the schema or Swagger UI for request bodies, response fields and token input
 | PATCH | `/api/v1/management/amenities/{id}/` | management_amenities_partial_update | 200 |
 | DELETE | `/api/v1/management/amenities/{id}/` | management_amenities_destroy | 204 |
 | GET | `/api/v1/management/dashboard/` | management_dashboard_retrieve | 200 |
+| GET | `/api/v1/management/dashboard/records/` | management_dashboard_records_list | 200 |
 | GET | `/api/v1/management/images/` | management_images_list | 200 |
 | POST | `/api/v1/management/images/` | management_images_create | 201 |
 | GET | `/api/v1/management/images/{id}/` | management_images_retrieve | 200 |

@@ -9,6 +9,12 @@ from rooms.models import Amenity, Room, RoomImage
 
 
 class RoomImageSerializer(serializers.ModelSerializer):
+    image = serializers.SerializerMethodField()
+
+    def get_image(self, obj) -> str:
+        from django.urls import reverse
+        return reverse("room-photo",kwargs={"pk":obj.pk})
+
     class Meta:
         model = RoomImage
         fields = ("id", "image", "caption")
@@ -83,11 +89,29 @@ class RoomPhotoInput(serializers.ModelSerializer):
 
 
 class AvailabilityQuery(serializers.Serializer):
+    adults = serializers.IntegerField(min_value=1, max_value=20, required=False)
+    children = serializers.IntegerField(min_value=0, max_value=20, required=False)
+    price_min = serializers.IntegerField(min_value=0, required=False)
+    price_max = serializers.IntegerField(min_value=0, required=False)
+    room_type = serializers.ListField(
+        child=serializers.ChoiceField(choices=Room.ROOM_TYPES),
+        required=False,
+        max_length=10,
+    )
+    amenities = serializers.ListField(
+        child=serializers.IntegerField(min_value=1), required=False, max_length=32
+    )
+    sort = serializers.ChoiceField(
+        choices=["price", "-price", "capacity"], required=False
+    )
+
     arrival = serializers.DateField(required=False)
     departure = serializers.DateField(required=False)
     capacity = serializers.IntegerField(min_value=1, required=False)
 
     def validate(self, attrs):
+        if attrs.get("price_min", 0) > attrs.get("price_max", float("inf")):
+            raise serializers.ValidationError("حداقل قیمت باید کمتر از حداکثر باشد.")
         start, end = attrs.get("arrival"), attrs.get("departure")
         if bool(start) != bool(end) or (start and start >= end):
             raise serializers.ValidationError(

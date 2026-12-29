@@ -1093,6 +1093,86 @@ paths:
   /api/v1/rooms/:
     get:
       operationId: rooms_list
+      parameters:
+      - in: query
+        name: adults
+        schema:
+          type: integer
+          maximum: 20
+          minimum: 1
+      - in: query
+        name: amenities
+        schema:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+          maxItems: 32
+      - in: query
+        name: arrival
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: capacity
+        schema:
+          type: integer
+          minimum: 1
+      - in: query
+        name: children
+        schema:
+          type: integer
+          maximum: 20
+          minimum: 0
+      - in: query
+        name: departure
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: price_max
+        schema:
+          type: integer
+          minimum: 0
+      - in: query
+        name: price_min
+        schema:
+          type: integer
+          minimum: 0
+      - in: query
+        name: room_type
+        schema:
+          type: array
+          items:
+            enum:
+            - lux_double
+            - suite_city
+            - single_modern
+            - royal_king
+            - junior_suite
+            - family_suite
+            type: string
+            description: |-
+              * `lux_double` - اتاق دبل لوکس
+              * `suite_city` - سوییت با منظره شهر
+              * `single_modern` - اتاق سینگل مدرن
+              * `royal_king` - رویال کینگ
+              * `junior_suite` - جونیور سوییت
+              * `family_suite` - سوییت خانوادگی
+          maxItems: 10
+      - in: query
+        name: sort
+        schema:
+          enum:
+          - price
+          - -price
+          - capacity
+          type: string
+          minLength: 1
+        description: |-
+          * `price` - price
+          * `-price` - -price
+          * `capacity` - capacity
       tags:
       - rooms
       security:
@@ -1522,6 +1602,20 @@ components:
           readOnly: true
         room:
           type: integer
+        adults:
+          type: integer
+          maximum: 20
+          minimum: 1
+          default: 1
+        children:
+          type: integer
+          maximum: 20
+          minimum: 0
+          default: 0
+        expected_rate:
+          type: integer
+          minimum: 0
+          writeOnly: true
         check_in:
           type: string
           format: date
@@ -2054,7 +2148,7 @@ components:
           readOnly: true
         image:
           type: string
-          format: uri
+          readOnly: true
         caption:
           type: string
           maxLength: 255

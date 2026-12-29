@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from django.http import FileResponse
 from django.shortcuts import get_object_or_404
 from rest_framework import permissions, viewsets
@@ -14,6 +15,10 @@ from .serializers import (
 )
 
 
+
+
+
+@extend_schema_view(list=extend_schema(parameters=[AvailabilityQuery]))
 class RoomDirectory(viewsets.ReadOnlyModelViewSet):
     queryset = Room.objects.prefetch_related("amenities", "images").order_by("id")
     serializer_class = RoomSerializer
@@ -26,6 +31,26 @@ class RoomDirectory(viewsets.ReadOnlyModelViewSet):
         form = AvailabilityQuery(data=self.request.query_params)
         form.is_valid(raise_exception=True)
         filters = form.validated_data
+        rows = rows.filter(is_available=True)
+        if "adults" in filters or "children" in filters:
+            rows = rows.filter(
+                capacity__gte=filters.get("adults", 1) + filters.get("children", 0)
+            )
+        if "room_type" in filters:
+            rows = rows.filter(room_type__in=filters["room_type"])
+        if "price_min" in filters:
+            rows = rows.filter(price_per_night__gte=filters["price_min"])
+        if "price_max" in filters:
+            rows = rows.filter(price_per_night__lte=filters["price_max"])
+        for amenity in set(filters.get("amenities", [])):
+            rows = rows.filter(amenities__pk=amenity)
+        if "sort" in filters:
+            order = {
+                "price": "price_per_night",
+                "-price": "-price_per_night",
+                "capacity": "-capacity",
+            }
+            rows = rows.order_by(order[filters["sort"]], "pk")
         if "capacity" in filters:
             rows = rows.filter(capacity__gte=filters["capacity"])
         if "arrival" in filters:

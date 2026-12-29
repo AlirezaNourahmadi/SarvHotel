@@ -5,6 +5,8 @@ from rooms.models import Room
 
 
 class Booking(models.Model):
+    adults = models.PositiveSmallIntegerField(default=1)
+    children = models.PositiveSmallIntegerField(default=0)
     guest = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     room = models.ForeignKey(Room, on_delete=models.PROTECT)
     check_in = models.DateField()

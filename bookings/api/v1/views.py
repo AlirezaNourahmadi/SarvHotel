@@ -31,7 +31,13 @@ class GuestBookings(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
         data = serializer.validated_data
         try:
             serializer.instance = reserve(
-                self.request.user, data["room"].pk, data["check_in"], data["check_out"]
+                self.request.user,
+                data["room"].pk,
+                data["check_in"],
+                data["check_out"],
+                adults=data["adults"],
+                children=data["children"],
+                expected_rate=data.get("expected_rate"),
             )
         except DomainError as exc:
             raise serializers.ValidationError(exc.messages) from exc

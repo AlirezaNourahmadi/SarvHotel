@@ -42,7 +42,7 @@ Guest -> Permission [label="user_permissions (many:many)"];
 RoleChange [label="RoleChange\nid PK\nactor FK\naccount FK\nprevious\nrole\nrecorded_at"];
 RoleChange -> Guest [label="actor (many:1)"];
 RoleChange -> Guest [label="account (many:1)"];
-Booking [label="Booking\nid PK\nguest FK\nroom FK\ncheck_in\ncheck_out\ncancelled_at\nquoted_total_toman\narrived_at\ndeparted_at\ncreated_at"];
+Booking [label="Booking\nid PK\nadults\nchildren\nguest FK\nroom FK\ncheck_in\ncheck_out\ncancelled_at\nquoted_total_toman\narrived_at\ndeparted_at\ncreated_at"];
 Booking -> Guest [label="guest (many:1)"];
 Booking -> Room [label="room (many:1)"];
 }

@@ -5,6 +5,11 @@ from bookings.models import Booking
 
 
 class BookingSerializer(serializers.ModelSerializer):
+    adults = serializers.IntegerField(default=1, min_value=1, max_value=20)
+    children = serializers.IntegerField(default=0, min_value=0, max_value=20)
+    expected_rate = serializers.IntegerField(
+        required=False, write_only=True, min_value=0
+    )
     simulated_state = serializers.CharField(
         source="simulatedpayment.state", read_only=True, default=None
     )
@@ -18,6 +23,9 @@ class BookingSerializer(serializers.ModelSerializer):
             "id",
             "guest",
             "room",
+            "adults",
+            "children",
+            "expected_rate",
             "check_in",
             "check_out",
             "cancelled_at",
