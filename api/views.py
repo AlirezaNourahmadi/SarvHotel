@@ -4,10 +4,33 @@ from rooms.models import Room
 from .serializers import RegisterSerializer, RoomSerializer
 
 
+from .availability import AvailabilityQuery
+
+
 class RoomDirectory(viewsets.ReadOnlyModelViewSet):
     queryset = Room.objects.prefetch_related("amenities", "images").order_by("id")
     serializer_class = RoomSerializer
     permission_classes = [permissions.AllowAny]
+
+    def get_queryset(self):
+        rows = super().get_queryset()
+        if self.action != "list":
+            return rows
+        form = AvailabilityQuery(data=self.request.query_params)
+        form.is_valid(raise_exception=True)
+        filters = form.validated_data
+        if "capacity" in filters:
+            rows = rows.filter(capacity__gte=filters["capacity"])
+        if "arrival" in filters:
+            conflicts = Booking.objects.filter(
+                cancelled_at__isnull=True,
+                check_in__lt=filters["departure"],
+                check_out__gt=filters["arrival"],
+            )
+            rows = rows.filter(is_available=True).exclude(
+                pk__in=conflicts.values("room_id")
+            )
+        return rows
 
 
 class Registration(generics.CreateAPIView):
@@ -31,12 +54,18 @@ class GuestBookings(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
     def get_queryset(self):
         if not self.request.user.is_authenticated:
             return Booking.objects.none()
-        return Booking.objects.filter(guest=self.request.user).order_by("-created_at")
+        return (
+            Booking.objects.select_related("simulatedpayment", "room")
+            .filter(guest=self.request.user)
+            .order_by("-created_at")
+        )
 
     def perform_create(self, serializer):
         data = serializer.validated_data
         try:
-            serializer.instance = reserve(self.request.user, data["room"].pk, data["check_in"], data["check_out"])
+            serializer.instance = reserve(
+                self.request.user, data["room"].pk, data["check_in"], data["check_out"]
+            )
         except DomainError as exc:
             raise serializers.ValidationError(exc.messages) from exc
 

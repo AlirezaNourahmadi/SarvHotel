@@ -102,6 +102,12 @@ def room_update_view(request, pk):
 def room_delete_view(request, pk):
     room = get_object_or_404(Room, pk=pk)
     if request.method == 'POST':
-        room.delete()
+        from django.db.models.deletion import ProtectedError
+        from django.contrib import messages
+        try:
+            room.delete()
+        except ProtectedError:
+            messages.error(request, "این اتاق دارای سوابق رزرو است.")
+            return redirect("room_detail", pk=room.pk)
         return redirect('room_list')
     return render(request, 'rooms/room_confirm_delete.html', {'room': room})

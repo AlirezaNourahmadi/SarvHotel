@@ -23,6 +23,7 @@ class Room(models.Model):
     size = models.IntegerField(help_text="متراژ بر حسب متر مربع", null=True, blank=True)
     capacity = models.IntegerField(null=True, blank=True, help_text="حداکثر تعداد نفرات")
     view = models.CharField(max_length=100, null=True, blank=True)
+    demo_photo = models.CharField(max_length=100, blank=True, editable=False)
     description = models.TextField(null=True, blank=True)
     price_per_night = models.IntegerField(null=True, blank=True, help_text="قیمت هر شب به تومان")
     features = models.TextField(null=True, blank=True)  # JSON یا String ساده

@@ -34,8 +34,11 @@ def staff_dashboard_view(request):
 
         # رزروهای امروز
         bookings = Booking.objects.filter(
-            check_in__lte=today, check_out__gte=today
+            check_in__lte=today, check_out__gt=today, cancelled_at__isnull=True, departed_at__isnull=True
         ).select_related('room', 'guest')
+
+        if not (request.user.is_manager or request.user.groups.filter(name="receptionists").exists()):
+            bookings = Booking.objects.none()
 
         # سرویس‌های اختصاص‌یافته به کاربر لاگین‌شده
         assigned_services = Service.objects.filter(

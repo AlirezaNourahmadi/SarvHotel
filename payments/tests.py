@@ -29,12 +29,19 @@ class SimulationTests(TestCase):
                 self.assertEqual(response.status_code, 200, response.data)
                 self.assertEqual(response.data["amount_toman"], 15000000)
         for repeat in range(2):
-            self.assertEqual(self.api.post(f"/api/v1/bookings/{self.booking.pk}/cancel/").status_code, 200)
+            self.assertEqual(
+                self.api.post(
+                    f"/api/v1/bookings/{self.booking.pk}/cancel/"
+                ).status_code,
+                200,
+            )
         self.assertEqual(SimulatedPayment.objects.get().state, "refunded")
         self.assertEqual(SimulationEvent.objects.count(), 4)
 
     def test_foreign_booking_unavailable(self):
         self.api.force_authenticate(Guest.objects.create_user(username="other"))
-        result = self.api.post(self.url, {"request_id": str(uuid4()), "outcome": "paid"})
+        result = self.api.post(
+            self.url, {"request_id": str(uuid4()), "outcome": "paid"}
+        )
         self.assertEqual(result.status_code, 404)
         self.assertFalse(SimulationEvent.objects.exists())

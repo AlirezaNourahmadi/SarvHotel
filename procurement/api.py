@@ -9,7 +9,14 @@ from .models import PurchaseOrder
 class OrderSerializer(serializers.ModelSerializer):
     class Meta:
         model = PurchaseOrder
-        fields = ("id", "supplier", "description", "amount_toman", "status", "created_at")
+        fields = (
+            "id",
+            "supplier",
+            "description",
+            "amount_toman",
+            "status",
+            "created_at",
+        )
         read_only_fields = ("status", "created_at")
 
 
@@ -39,6 +46,7 @@ class PurchaseOrders(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
         order = self.get_queryset().select_for_update().filter(pk=pk).first()
         if order is None:
             from rest_framework.exceptions import NotFound
+
             raise NotFound()
         states = PurchaseOrder.Status
         desired = request.data.get("status")
@@ -51,8 +59,11 @@ class PurchaseOrders(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
         else:
             raise serializers.ValidationError({"status": "Unknown transition."})
         if order.status != desired:
-            following = {states.ISSUED: states.ACCEPTED, states.ACCEPTED: states.DELIVERED,
-                         states.DELIVERED: states.RECEIVED}
+            following = {
+                states.ISSUED: states.ACCEPTED,
+                states.ACCEPTED: states.DELIVERED,
+                states.DELIVERED: states.RECEIVED,
+            }
             if following.get(order.status) != desired:
                 raise serializers.ValidationError({"status": "Invalid transition."})
             order.status = desired

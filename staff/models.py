@@ -4,6 +4,10 @@ from django.db import models
 
 
 class Staff(models.Model):
+    account = models.OneToOneField(
+        "accounts.Guest", null=True, blank=True, on_delete=models.SET_NULL
+    )
+
     ROLE_CHOICES = [
         ("RCPT", "Receptionist"),
         ("CLNR", "Cleaner"),
@@ -17,8 +21,7 @@ class Staff(models.Model):
     phone_number = models.CharField(max_length=15)
     email = models.EmailField(unique=True)
     hire_date = models.DateField()
-    
-    
+
     def __str__(self):
         return f"{self.first_name}  {self.last_name} - {self.get_role_display()}"
 
@@ -26,10 +29,18 @@ class Staff(models.Model):
 class WorkTask(models.Model):
     title = models.CharField(max_length=140)
     description = models.TextField()
-    assignee = models.ForeignKey("accounts.Guest", on_delete=models.PROTECT, related_name="assigned_tasks")
-    reviewer = models.ForeignKey("accounts.Guest", on_delete=models.PROTECT, related_name="review_tasks")
+    assignee = models.ForeignKey(
+        "accounts.Guest", on_delete=models.PROTECT, related_name="assigned_tasks"
+    )
+    reviewer = models.ForeignKey(
+        "accounts.Guest", on_delete=models.PROTECT, related_name="review_tasks"
+    )
     due_at = models.DateTimeField()
-    state = models.CharField(max_length=12, choices=[(v,v) for v in ("assigned","submitted","returned","approved")], default="assigned")
+    state = models.CharField(
+        max_length=12,
+        choices=[(v, v) for v in ("assigned", "submitted", "returned", "approved")],
+        default="assigned",
+    )
 
 
 class TaskEvent(models.Model):
@@ -38,3 +49,27 @@ class TaskEvent(models.Model):
     action = models.CharField(max_length=20)
     note = models.CharField(max_length=1000, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class TaskNotice(models.Model):
+    task = models.ForeignKey(WorkTask, on_delete=models.PROTECT)
+    recipient = models.ForeignKey("accounts.Guest", on_delete=models.PROTECT)
+    kind = models.CharField(
+        max_length=12, choices=[("reminder", "Reminder"), ("escalation", "Escalation")]
+    )
+    due_at = models.DateTimeField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["task", "recipient", "kind", "due_at"],
+                name="unique_task_notice",
+            )
+        ]
+
+
+class HotelRole(models.Model):
+    code = models.SlugField(unique=True)
+    name = models.CharField(max_length=100)
+    responsibilities = models.TextField()

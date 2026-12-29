@@ -151,3 +151,14 @@ REST_FRAMEWORK = {
 }
 SIMPLE_JWT = {"ROTATE_REFRESH_TOKENS": True, "BLACKLIST_AFTER_ROTATION": True}
 SPECTACULAR_SETTINGS = {"TITLE": "Hotel API", "VERSION": "1.0", "SERVE_INCLUDE_SCHEMA": False}
+
+REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = {"sign_in":"20/min","reset":"5/min"}
+SIMPLE_JWT.update({"CHECK_REVOKE_TOKEN": True, "ISSUER": "sarv-house", "AUDIENCE": "sarv-hotel-api"})
+PASSWORD_RESET_TIMEOUT = 1800
+PUBLIC_WEB_ORIGIN = os.environ.get("PUBLIC_WEB_ORIGIN", "http://localhost:13000")
+EMAIL_BACKEND = os.environ.get("DJANGO_EMAIL_BACKEND", "django.core.mail.backends.locmem.EmailBackend")
+
+CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL", "amqp://guest:guest@localhost:5672//")
+CELERY_WORKER_PREFETCH_MULTIPLIER = 1
+CELERY_TASK_IGNORE_RESULT = True
+CELERY_BEAT_SCHEDULE = {"refresh-task-reminders":{"task":"staff.tasks.refresh_due_notices","schedule":300.0}}

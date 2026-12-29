@@ -10,8 +10,8 @@
     <ul>
       {% for booking in bookings %}
         <li>
-          <a href="{% url 'booking_detail' booking.id %}">اتاق {{ booking.room.number }} - {{ booking.check_in }} تا {{ booking.check_out }}</a>
-          | <a href="{% url 'cancel_booking' booking.id %}">لغو</a>
+          <a href="{% url 'booking_detail' booking.id %}">اتاق {{ booking.room }} - {{ booking.check_in }} تا {{ booking.check_out }}</a>
+          {% if booking.cancelled_at %}لغو شده{% else %}| <a href="{% url 'cancel_booking' booking.id %}">لغو</a>{% endif %}
         </li>
       {% endfor %}
     </ul>

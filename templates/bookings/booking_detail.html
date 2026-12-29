@@ -7,13 +7,13 @@
   <h2>جزئیات رزرو</h2>
 
   <p>
-    <strong>اتاق:</strong> {{ booking.room.number }}
+    <strong>اتاق:</strong> {{ booking.room }}
   </p>
   <p>
     <strong>نوع اتاق:</strong> {{ booking.room.get_room_type_display }}
   </p>
   <p>
-    <strong>قیمت:</strong> {{ booking.room.price_per_night }} تومان
+    <strong>قیمت:</strong> {{ booking.quoted_total_toman|default_if_none:"نامشخص" }} تومان
   </p>
   <p>
     <strong>تاریخ ورود:</strong> {{ booking.check_in }}
@@ -24,10 +24,9 @@
   <p>
     <strong>تاریخ رزرو:</strong> {{ booking.created_at }}
   </p>
-  {% if not booking.payment %}
-    <a href="{% url 'make_payment' booking.id %}"><button>پرداخت</button></a>
-  {% else %}
-    <p style="color:green;">✅ این رزرو پرداخت شده است.</p>
-  {% endif %}
+  {% if booking.cancelled_at %}<p>رزرو لغو شده است.</p>{% endif %}
+  {% if booking.payment %}<p>سابقه پرداخت قبلی موجود است.</p>{% endif %}
+  {% if booking.simulatedpayment %}<p>وضعیت آزمایشی: {{ booking.simulatedpayment.state }}</p>{% endif %}
+  {% if not booking.cancelled_at and not booking.payment %}<a href="{% url 'make_payment' booking.id %}">پرداخت آزمایشی</a>{% endif %}
   <a href="{% url 'my_bookings' %}">← بازگشت به رزروهای من</a>
 {% endblock %}

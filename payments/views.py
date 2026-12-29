@@ -18,4 +18,8 @@ def payment_view(request, booking_id):
         except ValidationError as exc:
             error = " ".join(exc.messages)
     payment = SimulatedPayment.objects.filter(booking=booking).first()
-    return render(request, "payments/payment_form.html", {"booking": booking, "payment": payment, "error": error})
+    return render(
+        request,
+        "payments/payment_form.html",
+        {"booking": booking, "payment": payment, "error": error},
+    )
