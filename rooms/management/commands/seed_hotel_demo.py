@@ -5,7 +5,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
 from accounts.models import Guest
-from rooms.models import Room
+from rooms.models import Room, Amenity
 from procurement.models import Supplier
 from staff.models import WorkTask, TaskEvent, HotelRole
 
@@ -28,9 +28,52 @@ class Command(BaseCommand):
                     "capacity": capacity,
                 },
             )
-            if not room.demo_photo:
-                room.demo_photo = "/bedroom.jpg"
-                room.save(update_fields=["demo_photo"])
+            details = {
+                "lux_double": (
+                    "sarv",
+                    32,
+                    "یک تخت دبل",
+                    "حیاط مرکزی",
+                    "اتاقی دنج برای دو نفر، با نور صبح و چشم‌انداز حیاط مرکزی.",
+                    ["Wi-Fi", "AC", "Safe"],
+                ),
+                "junior_suite": (
+                    "anar",
+                    48,
+                    "دبل و مبل تخت‌خواب‌شو",
+                    "باغ",
+                    "نشیمن خصوصی کنار پنجره و فضایی آرام برای استراحت یا مطالعه.",
+                    ["Wi-Fi", "AC", "Minibar", "Balcony"],
+                ),
+                "family_suite": (
+                    "narenj",
+                    68,
+                    "دو تخت دبل",
+                    "شهر",
+                    "دو فضای خواب و نشیمن خانوادگی برای اقامت‌های طولانی‌تر.",
+                    ["Wi-Fi", "AC", "Minibar", "Safe", "Balcony"],
+                ),
+            }
+            slug, size, bed, view, description, features = details[category]
+            if room.demo_photo in ("", "/bedroom.jpg"):
+                room.demo_photo = f"/{slug}.jpg"
+                room.size = room.size or size
+                room.view = room.view or view
+                room.description = room.description or description
+                if room.bed_type == "اتاق سینگل مدرن":
+                    room.bed_type = bed
+                room.save(
+                    update_fields=[
+                        "demo_photo",
+                        "size",
+                        "view",
+                        "description",
+                        "bed_type",
+                    ]
+                )
+                for feature in features:
+                    amenity, _ = Amenity.objects.get_or_create(name=feature)
+                    room.amenities.add(amenity)
         duties = {
             "manager": (
                 "Hotel manager",
