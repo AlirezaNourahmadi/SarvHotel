@@ -1,0 +1,22 @@
+name: Hotel checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure isolated test services
+        run: |
+          echo "DJANGO_SECRET_KEY=$(openssl rand -hex 48)" >> "$GITHUB_ENV"
+          echo "HOTEL_DB_PASSWORD=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+      - run: docker compose up --build -d
+      - run: curl --retry 30 --retry-connrefused --retry-all-errors --retry-delay 2 -fsS http://localhost:18080/api/v1/rooms/
+      - run: docker compose exec -T api python manage.py test
+      - run: docker compose exec -T api python manage.py makemigrations --dry-run --check
+      - run: docker compose exec -T api python manage.py spectacular --validate --file /tmp/openapi.yaml
+      - run: docker compose cp api:/tmp/openapi.yaml /tmp/openapi.yaml && diff -u docs/openapi.yaml /tmp/openapi.yaml
+      - run: curl -fsS http://localhost:13000/ && curl -fsS http://localhost:13000/api/v1/rooms/
+      - if: always()
+        run: docker compose down -v

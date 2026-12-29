@@ -21,3 +21,20 @@ class Staff(models.Model):
     
     def __str__(self):
         return f"{self.first_name}  {self.last_name} - {self.get_role_display()}"
+
+
+class WorkTask(models.Model):
+    title = models.CharField(max_length=140)
+    description = models.TextField()
+    assignee = models.ForeignKey("accounts.Guest", on_delete=models.PROTECT, related_name="assigned_tasks")
+    reviewer = models.ForeignKey("accounts.Guest", on_delete=models.PROTECT, related_name="review_tasks")
+    due_at = models.DateTimeField()
+    state = models.CharField(max_length=12, choices=[(v,v) for v in ("assigned","submitted","returned","approved")], default="assigned")
+
+
+class TaskEvent(models.Model):
+    task = models.ForeignKey(WorkTask, related_name="history", on_delete=models.PROTECT)
+    actor = models.ForeignKey("accounts.Guest", on_delete=models.PROTECT)
+    action = models.CharField(max_length=20)
+    note = models.CharField(max_length=1000, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)

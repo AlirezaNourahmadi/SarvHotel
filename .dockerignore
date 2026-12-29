@@ -1,0 +1,17 @@
+**
+!requirements.txt
+!manage.py
+!HotelMain/**
+!Home/**
+!accounts/**
+!api/**
+!bookings/**
+!payments/**
+!procurement/**
+!reviews/**
+!rooms/**
+!services/**
+!staff/**
+!templates/**
+!static/**
+**/__pycache__/

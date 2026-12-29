@@ -55,8 +55,8 @@ class RoomSerializer(serializers.ModelSerializer):
 class BookingSerializer(serializers.ModelSerializer):
     class Meta:
         model = Booking
-        fields = ("id", "guest", "room", "check_in", "check_out", "cancelled_at", "created_at")
-        read_only_fields = ("guest", "cancelled_at", "created_at")
+        fields = ("id", "guest", "room", "check_in", "check_out", "cancelled_at", "arrived_at", "departed_at", "quoted_total_toman", "created_at")
+        read_only_fields = ("guest", "cancelled_at", "arrived_at", "departed_at", "quoted_total_toman", "created_at")
 
     def validate(self, attrs):
         if attrs["check_in"] < timezone.localdate():

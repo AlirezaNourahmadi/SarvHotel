@@ -1,0 +1,105 @@
+from datetime import timedelta
+from zoneinfo import ZoneInfo
+from django.utils import timezone
+from rest_framework import permissions, serializers, viewsets
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.response import Response
+from drf_spectacular.utils import extend_schema, inline_serializer
+from accounts.models import Guest
+from bookings.models import Booking
+from rooms.models import Room
+from procurement.models import Supplier
+from staff.models import WorkTask, TaskEvent
+from .serializers import RoomSerializer
+
+
+class ManagerOnly(permissions.BasePermission):
+    def has_permission(self, request, view):
+        return request.user.is_authenticated and request.user.is_manager
+
+
+class RoomManagement(viewsets.ModelViewSet):
+    queryset = Room.objects.prefetch_related("amenities","images").order_by("id")
+    serializer_class = RoomSerializer
+    permission_classes = [ManagerOnly]
+    http_method_names = ["get","post","patch","head","options"]
+
+
+class DashboardData(serializers.Serializer):
+    period_days = serializers.IntegerField()
+    arrivals = serializers.IntegerField()
+    departures = serializers.IntegerField()
+    overdue = serializers.IntegerField()
+    approvals = serializers.IntegerField()
+    staff = serializers.ListField()
+    suppliers = serializers.ListField()
+
+
+@extend_schema(responses=DashboardData)
+@api_view(["GET"])
+@permission_classes([ManagerOnly])
+def dashboard(request):
+    period = request.query_params.get("days","1")
+    if period not in ("1","7","30"):
+        raise serializers.ValidationError({"days":"Choose 1, 7 or 30."})
+    now = timezone.now()
+    today = timezone.localdate(now,ZoneInfo("Asia/Tehran"))
+    end = today + timedelta(days=int(period))
+    stays = Booking.objects.filter(cancelled_at__isnull=True)
+    return Response({"period_days":int(period),"arrivals":stays.filter(check_in__gte=today,check_in__lt=end).count(),
+        "departures":stays.filter(check_out__gte=today,check_out__lt=end).count(),
+        "overdue":WorkTask.objects.filter(due_at__lt=now).exclude(state="approved").count(),
+        "approvals":TaskEvent.objects.filter(action="approve",created_at__gte=now-timedelta(days=int(period))).count(),
+        "staff":list(Guest.objects.filter(is_active=True,is_staff=True).values("id","username")),
+        "suppliers":list(Supplier.objects.values("id","company"))})
+
+
+@extend_schema(responses=inline_serializer(name="CurrentAccount",fields={"username":serializers.CharField(),"is_manager":serializers.BooleanField(),"is_staff":serializers.BooleanField(),"is_supplier":serializers.BooleanField()}))
+@api_view(["GET"])
+def current_account(request):
+    u=request.user
+    return Response({"username":u.username,"is_manager":u.is_manager,"is_staff":u.is_staff,"is_supplier":Supplier.objects.filter(account=u).exists()})
+
+
+class AccountSummary(serializers.ModelSerializer):
+    class Meta:
+        model = Guest
+        fields = ["id","username","first_name","last_name","is_staff","is_manager"]
+
+
+class RoleChoice(serializers.Serializer):
+    role=serializers.ChoiceField(choices=["guest","receptionist","cleaner","service_provider","supervisor","manager"])
+
+
+from django.contrib.auth.models import Group
+from django.db import transaction
+from django.shortcuts import get_object_or_404
+from rest_framework.decorators import action
+
+
+class AccountManagement(viewsets.ReadOnlyModelViewSet):
+    queryset=Guest.objects.order_by("username")
+    serializer_class=AccountSummary
+    permission_classes=[ManagerOnly]
+
+    @extend_schema(request=RoleChoice,responses=AccountSummary)
+    @action(detail=True,methods=["post"])
+    @transaction.atomic
+    def role(self,request,pk=None):
+        account=get_object_or_404(Guest.objects.select_for_update(),pk=pk)
+        if account.pk==request.user.pk or account.is_superuser:
+            raise serializers.ValidationError("Select another non-superuser account.")
+        form=RoleChoice(data=request.data)
+        form.is_valid(raise_exception=True)
+        role=form.validated_data["role"]
+        if role=="guest" and WorkTask.objects.filter(assignee=account).exclude(state="approved").exists():
+            raise serializers.ValidationError("Reassign open work before removing staff access.")
+        if role not in ("manager","supervisor") and WorkTask.objects.filter(reviewer=account).exclude(state="approved").exists():
+            raise serializers.ValidationError("Reassign open review responsibilities first.")
+        groups={"receptionist":"receptionists","supervisor":"supervisors","cleaner":"cleaners","service_provider":"service providers"}
+        account.groups.remove(*Group.objects.filter(name__in=groups.values()))
+        if role in groups: account.groups.add(Group.objects.get_or_create(name=groups[role])[0])
+        account.is_staff=role!="guest"
+        account.is_manager=role=="manager"
+        account.save(update_fields=["is_staff","is_manager"])
+        return Response(self.get_serializer(account).data)

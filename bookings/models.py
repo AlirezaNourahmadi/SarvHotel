@@ -10,6 +10,8 @@ class Booking(models.Model):
     check_out = models.DateField()
     cancelled_at = models.DateTimeField(null=True, blank=True)
     quoted_total_toman = models.PositiveBigIntegerField(null=True, editable=False)
+    arrived_at = models.DateTimeField(null=True, editable=False)
+    departed_at = models.DateTimeField(null=True, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
     
     def __str__(self):
