@@ -4,7 +4,6 @@
 !HotelMain/**
 !Home/**
 !accounts/**
-!api/**
 !bookings/**
 !payments/**
 !procurement/**

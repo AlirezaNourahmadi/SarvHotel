@@ -57,6 +57,7 @@ Use the schema or Swagger UI for request bodies, response fields and token input
 | GET | `/api/v1/stay-services/{id}/` | stay_services_retrieve | 200 |
 | POST | `/api/v1/stay-services/{id}/assign/` | stay_services_assign_create | 200 |
 | POST | `/api/v1/stay-services/{id}/complete/` | stay_services_complete_create | 200 |
+| GET | `/api/v1/task-roster/` | task_roster_list | 200 |
 | GET | `/api/v1/tasks/` | tasks_list | 200 |
 | POST | `/api/v1/tasks/` | tasks_create | 201 |
 | GET | `/api/v1/tasks/{id}/` | tasks_retrieve | 200 |
