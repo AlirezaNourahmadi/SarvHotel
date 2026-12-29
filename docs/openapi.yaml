@@ -355,6 +355,22 @@ paths:
               schema:
                 $ref: '#/components/schemas/DashboardData'
           description: ''
+  /api/v1/management/dashboard/records/:
+    get:
+      operationId: management_dashboard_records_list
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RecordDetail'
+          description: ''
   /api/v1/management/images/:
     get:
       operationId: management_images_list
@@ -1841,6 +1857,19 @@ components:
         account:
           type: integer
           nullable: true
+    RecordDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        label:
+          type: string
+        detail:
+          type: string
+      required:
+      - detail
+      - id
+      - label
     Register:
       type: object
       properties:

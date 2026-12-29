@@ -57,3 +57,17 @@ The local stack uses a private PostgreSQL network, persistent data and media vol
 ## Phase 11 — Integrated verification
 
 The first recovery exercise restored a PostgreSQL custom-format dump to an isolated database. Counts were three demo rooms, two work tasks and one supplier. The original smoke tests, subsequent expanded suites and final supported journeys are summarized in the verification section below. Hosted workflow execution, complete production hardening, full localization and media recovery remain release work. The release condition for main is still open.
+
+## API versioning and follow-up checks
+
+The project now puts API code under each app's api/v1 package. The nine apps have separate serializers, views and route declarations. Permissions and metric calculations live under the owning version. HotelMain/api/v1/urls.py composes the routes. The versioning guide explains the extension path for v2 and v3. A regression test resolves representative routes for all nine applications, checks the owning Python modules and verifies named route reversal. The generated OpenAPI document matched the before-move snapshot byte for byte.
+
+The follow-up work restricts the legacy staff dashboard to assigned services for ordinary staff. The browser now shows actions according to task ownership, exposes history, supports reassignment and separates a supervisor's review from a worker's submission. A manager can open dashboard details for arrivals, departures, sold nights, overdue tasks and approvals. The detail lists return up to 100 records. Further work includes calendar-based monthly reporting, richer per-record navigation and automatic refresh across concurrent browser sessions.
+
+The local rebuild used a fresh virtual environment after duplicate files appeared in the existing Django installation. The existing environment remains on disk. A clean installation from requirements.txt and the container runtime provide independently verified paths. The original environment may still raise conflicting migration errors.
+
+## Verification after the version move
+
+All 24 tests passed against an isolated local PostgreSQL database and all 24 passed again in the Compose API container. Django reported zero pending migrations. Ruff import and undefined-name checks passed across the versioned API modules. The generated schema covers 61 HTTP operations across 44 paths. Swagger UI responded with HTTP 200.
+
+All four Chrome journeys passed in 15.7 seconds on the rebuilt stack. They covered guest registration through cancellation and simulated payment, manager and supplier purchasing, the mobile Persian-to-English layout switch, and supervisor assignment through worker submission, rejection, resubmission and approval. The API, web, PostgreSQL, broker and worker containers were running during the final verification. The local site is available at http://127.0.0.1:13000 and Swagger at http://127.0.0.1:18080/api/v1/docs/.

@@ -28,3 +28,17 @@ HotelMain/urls.py mounts /api/v1/. HotelMain/api/v1/urls.py combines the applica
 4. Record deprecation dates and affected clients before retiring an older version.
 
 The implemented public contract is v1. The source move preserved the generated schema byte for byte.
+
+## Ownership map
+
+| Package | Operations |
+|---|---|
+| accounts/api/v1 | Registration, authentication, password reset, account profile, roles and shared manager permission |
+| bookings/api/v1 | Guest reservations, cancellation, reception and front-desk permission |
+| Home/api/v1 | Management dashboard, drill-downs and metrics |
+| payments/api/v1 | Simulated purchase callbacks |
+| procurement/api/v1 | Supplier purchase orders and delivery transitions |
+| reviews/api/v1 | Completed-stay reviews |
+| rooms/api/v1 | Public catalog, availability, room management, amenities and images |
+| services/api/v1 | Stay service requests, assignment and fulfillment |
+| staff/api/v1 | Staff directory, roster, work tasks, evidence, decisions and notices |
