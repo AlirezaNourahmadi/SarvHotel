@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "Home.apps.HomeConfig",
     "rest_framework",
+    "procurement",
     "drf_spectacular",
     "rest_framework_simplejwt.token_blacklist",
     'django.contrib.humanize',
