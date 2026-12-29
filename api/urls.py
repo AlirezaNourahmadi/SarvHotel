@@ -3,10 +3,11 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import TokenBlacklistView, TokenObtainPairView, TokenRefreshView
 
-from .views import Registration, RoomDirectory
+from .views import Registration, RoomDirectory, GuestBookings
 
 router = DefaultRouter()
 router.register("rooms", RoomDirectory)
+router.register("bookings", GuestBookings, basename="booking")
 urlpatterns = router.urls + [
     path("register/", Registration.as_view(), name="api-register"),
     path("token/", TokenObtainPairView.as_view(), name="token-pair"),

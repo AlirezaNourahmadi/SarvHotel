@@ -1,5 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from .forms import BookingForm
+from .operations import reserve, cancel
 from rooms.models import Room
 from .models import Booking
 from django.contrib.auth.decorators import login_required
@@ -20,10 +21,7 @@ def book_room(request, room_id):
         if form.is_valid():
             try:
                 with transaction.atomic():
-                    booking = form.save(commit=False)
-                    booking.guest = request.user
-                    booking.room = room
-                    booking.save()
+                    reserve(request.user, room.pk, form.cleaned_data["check_in"], form.cleaned_data["check_out"])
                     messages.success(request, "رزرو شما با موفقیت ثبت شد.")
                     return redirect("room_detail", pk=room.id)
             except Exception as e:
@@ -64,7 +62,7 @@ def cancel_booking_view(request, booking_id):
         if request.method == 'POST':
             try:
                 with transaction.atomic():
-                    booking.delete()
+                    cancel(request.user, booking.pk)
                     messages.success(request, 'رزرو با موفقیت لغو شد.')
                     return redirect('my_bookings')
             except Exception as e:
