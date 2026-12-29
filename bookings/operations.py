@@ -18,7 +18,11 @@ def reserve(guest, room_id, arrival, departure):
                                       check_in__lt=departure, check_out__gt=arrival)
     if not room.is_available or overlaps.exists():
         raise ValidationError("اتاق برای این تاریخ در دسترس نیست.")
-    return Booking.objects.create(guest=guest, room=room, check_in=arrival, check_out=departure)
+    rate = room.price_per_night
+    if rate is not None and rate < 0:
+        raise ValidationError("Invalid room rate.")
+    total = None if rate is None else rate * (departure - arrival).days
+    return Booking.objects.create(quoted_total_toman=total, guest=guest, room=room, check_in=arrival, check_out=departure)
 
 
 @transaction.atomic
@@ -29,6 +33,8 @@ def cancel(guest, booking_id):
     arrival = datetime.combine(booking.check_in, time(14), ZoneInfo("Asia/Tehran"))
     if timezone.now() > arrival - timedelta(hours=24):
         raise ValidationError("مهلت لغو آنلاین پایان یافته است.")
+    from payments.simulation import reverse_simulated_payment
+    reverse_simulated_payment(booking)
     booking.cancelled_at = timezone.now()
     booking.save(update_fields=["cancelled_at"])
     return booking
