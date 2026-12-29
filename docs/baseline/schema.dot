@@ -1,0 +1,24 @@
+digraph Hotel {
+rankdir=LR;
+node [shape=box];
+Payment [label="Payment\nid PK\nbooking FK\namount\npayment_method\npaid_at"];
+Payment -> Booking [label="booking: 0..1 to 1"];
+Review [label="Review\nid PK\nguest FK\nroom FK\nrating\ncomment\ncreated_at"];
+Review -> Guest [label="guest: many to 1"];
+Review -> Room [label="room: many to 1"];
+Amenity [label="Amenity\nid PK\nname"];
+Room [label="Room\nid PK\ntitle\nroom_type\nbed_type\nsize\ncapacity\nview\ndescription\nprice_per_night\nfeatures\nis_available\ncreated_at\nupdated_at"];
+Room -> Amenity [label="amenities: many-to-many"];
+RoomImage [label="RoomImage\nid PK\nroom FK\nimage\ncaption"];
+RoomImage -> Room [label="room: many to 1"];
+Service [label="Service\nid PK\nservice_type\nroom FK\nassigned_to FK\ndone\ncompleted_at\nrequested_at\ndescription"];
+Service -> Room [label="room: many to 0..1"];
+Service -> Guest [label="assigned_to: many to 0..1"];
+Staff [label="Staff\nid PK\nfirst_name\nlast_name\nrole\nphone_number\nemail\nhire_date"];
+Guest [label="Guest\nid PK\npassword\nlast_login\nis_superuser\nusername\nfirst_name\nlast_name\nemail\nis_staff\nis_active\ndate_joined\nphone_number\naddress\nis_manager"];
+Guest -> Group [label="groups: many-to-many"];
+Guest -> Permission [label="user_permissions: many-to-many"];
+Booking [label="Booking\nid PK\nguest FK\nroom FK\ncheck_in\ncheck_out\ncreated_at"];
+Booking -> Guest [label="guest: many to 1"];
+Booking -> Room [label="room: many to 1"];
+}

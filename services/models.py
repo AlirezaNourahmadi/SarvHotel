@@ -22,4 +22,4 @@ class Service(models.Model):
     description = models.TextField(blank=True, null=True)
 
     def __str__(self):
-        return f"{self.get_service_type_display()} برای اتاق {self.room.number}"
+        return f"{self.get_service_type_display()} برای اتاق {self.room_id}"

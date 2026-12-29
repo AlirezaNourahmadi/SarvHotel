@@ -11,5 +11,5 @@ class Booking(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     
     def __str__(self):
-        return f"{self.guest.username} - Room {self.room.number} ({self.check_in} + {self.check_out})"
+        return f"{self.guest.username} - Room {self.room_id} ({self.check_in} + {self.check_out})"
     

@@ -32,7 +32,7 @@ class Room(models.Model):
     amenities = models.ManyToManyField(Amenity, blank=True)
 
     def __str__(self):
-        return self.title
+        return self.title or self.get_room_type_display()
     
     # عکس و گالری می‌تونه جدا باشه
 
