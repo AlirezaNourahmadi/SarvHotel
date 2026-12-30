@@ -17,6 +17,7 @@ class Staff(models.Model):
 
     first_name = models.CharField(max_length=100)
     last_name = models.CharField(max_length=100)
+    job_title = models.CharField(max_length=100, blank=True)
     role = models.CharField(max_length=4, choices=ROLE_CHOICES)
     phone_number = models.CharField(max_length=15)
     email = models.EmailField(unique=True)

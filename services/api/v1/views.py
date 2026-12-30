@@ -1,3 +1,4 @@
+from accounts.api.v1.permissions import allowed
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -21,7 +22,7 @@ class StayServices(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
         rows = Service.objects.order_by("-requested_at")
         if not actor.is_authenticated:
             return rows.none()
-        if actor.is_manager:
+        if allowed(actor,"services.r"):
             return rows
         if actor.is_staff:
             return rows.filter(assigned_to=actor)
@@ -42,7 +43,7 @@ class StayServices(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
     @action(detail=True, methods=["post"])
     @transaction.atomic
     def assign(self, request, pk=None):
-        if not request.user.is_manager:
+        if not allowed(request.user,"services.u"):
             raise PermissionDenied()
         service = get_object_or_404(Service.objects.select_for_update(), pk=pk)
         worker = get_object_or_404(
@@ -58,7 +59,7 @@ class StayServices(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
     @transaction.atomic
     def complete(self, request, pk=None):
         service = get_object_or_404(self.get_queryset().select_for_update(), pk=pk)
-        if not request.user.is_manager and not (
+        if not allowed(request.user,"services.u") and not (
             request.user.is_staff and service.assigned_to_id == request.user.pk
         ):
             raise PermissionDenied()

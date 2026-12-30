@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema
 from datetime import timedelta
 from django.db import transaction
 from django.utils import timezone
@@ -36,6 +37,7 @@ class Roles(viewsets.ModelViewSet):
     serializer_class = RoleForm
     queryset = AccessRole.objects.prefetch_related("members").order_by("name")
 
+    @extend_schema(responses=dict)
     @action(detail=False)
     def catalog(self, request):
         return Response(RESOURCES)
@@ -139,6 +141,7 @@ class Report(viewsets.ViewSet):
     resource = "performance"
     permission_classes = [Delegated]
 
+    @extend_schema(responses=dict)
     def list(self, request):
         today = timezone.localdate()
         start = today.replace(day=1)

@@ -99,3 +99,55 @@ class TeamTests(TestCase):
         path = "staff/%s/login" % self.staff.pk
         self.post(path, dict(username="test-login", password="sample-2jd5&hjj"))
         self.post(path, dict(username="test-login", password="sample-2jd5&hjj"), 400)
+
+    def test_read_only_operational_access(self):
+        role = self.post(
+            "roles",
+            dict(
+                name="بازرس",
+                grants=[
+                    "finance.r",
+                    "reception.r",
+                    "charges.r",
+                    "orders.r",
+                    "services.r",
+                ],
+            ),
+        )
+        self.post("roles/assign", dict(account=self.worker.pk, roles=[role["id"]]), 200)
+        self.api.force_authenticate(self.worker)
+        for endpoint in (
+            "reception/",
+            "charges/",
+            "purchase-orders/",
+            "stay-services/",
+            "management/finance/",
+        ):
+            self.assertEqual(
+                self.api.get("/api/v1/" + endpoint).status_code, 200, endpoint
+            )
+        for endpoint in (
+            "reception/1/arrive/",
+            "charges/",
+            "charges/1/void/",
+            "purchase-orders/",
+            "stay-services/1/assign/",
+        ):
+            self.assertEqual(
+                self.api.post("/api/v1/" + endpoint, {}, format="json").status_code,
+                403,
+                endpoint,
+            )
+        self.assertEqual(self.api.get(self.root + "contracts/").status_code, 403)
+        self.assertEqual(self.api.get(self.root + "roles/").status_code, 403)
+
+    def test_protected_accounts_and_multiple_roles(self):
+        one = self.post("roles", dict(name="اموال", grants=["stock.r"]))
+        two = self.post("roles", dict(name="حسابداری", grants=["payments.r"]))
+        ids = [one["id"], two["id"]]
+        self.post("roles/assign", dict(account=self.manager.pk, roles=ids), 403)
+        self.post("roles/assign", dict(account=self.worker.pk, roles=ids), 200)
+        self.api.force_authenticate(self.worker)
+        for endpoint in ("payments/", "stock/"):
+            self.assertEqual(self.api.get(self.root + endpoint).status_code, 200)
+        self.post("payments", {}, 403)

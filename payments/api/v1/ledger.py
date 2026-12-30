@@ -10,7 +10,7 @@ from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from accounts.api.v1.permissions import ManagerOnly
+from accounts.api.v1.permissions import ManagerOnly, allowed
 from bookings.models import Booking
 from payments.models import GuestCharge, SimulatedPayment
 from procurement.models import PurchaseOrder
@@ -21,14 +21,15 @@ class Charges(mixins.ListModelMixin, mixins.CreateModelMixin, viewsets.GenericVi
     serializer_class = ChargeSerializer
 
     def get_permissions(self):
-        return [IsAuthenticated()] if self.action == "list" else [ManagerOnly()]
+        if self.action=="list" or allowed(self.request.user,{"create":"charges.c","void":"charges.u"}.get(self.action,"")): return [IsAuthenticated()]
+        return [ManagerOnly()]
 
     def get_queryset(self):
         rows = GuestCharge.objects.order_by("-created_at")
         user = self.request.user
         if not user.is_authenticated:
             return rows.none()
-        return rows if user.is_manager else rows.filter(booking__guest=user)
+        return rows if allowed(user,"charges.r") else rows.filter(booking__guest=user)
 
     @transaction.atomic
     def create(self, request):
@@ -63,9 +64,12 @@ class Charges(mixins.ListModelMixin, mixins.CreateModelMixin, viewsets.GenericVi
         return Response(self.get_serializer(charge).data)
 
 
+class FinanceRead(ManagerOnly):
+    def has_permission(self,request,view): return allowed(request.user,"finance.r")
+
 @extend_schema(responses=FinanceRow(many=True))
 @api_view(["GET"])
-@permission_classes([ManagerOnly])
+@permission_classes([FinanceRead])
 def financial_report(request):
     days = request.query_params.get("days", "7")
     if days not in ("1", "7", "30"):

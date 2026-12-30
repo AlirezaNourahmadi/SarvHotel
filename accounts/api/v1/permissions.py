@@ -16,7 +16,8 @@ RESOURCES = {
     "contracts": "crud",
     "payments": "cr",
     "performance": "r",
-    "tasks": "cr",
+    "tasks": "cru",
+    "reception":"ru","services":"ru","orders":"cru","finance":"r","charges":"cru",
     "accounts": "r",
     "suppliers": "cr",
 }

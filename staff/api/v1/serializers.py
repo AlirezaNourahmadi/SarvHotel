@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from accounts.api.v1.permissions import allowed
 from staff.models import Staff, TaskEvent, TaskNotice, WorkTask
 
 
@@ -45,7 +46,7 @@ class TaskSerializer(serializers.ModelSerializer):
         if worker == reviewer or not reviewer.is_active or not reviewer.is_staff:
             raise serializers.ValidationError("Select an independent active reviewer.")
         if (
-            not reviewer.is_manager
+            not allowed(reviewer,"tasks.u")
             and not reviewer.groups.filter(name="supervisors").exists()
         ):
             raise serializers.ValidationError(

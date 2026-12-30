@@ -109,7 +109,7 @@ class ResetConfirm(generics.GenericAPIView):
             "id": serializers.IntegerField(),
             "is_supervisor": serializers.BooleanField(),
             "username": serializers.CharField(),
-            "display_name": serializers.CharField(),
+            "display_name": serializers.CharField(), "grants":serializers.ListField(child=serializers.CharField()),
             "is_manager": serializers.BooleanField(),
             "is_site_admin": serializers.BooleanField(),
             "is_staff": serializers.BooleanField(),

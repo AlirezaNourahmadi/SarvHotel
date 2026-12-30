@@ -17,12 +17,12 @@ class PurchaseOrders(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
         actor = self.request.user
         if not actor.is_authenticated:
             return rows.none()
-        if actor.is_manager:
+        if allowed(actor,"orders.r"):
             return rows
         return rows.filter(supplier__account=actor)
 
     def create(self, request, *args, **kwargs):
-        if not request.user.is_manager:
+        if not allowed(request.user,"orders.c"):
             raise PermissionDenied()
         return super().create(request, *args, **kwargs)
 
@@ -43,7 +43,7 @@ class PurchaseOrders(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
             if order.supplier.account_id != request.user.pk:
                 raise PermissionDenied()
         elif desired == states.RECEIVED:
-            if not request.user.is_manager:
+            if not allowed(request.user,"orders.u"):
                 raise PermissionDenied()
         else:
             raise serializers.ValidationError({"status": "Unknown transition."})

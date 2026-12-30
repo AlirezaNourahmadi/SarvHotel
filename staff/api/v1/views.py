@@ -88,7 +88,7 @@ class Tasks(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
         else:
             supervisor = (
                 actor.pk == task.reviewer_id
-                and actor.groups.filter(name="supervisors").exists()
+                and (actor.groups.filter(name="supervisors").exists() or allowed(actor,"tasks.u"))
             )
             if actor.pk == task.assignee_id or not (actor.is_manager or supervisor):
                 raise PermissionDenied()
@@ -128,7 +128,7 @@ class Notices(viewsets.ReadOnlyModelViewSet):
 @api_view(["GET"])
 def task_roster(request):
     actor = request.user
-    if not allowed(actor,"tasks.c") and not (
+    if not allowed(actor,"tasks.c") and not allowed(actor,"services.u") and not allowed(actor,"tasks.u") and not (
         actor.is_staff and actor.groups.filter(name="supervisors").exists()
     ):
         raise PermissionDenied()
@@ -143,7 +143,7 @@ def task_roster(request):
                 "id": u.pk,
                 "username": u.username,
                 "can_review": u.is_manager
-                or any(g.name == "supervisors" for g in u.groups.all()),
+                or allowed(u,"tasks.u") or any(g.name == "supervisors" for g in u.groups.all()),
             }
             for u in staff
         ]

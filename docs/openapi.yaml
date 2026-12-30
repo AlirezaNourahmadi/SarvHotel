@@ -525,6 +525,147 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/management/contracts/:
+    get:
+      operationId: management_contracts_list
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ContractForm'
+          description: ''
+    post:
+      operationId: management_contracts_create
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContractForm'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ContractForm'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ContractForm'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContractForm'
+          description: ''
+  /api/v1/management/contracts/{id}/:
+    get:
+      operationId: management_contracts_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this contract.
+        required: true
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContractForm'
+          description: ''
+    put:
+      operationId: management_contracts_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this contract.
+        required: true
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContractForm'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ContractForm'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ContractForm'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContractForm'
+          description: ''
+    patch:
+      operationId: management_contracts_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this contract.
+        required: true
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedContractForm'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedContractForm'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedContractForm'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContractForm'
+          description: ''
+    delete:
+      operationId: management_contracts_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this contract.
+        required: true
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/management/dashboard/:
     get:
       operationId: management_dashboard_retrieve
@@ -712,6 +853,265 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/management/payments/:
+    get:
+      operationId: management_payments_list
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PaymentForm'
+          description: ''
+    post:
+      operationId: management_payments_create
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentForm'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PaymentForm'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PaymentForm'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentForm'
+          description: ''
+  /api/v1/management/payments/{id}/:
+    get:
+      operationId: management_payments_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this salary payment.
+        required: true
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentForm'
+          description: ''
+  /api/v1/management/performance/:
+    get:
+      operationId: management_performance_retrieve
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/management/roles/:
+    get:
+      operationId: management_roles_list
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RoleForm'
+          description: ''
+    post:
+      operationId: management_roles_create
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoleForm'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RoleForm'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RoleForm'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoleForm'
+          description: ''
+  /api/v1/management/roles/{id}/:
+    get:
+      operationId: management_roles_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this access role.
+        required: true
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoleForm'
+          description: ''
+    put:
+      operationId: management_roles_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this access role.
+        required: true
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoleForm'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RoleForm'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RoleForm'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoleForm'
+          description: ''
+    patch:
+      operationId: management_roles_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this access role.
+        required: true
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedRoleForm'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedRoleForm'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedRoleForm'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoleForm'
+          description: ''
+    delete:
+      operationId: management_roles_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this access role.
+        required: true
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/management/roles/assign/:
+    post:
+      operationId: management_roles_assign_create
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Assignment'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Assignment'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Assignment'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Assignment'
+          description: ''
+  /api/v1/management/roles/catalog/:
+    get:
+      operationId: management_roles_catalog_retrieve
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/v1/management/rooms/:
     get:
       operationId: management_rooms_list
@@ -805,6 +1205,22 @@ paths:
               schema:
                 $ref: '#/components/schemas/ManagementRoom'
           description: ''
+    delete:
+      operationId: management_rooms_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this room.
+        required: true
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/management/staff/:
     get:
       operationId: management_staff_list
@@ -897,6 +1313,55 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Staff'
+          description: ''
+    delete:
+      operationId: management_staff_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this staff.
+        required: true
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/management/staff/{id}/login/:
+    post:
+      operationId: management_staff_login_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this staff.
+        required: true
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewLogin'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NewLogin'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NewLogin'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NewLogin'
           description: ''
   /api/v1/management/stock/:
     get:
@@ -992,6 +1457,22 @@ paths:
               schema:
                 $ref: '#/components/schemas/Stock'
           description: ''
+    delete:
+      operationId: management_stock_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this room stock.
+        required: true
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/management/suppliers/:
     get:
       operationId: management_suppliers_list
@@ -2091,6 +2572,18 @@ components:
       required:
       - id
       - name
+    Assignment:
+      type: object
+      properties:
+        account:
+          type: integer
+        roles:
+          type: array
+          items:
+            type: integer
+      required:
+      - account
+      - roles
     Booking:
       type: object
       properties:
@@ -2263,6 +2756,31 @@ components:
       - title
       - title_en
       - visible
+    ContractForm:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        monthly_salary:
+          type: integer
+          maximum: 100000000000000
+          minimum: 1
+          format: int64
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+        employee:
+          type: integer
+      required:
+      - employee
+      - end
+      - id
+      - monthly_salary
+      - start
     CurrentAccount:
       type: object
       properties:
@@ -2274,6 +2792,10 @@ components:
           type: string
         display_name:
           type: string
+        grants:
+          type: array
+          items:
+            type: string
         is_manager:
           type: boolean
         is_site_admin:
@@ -2290,6 +2812,7 @@ components:
           type: boolean
       required:
       - display_name
+      - grants
       - id
       - is_cleaner
       - is_manager
@@ -2368,6 +2891,106 @@ components:
       - category
       - count
       - state
+    GrantsEnum:
+      enum:
+      - rooms.c
+      - rooms.r
+      - rooms.u
+      - rooms.d
+      - amenities.c
+      - amenities.r
+      - amenities.u
+      - amenities.d
+      - images.c
+      - images.r
+      - images.u
+      - images.d
+      - staff.c
+      - staff.r
+      - staff.u
+      - staff.d
+      - class-items.c
+      - class-items.r
+      - class-items.u
+      - class-items.d
+      - stock.c
+      - stock.r
+      - stock.u
+      - stock.d
+      - contracts.c
+      - contracts.r
+      - contracts.u
+      - contracts.d
+      - payments.c
+      - payments.r
+      - performance.r
+      - tasks.c
+      - tasks.r
+      - tasks.u
+      - reception.r
+      - reception.u
+      - services.r
+      - services.u
+      - orders.c
+      - orders.r
+      - orders.u
+      - finance.r
+      - charges.c
+      - charges.r
+      - charges.u
+      - accounts.r
+      - suppliers.c
+      - suppliers.r
+      type: string
+      description: |-
+        * `rooms.c` - rooms.c
+        * `rooms.r` - rooms.r
+        * `rooms.u` - rooms.u
+        * `rooms.d` - rooms.d
+        * `amenities.c` - amenities.c
+        * `amenities.r` - amenities.r
+        * `amenities.u` - amenities.u
+        * `amenities.d` - amenities.d
+        * `images.c` - images.c
+        * `images.r` - images.r
+        * `images.u` - images.u
+        * `images.d` - images.d
+        * `staff.c` - staff.c
+        * `staff.r` - staff.r
+        * `staff.u` - staff.u
+        * `staff.d` - staff.d
+        * `class-items.c` - class-items.c
+        * `class-items.r` - class-items.r
+        * `class-items.u` - class-items.u
+        * `class-items.d` - class-items.d
+        * `stock.c` - stock.c
+        * `stock.r` - stock.r
+        * `stock.u` - stock.u
+        * `stock.d` - stock.d
+        * `contracts.c` - contracts.c
+        * `contracts.r` - contracts.r
+        * `contracts.u` - contracts.u
+        * `contracts.d` - contracts.d
+        * `payments.c` - payments.c
+        * `payments.r` - payments.r
+        * `performance.r` - performance.r
+        * `tasks.c` - tasks.c
+        * `tasks.r` - tasks.r
+        * `tasks.u` - tasks.u
+        * `reception.r` - reception.r
+        * `reception.u` - reception.u
+        * `services.r` - services.r
+        * `services.u` - services.u
+        * `orders.c` - orders.c
+        * `orders.r` - orders.r
+        * `orders.u` - orders.u
+        * `finance.r` - finance.r
+        * `charges.c` - charges.c
+        * `charges.r` - charges.r
+        * `charges.u` - charges.u
+        * `accounts.r` - accounts.r
+        * `suppliers.c` - suppliers.c
+        * `suppliers.r` - suppliers.r
     History:
       type: object
       properties:
@@ -2514,6 +3137,19 @@ components:
       - occupied
       - room_type
       - updated_at
+    NewLogin:
+      type: object
+      properties:
+        username:
+          type: string
+          maxLength: 150
+        password:
+          type: string
+          writeOnly: true
+          minLength: 10
+      required:
+      - password
+      - username
     Notice:
       type: object
       properties:
@@ -2590,6 +3226,25 @@ components:
         name:
           type: string
           maxLength: 100
+    PatchedContractForm:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        monthly_salary:
+          type: integer
+          maximum: 100000000000000
+          minimum: 1
+          format: int64
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+        employee:
+          type: integer
     PatchedManagementRoom:
       type: object
       properties:
@@ -2697,6 +3352,24 @@ components:
         address:
           type: string
           maxLength: 350
+    PatchedRoleForm:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+        grants:
+          type: array
+          items:
+            $ref: '#/components/schemas/GrantsEnum'
+        members:
+          type: array
+          items:
+            type: integer
+          readOnly: true
     PatchedRoomPhotoInput:
       type: object
       properties:
@@ -2723,6 +3396,9 @@ components:
         last_name:
           type: string
           maxLength: 100
+        job_title:
+          type: string
+          maxLength: 100
         role:
           $ref: '#/components/schemas/StaffRoleEnum'
         phone_number:
@@ -2738,6 +3414,40 @@ components:
         account:
           type: integer
           nullable: true
+    PaymentForm:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        amount:
+          type: integer
+          maximum: 100000000000000
+          minimum: 1
+          format: int64
+        paid_on:
+          type: string
+          format: date
+        reference:
+          type: string
+          maxLength: 100
+        recorded_at:
+          type: string
+          format: date-time
+          readOnly: true
+        employee:
+          type: integer
+        recorded_by:
+          type: integer
+          readOnly: true
+      required:
+      - amount
+      - employee
+      - id
+      - paid_on
+      - recorded_at
+      - recorded_by
+      - reference
     PersonalDetails:
       type: object
       properties:
@@ -2889,6 +3599,7 @@ components:
     RoleChoiceRoleEnum:
       enum:
       - guest
+      - staff
       - receptionist
       - cleaner
       - service_provider
@@ -2897,11 +3608,35 @@ components:
       type: string
       description: |-
         * `guest` - guest
+        * `staff` - staff
         * `receptionist` - receptionist
         * `cleaner` - cleaner
         * `service_provider` - service_provider
         * `supervisor` - supervisor
         * `manager` - manager
+    RoleForm:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+        grants:
+          type: array
+          items:
+            $ref: '#/components/schemas/GrantsEnum'
+        members:
+          type: array
+          items:
+            type: integer
+          readOnly: true
+      required:
+      - grants
+      - id
+      - members
+      - name
     Room:
       type: object
       properties:
@@ -3116,6 +3851,9 @@ components:
           type: string
           maxLength: 100
         last_name:
+          type: string
+          maxLength: 100
+        job_title:
           type: string
           maxLength: 100
         role:
