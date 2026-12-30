@@ -5,6 +5,11 @@ from bookings.models import Booking
 
 
 class BookingSerializer(serializers.ModelSerializer):
+    guest_name = serializers.SerializerMethodField()
+
+    def get_guest_name(self, obj) -> str:
+        return obj.guest.get_full_name() or obj.guest.username
+
     adults = serializers.IntegerField(default=1, min_value=1, max_value=20)
     child_ages = serializers.ListField(child=serializers.IntegerField(min_value=0,max_value=17),required=False,max_length=20)
     children = serializers.IntegerField(default=0, min_value=0, max_value=20)
@@ -22,6 +27,7 @@ class BookingSerializer(serializers.ModelSerializer):
         model = Booking
         fields = (
             "id",
+            "guest_name",
             "guest",
             "room",
             "adults",

@@ -1,4 +1,5 @@
 "use client";
+import Reception from "./reception";
 import { categories } from "./explore";
 import { useEffect, useState } from "react";
 export default function Management({ api, run, t, profile, area, en }) {
@@ -151,6 +152,223 @@ export default function Management({ api, run, t, profile, area, en }) {
       await api(path, body);
       await load();
     });
+  const renderRecord = (r) => (
+    <article id={"booking-" + r.id} key={r.id}>
+      {staff || features ? (
+        <details>
+          <summary>
+            {features
+              ? r.name
+              : r.first_name + " " + r.last_name + " · " + r.role}
+          </summary>
+          {editor(r)}
+        </details>
+      ) : (
+        <>
+          {" "}
+          {area === "reception" ? (
+            <>
+              <h3>
+                {t("رزرو", "Booking")} #{r.id}
+              </h3>
+              <p>
+                {r.check_in} — {r.check_out}
+              </p>
+              <b>
+                {r.cancelled_at
+                  ? t("لغو شده", "Cancelled")
+                  : r.departed_at
+                    ? t("خارج شده", "Departed")
+                    : r.arrived_at
+                      ? t("مقیم", "In house")
+                      : t("رزرو شده", "Reserved")}
+              </b>{" "}
+              {r.room_title || r.room} · {t("شناسه مهمان", "Guest ID")}{" "}
+              {r.guest}
+              {profile.is_manager && (
+                <p>
+                  {t("مبلغ رزرو (تومان)", "Booked (toman)")} ·{" "}
+                  {r.quoted_total_toman ?? "—"} ·{" "}
+                  {t("پرداخت آزمایشی", "Simulated payment")} ·{" "}
+                  {r.simulated_state || "—"}
+                </p>
+              )}
+              {!r.cancelled_at && !r.departed_at && (
+                <button
+                  onClick={() =>
+                    mutation(
+                      area +
+                        "/" +
+                        r.id +
+                        "/" +
+                        (r.arrived_at ? "depart/" : "arrive/"),
+                      {},
+                    )
+                  }
+                >
+                  {r.arrived_at
+                    ? t("ثبت خروج", "Check out")
+                    : t("ثبت ورود", "Check in")}
+                </button>
+              )}
+            </>
+          ) : area === "management/accounts" ? (
+            <>
+              <h3>
+                {r.username} ·{" "}
+                {r.is_manager
+                  ? t("مدیر", "Manager")
+                  : r.is_staff
+                    ? t("کارمند", "Staff")
+                    : t("غیرکارمند", "Non-staff")}
+              </h3>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (
+                    !confirm(t("نقش این کاربر تغییر کند؟", "Change user role?"))
+                  )
+                    return;
+                  mutation(
+                    area + "/" + r.id + "/role/",
+                    Object.fromEntries(new FormData(e.currentTarget)),
+                  );
+                }}
+              >
+                <label>
+                  {t("نقش جدید", "New role")}
+                  <select name="role" required defaultValue="">
+                    <option disabled value="">
+                      —
+                    </option>
+                    {[
+                      "guest",
+                      "cleaner",
+                      "receptionist",
+                      "supervisor",
+                      "service_provider",
+                      "manager",
+                    ].map((x) => (
+                      <option key={x} value={x}>
+                        {t(
+                          {
+                            guest: "مهمان",
+                            cleaner: "خانه‌داری",
+                            supervisor: "سرپرست",
+                            receptionist: "پذیرش",
+                            service_provider: "خدمات",
+                            manager: "مدیر",
+                          }[x],
+                          x,
+                        )}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button disabled={r.id === profile.id}>
+                  {t("تغییر نقش", "Change role")}
+                </button>
+              </form>
+            </>
+          ) : area === "management/rooms" ? (
+            <>
+              <details>
+                <summary>
+                  {(en && r.title_en) || r.title} · {r.capacity}{" "}
+                  {t("نفر", "guests")} ·{" "}
+                  {r.is_available
+                    ? t("فعال", "Active")
+                    : t("غیرفعال", "Inactive")}
+                </summary>
+                {editor(r)}
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const values = new FormData(e.currentTarget);
+                    values.set("room", r.id);
+                    run(async () => {
+                      await api("management/images/", values);
+                      await load();
+                    });
+                  }}
+                >
+                  <label>
+                    {t("تصویر", "Room photo")}
+                    <input
+                      required
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      name="image"
+                    />
+                  </label>
+                  <label>
+                    {t("شرح تصویر", "Caption")}
+                    <input name="caption" />
+                  </label>
+                  <button>{t("افزودن تصویر", "Add photo")}</button>
+                </form>
+              </details>
+              <p>
+                {r.price_per_night} {t("تومان", "toman")}
+              </p>
+            </>
+          ) : (
+            <>
+              <h3>
+                {t(
+                  {
+                    cleaning: "نظافت",
+                    maintenance: "تعمیرات",
+                    laundry: "خشکشویی",
+                  }[r.service_type] || r.service_type,
+                  r.service_type,
+                )}{" "}
+                #{r.id}
+              </h3>
+              <p>{r.description}</p>
+              {profile.is_manager && !r.done && (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    mutation(
+                      area + "/" + r.id + "/assign/",
+                      Object.fromEntries(new FormData(e.currentTarget)),
+                    );
+                  }}
+                >
+                  <label>
+                    {t("مسئول خدمات", "Service worker")}
+                    <select
+                      name="assignee"
+                      required
+                      defaultValue={r.assigned_to || ""}
+                    >
+                      <option value=""></option>
+                      {roster.map((worker) => (
+                        <option key={worker.id} value={worker.id}>
+                          {worker.username}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <button>{t("واگذاری خدمت", "Assign service")}</button>
+                </form>
+              )}
+              {r.done ? (
+                t("انجام شد", "Completed")
+              ) : (
+                <button
+                  onClick={() => mutation(area + "/" + r.id + "/complete/", {})}
+                >
+                  {t("اتمام خدمت", "Complete service")}
+                </button>
+              )}
+            </>
+          )}
+        </>
+      )}
+    </article>
+  );
   return (
     <section id="department">
       <label>
@@ -168,227 +386,13 @@ export default function Management({ api, run, t, profile, area, en }) {
         </details>
       )}
       {!filtered.length && <p>{t("موردی پیدا نشد", "No records found")}</p>}
-      {filtered.map((r) => (
-        <article id={"booking-" + r.id} key={r.id}>
-          {staff || features ? (
-            <details>
-              <summary>
-                {features
-                  ? r.name
-                  : r.first_name + " " + r.last_name + " · " + r.role}
-              </summary>
-              {editor(r)}
-            </details>
-          ) : (
-            <>
-              {" "}
-              {area === "reception" ? (
-                <>
-                  <h3>
-                    {t("رزرو", "Booking")} #{r.id}
-                  </h3>
-                  <p>
-                    {r.check_in} — {r.check_out}
-                  </p>
-                  <b>
-                    {r.cancelled_at
-                      ? t("لغو شده", "Cancelled")
-                      : r.departed_at
-                        ? t("خارج شده", "Departed")
-                        : r.arrived_at
-                          ? t("مقیم", "In house")
-                          : t("رزرو شده", "Reserved")}
-                  </b>{" "}
-                  {r.room_title || r.room} · {t("شناسه مهمان", "Guest ID")}{" "}
-                  {r.guest}
-                  {profile.is_manager && (
-                    <p>
-                      {t("مبلغ رزرو (تومان)", "Booked (toman)")} ·{" "}
-                      {r.quoted_total_toman ?? "—"} ·{" "}
-                      {t("پرداخت آزمایشی", "Simulated payment")} ·{" "}
-                      {r.simulated_state || "—"}
-                    </p>
-                  )}
-                  {!r.cancelled_at && !r.departed_at && (
-                    <button
-                      onClick={() =>
-                        mutation(
-                          area +
-                            "/" +
-                            r.id +
-                            "/" +
-                            (r.arrived_at ? "depart/" : "arrive/"),
-                          {},
-                        )
-                      }
-                    >
-                      {r.arrived_at
-                        ? t("ثبت خروج", "Check out")
-                        : t("ثبت ورود", "Check in")}
-                    </button>
-                  )}
-                </>
-              ) : area === "management/accounts" ? (
-                <>
-                  <h3>
-                    {r.username} ·{" "}
-                    {r.is_manager
-                      ? t("مدیر", "Manager")
-                      : r.is_staff
-                        ? t("کارمند", "Staff")
-                        : t("غیرکارمند", "Non-staff")}
-                  </h3>
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      if (
-                        !confirm(
-                          t("نقش این کاربر تغییر کند؟", "Change user role?"),
-                        )
-                      )
-                        return;
-                      mutation(
-                        area + "/" + r.id + "/role/",
-                        Object.fromEntries(new FormData(e.currentTarget)),
-                      );
-                    }}
-                  >
-                    <label>
-                      {t("نقش جدید", "New role")}
-                      <select name="role" required defaultValue="">
-                        <option disabled value="">
-                          —
-                        </option>
-                        {[
-                          "guest",
-                          "cleaner",
-                          "receptionist",
-                          "supervisor",
-                          "service_provider",
-                          "manager",
-                        ].map((x) => (
-                          <option key={x} value={x}>
-                            {t(
-                              {
-                                guest: "مهمان",
-                                cleaner: "خانه‌داری",
-                                supervisor: "سرپرست",
-                                receptionist: "پذیرش",
-                                service_provider: "خدمات",
-                                manager: "مدیر",
-                              }[x],
-                              x,
-                            )}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <button disabled={r.id === profile.id}>
-                      {t("تغییر نقش", "Change role")}
-                    </button>
-                  </form>
-                </>
-              ) : area === "management/rooms" ? (
-                <>
-                  <details>
-                    <summary>
-                      {(en && r.title_en) || r.title} · {r.capacity}{" "}
-                      {t("نفر", "guests")} ·{" "}
-                      {r.is_available
-                        ? t("فعال", "Active")
-                        : t("غیرفعال", "Inactive")}
-                    </summary>
-                    {editor(r)}
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        const values = new FormData(e.currentTarget);
-                        values.set("room", r.id);
-                        run(async () => {
-                          await api("management/images/", values);
-                          await load();
-                        });
-                      }}
-                    >
-                      <label>
-                        {t("تصویر", "Room photo")}
-                        <input
-                          required
-                          type="file"
-                          accept="image/jpeg,image/png,image/webp"
-                          name="image"
-                        />
-                      </label>
-                      <label>
-                        {t("شرح تصویر", "Caption")}
-                        <input name="caption" />
-                      </label>
-                      <button>{t("افزودن تصویر", "Add photo")}</button>
-                    </form>
-                  </details>
-                  <p>
-                    {r.price_per_night} {t("تومان", "toman")}
-                  </p>
-                </>
-              ) : (
-                <>
-                  <h3>
-                    {t(
-                      {
-                        cleaning: "نظافت",
-                        maintenance: "تعمیرات",
-                        laundry: "خشکشویی",
-                      }[r.service_type] || r.service_type,
-                      r.service_type,
-                    )}{" "}
-                    #{r.id}
-                  </h3>
-                  <p>{r.description}</p>
-                  {profile.is_manager && !r.done && (
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        mutation(
-                          area + "/" + r.id + "/assign/",
-                          Object.fromEntries(new FormData(e.currentTarget)),
-                        );
-                      }}
-                    >
-                      <label>
-                        {t("مسئول خدمات", "Service worker")}
-                        <select
-                          name="assignee"
-                          required
-                          defaultValue={r.assigned_to || ""}
-                        >
-                          <option value=""></option>
-                          {roster.map((worker) => (
-                            <option key={worker.id} value={worker.id}>
-                              {worker.username}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <button>{t("واگذاری خدمت", "Assign service")}</button>
-                    </form>
-                  )}
-                  {r.done ? (
-                    t("انجام شد", "Completed")
-                  ) : (
-                    <button
-                      onClick={() =>
-                        mutation(area + "/" + r.id + "/complete/", {})
-                      }
-                    >
-                      {t("اتمام خدمت", "Complete service")}
-                    </button>
-                  )}
-                </>
-              )}
-            </>
-          )}
-        </article>
-      ))}
+      {area === "reception" ? (
+        <Reception rows={filtered} t={t} en={en}>
+          {renderRecord}
+        </Reception>
+      ) : (
+        filtered.map(renderRecord)
+      )}
     </section>
   );
 }

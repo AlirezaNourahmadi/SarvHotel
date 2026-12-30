@@ -80,6 +80,36 @@ export default function Operations({ api, run, t, profile, tab, go, en }) {
               ))}
             </select>
           </label>
+          <div className="trend">
+            <section>
+              <h3>{t("روند اشغال هتل", "Occupancy forecast")}</h3>
+              <div>
+                {summary.week?.map(({ day, value }) => (
+                  <div key={day}>
+                    <span>{value == null ? "—" : Math.round(value) + "%"}</span>
+                    <i style={{ height: (value || 0) + "px" }} />
+                    {new Date(day + "T12:00:00").toLocaleDateString(
+                      en ? "en" : "fa",
+                      { weekday: "short" },
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
+            <section>
+              <h3>{t("در انتظار رسیدگی", "Needs attention")}</h3>
+              <button
+                onClick={() =>
+                  drill("overdue", t("کارهای عقب افتاده", "Overdue tasks"))
+                }
+              >
+                {t("پیگیری کارها", "Review queue")} · {summary.overdue}
+              </button>
+              <button onClick={() => go("/dashboard/reception")}>
+                {t("بررسی ورودها", "Review arrivals")} · {summary.arrivals}
+              </button>
+            </section>
+          </div>
           <div className="grid">
             {[
               [t("ورودهای پیش رو", "Upcoming arrivals"), summary.arrivals],

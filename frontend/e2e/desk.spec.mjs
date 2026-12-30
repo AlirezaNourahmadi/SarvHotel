@@ -151,3 +151,14 @@ test("manager saves staff, inactive room, photo and supplier and reads finance",
   await expect(page.locator("main")).toHaveAttribute("aria-busy", "false");
   await expect(page.getByRole("status")).toBeEmpty();
 });
+
+test("weekly occupancy and reception drawer", async ({page})=>{
+  test.skip(!process.env.SARV_MANAGER_PASSWORD)
+  await signIn(page,"manager")
+  await expect(page.locator(".trend i")).toHaveCount(7)
+  await page.getByRole("button",{name:"Front desk",exact:true}).click()
+  await page.locator(".ledger article button").first().click()
+  await expect(page.locator("dialog.drawer article")).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(page.locator("dialog.drawer")).not.toBeVisible()
+})

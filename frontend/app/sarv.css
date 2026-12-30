@@ -51,3 +51,28 @@ header{height:94px;color:var(--ink)}
 header{height:76px}
 .tools a,.tools button{padding:7px;font-size:12px}
 }
+.totals,.trend{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}
+.totals button,.trend section,.ledger{background:white;color:var(--ink);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.totals button{display:grid;text-align:start;padding:18px}
+.totals b{font-size:24px}
+.totals button[aria-pressed=true],.totals button:hover{background:var(--green);color:white}
+.trend{grid-template-columns:2fr 1fr}
+.trend section{padding:18px}
+.trend section>div{display:flex;justify-content:space-around;gap:4px;align-items:end;font-size:12px}
+.trend section>div>div{display:grid;text-align:center;gap:6px;flex:1}
+.trend i{background:#c9e2db;border-radius:8px;min-height:2px}
+.trend div:first-child>i,.trend i:hover{background:var(--green)}
+.trend button,.line button,.pager button{background:transparent;color:var(--green)}
+.line{display:grid;grid-template-columns:1.35fr .7fr 1fr 1.6fr 1fr .75fr;align-items:center;gap:8px;padding:14px;overflow-wrap:anywhere}
+.desk .ledger article{border:0;border-bottom:1px solid var(--line);margin:0;border-radius:0}
+.captions,.desk .ledger article:hover{background:#ecf2f0}
+.line i{display:inline-grid;place-items:center;width:34px;height:34px;margin-inline-end:8px;background:#d5ece4;font-style:normal;border-radius:50%}
+.pill{background:#fff1d6;color:#825100;border-radius:22px;padding:6px 12px;width:fit-content;font-size:12px}
+.s1{background:#dcf4ea;color:#075541}.s2{background:#e5efff;color:#285282}.s3{background:#ffe5df;color:#973723}
+.pager{padding:8px}
+dialog.drawer{margin:0;width:min(480px,97vw);height:100dvh;max-height:100dvh;padding:24px;border-radius:0}
+@media(max-width:1000px){
+.line,.totals{grid-template-columns:1fr 1fr}
+.captions{display:none}.trend{grid-template-columns:1fr}
+.trend section{padding:10px}.trend section>div{font-size:10px}
+}

@@ -22,7 +22,7 @@ class GuestBookings(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
         if not self.request.user.is_authenticated:
             return Booking.objects.none()
         return (
-            Booking.objects.select_related("simulatedpayment", "room")
+            Booking.objects.select_related("simulatedpayment", "room", "guest")
             .filter(guest=self.request.user)
             .order_by("-created_at")
         )
@@ -54,7 +54,7 @@ class GuestBookings(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
 
 
 class FrontDesk(viewsets.ReadOnlyModelViewSet):
-    queryset = Booking.objects.select_related("simulatedpayment", "room").order_by(
+    queryset = Booking.objects.select_related("simulatedpayment", "room", "guest").order_by(
         "-check_in"
     )
     serializer_class = BookingSerializer

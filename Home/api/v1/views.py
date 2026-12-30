@@ -30,6 +30,11 @@ def dashboard(request):
     stays = Booking.objects.filter(cancelled_at__isnull=True)
     return Response(
         {
+            "week": [
+                {"day": str(today + timedelta(days=i)),
+                 "value": room_metrics(today + timedelta(days=i), 1)["occupancy_percent"]}
+                for i in range(7)
+            ],
             "staff_activity": staff_activity(now - timedelta(days=int(period)), now),
             "room_metrics": room_metrics(today, int(period)),
             "period_days": int(period),

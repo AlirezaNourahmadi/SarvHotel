@@ -2,6 +2,7 @@ from rest_framework import serializers
 
 
 class DashboardData(serializers.Serializer):
+    week = serializers.ListField()
     staff_activity = serializers.ListField()
     room_metrics = serializers.DictField()
     period_days = serializers.IntegerField()
