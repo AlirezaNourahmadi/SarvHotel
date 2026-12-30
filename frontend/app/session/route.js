@@ -28,7 +28,7 @@ export async function POST(request) {
     base + "/api/v1/token/" + (login ? "" : action + "/"),
     {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "X-Forwarded-Proto": origin.startsWith("https:") ? "https" : "http" },
       body: JSON.stringify(login ? { username, password } : { refresh }),
       cache: "no-store",
       redirect: "error",

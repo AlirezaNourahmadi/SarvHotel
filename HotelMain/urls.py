@@ -20,7 +20,9 @@ from django.urls import path , include
 from django.conf import settings
 from django.conf.urls.static import static
 
+from .health import readiness
 urlpatterns = [
+    path("health/", readiness),
     path("api/v1/", include("HotelMain.api.v1.urls")),
     path("admin/", admin.site.urls),
     path("",include("Home.urls")),
