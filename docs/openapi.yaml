@@ -415,6 +415,147 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/management/catalog/:
+    get:
+      operationId: management_catalog_list
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Catalog'
+          description: ''
+    post:
+      operationId: management_catalog_create
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Catalog'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Catalog'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Catalog'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Catalog'
+          description: ''
+  /api/v1/management/catalog/{id}/:
+    get:
+      operationId: management_catalog_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this catalog item.
+        required: true
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Catalog'
+          description: ''
+    put:
+      operationId: management_catalog_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this catalog item.
+        required: true
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Catalog'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Catalog'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Catalog'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Catalog'
+          description: ''
+    patch:
+      operationId: management_catalog_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this catalog item.
+        required: true
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCatalog'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCatalog'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCatalog'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Catalog'
+          description: ''
+    delete:
+      operationId: management_catalog_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this catalog item.
+        required: true
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/management/class-items/:
     get:
       operationId: management_class_items_list
@@ -1999,6 +2140,7 @@ paths:
           type: array
           items:
             enum:
+            - twin
             - lux_double
             - suite_city
             - single_modern
@@ -2007,6 +2149,7 @@ paths:
             - family_suite
             type: string
             description: |-
+              * `twin` - تویین
               * `lux_double` - اتاق دبل لوکس
               * `suite_city` - سوییت با منظره شهر
               * `single_modern` - اتاق سینگل مدرن
@@ -2438,20 +2581,20 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/TokenObtainPair'
+              $ref: '#/components/schemas/PortalLogin'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/TokenObtainPair'
+              $ref: '#/components/schemas/PortalLogin'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/TokenObtainPair'
+              $ref: '#/components/schemas/PortalLogin'
         required: true
       responses:
         '200':
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TokenObtainPair'
+                $ref: '#/components/schemas/PortalLogin'
           description: ''
   /api/v1/token/logout/:
     post:
@@ -2669,6 +2812,29 @@ components:
       - room
       - room_title
       - simulated_state
+    Catalog:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        item:
+          type: string
+          maxLength: 100
+        category:
+          type: string
+          maxLength: 80
+        unit:
+          type: string
+          maxLength: 32
+        specification:
+          type: string
+          maxLength: 180
+      required:
+      - category
+      - id
+      - item
+      - unit
     Charge:
       type: object
       properties:
@@ -3025,6 +3191,15 @@ components:
           minimum: 1
         room_type:
           $ref: '#/components/schemas/RoomTypeEnum'
+        category:
+          type: string
+          maxLength: 80
+        unit:
+          type: string
+          maxLength: 32
+        specification:
+          type: string
+          maxLength: 180
       required:
       - id
       - item
@@ -3181,13 +3356,29 @@ components:
           readOnly: true
         supplier:
           type: integer
+        buyer:
+          type: integer
+        budget_toman:
+          type: integer
+          maximum: 100000000000000
+          minimum: 1
+          format: int64
+        buyer_name:
+          type: string
+          readOnly: true
+        creator:
+          type: string
+          readOnly: true
+        company:
+          type: string
+          readOnly: true
         description:
           type: string
           maxLength: 250
         amount_toman:
           type: integer
-          maximum: 9223372036854775807
-          minimum: 0
+          maximum: 100000000000000
+          minimum: 1
           format: int64
         status:
           allOf:
@@ -3199,7 +3390,10 @@ components:
           readOnly: true
       required:
       - amount_toman
+      - buyer_name
+      - company
       - created_at
+      - creator
       - description
       - id
       - status
@@ -3226,6 +3420,24 @@ components:
         name:
           type: string
           maxLength: 100
+    PatchedCatalog:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        item:
+          type: string
+          maxLength: 100
+        category:
+          type: string
+          maxLength: 80
+        unit:
+          type: string
+          maxLength: 32
+        specification:
+          type: string
+          maxLength: 180
     PatchedContractForm:
       type: object
       properties:
@@ -3489,6 +3701,44 @@ components:
         * `before` - before
         * `after` - after
         * `page` - page
+    PortalEnum:
+      enum:
+      - guest
+      - site
+      - manager
+      - supplier
+      - staff
+      - supervisor
+      - receptionist
+      - cleaner
+      - provider
+      type: string
+      description: |-
+        * `guest` - guest
+        * `site` - site
+        * `manager` - manager
+        * `supplier` - supplier
+        * `staff` - staff
+        * `supervisor` - supervisor
+        * `receptionist` - receptionist
+        * `cleaner` - cleaner
+        * `provider` - provider
+    PortalLogin:
+      type: object
+      properties:
+        portal:
+          allOf:
+          - $ref: '#/components/schemas/PortalEnum'
+          default: guest
+        username:
+          type: string
+          writeOnly: true
+        password:
+          type: string
+          writeOnly: true
+      required:
+      - password
+      - username
     RecordDetail:
       type: object
       properties:
@@ -3763,6 +4013,7 @@ components:
       - room
     RoomTypeEnum:
       enum:
+      - twin
       - lux_double
       - suite_city
       - single_modern
@@ -3771,6 +4022,7 @@ components:
       - family_suite
       type: string
       description: |-
+        * `twin` - تویین
         * `lux_double` - اتاق دبل لوکس
         * `suite_city` - سوییت با منظره شهر
         * `single_modern` - اتاق سینگل مدرن
@@ -3912,6 +4164,14 @@ components:
         booking:
           type: integer
           nullable: true
+        room:
+          type: integer
+          readOnly: true
+          nullable: true
+        requested_at:
+          type: string
+          format: date-time
+          readOnly: true
         service_type:
           $ref: '#/components/schemas/ServiceTypeEnum'
         description:
@@ -3934,6 +4194,8 @@ components:
       - completed_at
       - done
       - id
+      - requested_at
+      - room
       - service_type
     Stock:
       type: object
@@ -3954,6 +4216,9 @@ components:
           type: integer
           maximum: 32767
           minimum: 0
+        specification:
+          type: string
+          maxLength: 180
         note:
           type: string
           maxLength: 250
@@ -4100,26 +4365,6 @@ components:
           writeOnly: true
       required:
       - refresh
-    TokenObtainPair:
-      type: object
-      properties:
-        username:
-          type: string
-          writeOnly: true
-        password:
-          type: string
-          writeOnly: true
-        access:
-          type: string
-          readOnly: true
-        refresh:
-          type: string
-          readOnly: true
-      required:
-      - access
-      - password
-      - refresh
-      - username
     TokenRefresh:
       type: object
       properties:

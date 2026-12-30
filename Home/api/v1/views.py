@@ -48,7 +48,7 @@ def dashboard(request):
             ).count(),
             "staff": list(
                 Guest.objects.filter(is_active=True, is_staff=True).values(
-                    "id", "username"
+                    "id", "username","first_name","last_name"
                 )
             ),
             "suppliers": list(Supplier.objects.values("id", "company")),

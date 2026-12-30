@@ -1,10 +1,11 @@
 from django.urls import path
 from rest_framework.routers import SimpleRouter
 
-from .inventory import Items, Stock
+from .inventory import Items, Stock, Catalog
 from .views import Amenities, RoomDirectory, RoomManagement, RoomPhotos, public_photo
 
 router = SimpleRouter()
+router.register("management/catalog",Catalog,basename="item-catalog")
 router.register("management/class-items", Items, basename="class-items")
 router.register("management/stock", Stock, basename="room-stock")
 router.register("rooms", RoomDirectory)

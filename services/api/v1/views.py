@@ -34,9 +34,9 @@ class StayServices(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
         stay = get_object_or_404(
             Booking.objects.select_for_update(),
             pk=getattr(booking, "pk", None),
-            guest=self.request.user,
+            **({} if self.request.user.is_manager else {"guest":self.request.user}),
         )
-        if stay.cancelled_at or stay.departed_at:
+        if stay.cancelled_at or stay.departed_at or stay.check_out < timezone.localdate():
             raise serializers.ValidationError("Stay is closed.")
         serializer.save(room=stay.room)
 

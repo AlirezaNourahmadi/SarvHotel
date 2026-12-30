@@ -33,3 +33,25 @@ class ProcurementTests(TestCase):
         self.assertEqual(
             client.post(detail + "advance/", {"status": "received"}).status_code, 200
         )
+
+    def test_budget_and_buyer(self):
+        boss = Guest.objects.create_user(username="boss", is_manager=True)
+        buyer = Guest.objects.create_user(username="buyer", is_staff=True)
+        seller = Guest.objects.create_user(username="seller")
+        supplier = Supplier.objects.create(account=seller, company="بازار")
+        api = APIClient()
+        api.force_authenticate(boss)
+        url = "/api/v1/purchase-orders/"
+        data = dict(
+            supplier=supplier.pk,
+            description="آبمیوه",
+            amount_toman=50,
+            buyer=buyer.pk,
+            budget_toman=40,
+        )
+        self.assertEqual(api.post(url, data).status_code, 400)
+        order = api.post(url, dict(data, budget_toman=60))
+        self.assertEqual(order.status_code, 201)
+        self.assertEqual(order.data["buyer_name"], "buyer")
+        api.force_authenticate(seller)
+        self.assertNotIn("budget_toman", api.get(url).data[0])

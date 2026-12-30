@@ -120,3 +120,14 @@ class StockTests(TestCase):
         service.done=True
         service.save()
         self.assertFalse(client.get(path).data[0]["cleaning"])
+
+    def test_twin_recipe_and_independent_inspection(self):
+        api=APIClient()
+        api.force_authenticate(Guest.objects.create_user(username="inventory",is_manager=True))
+        root="/api/v1/management/"
+        self.assertGreaterEqual(len(api.get(root+"catalog/").data),10)
+        recipe=api.get(root+"class-items/").data
+        lamp=next(x for x in recipe if x["room_type"]=="twin" and x["item"]=="چراغ کنار تخت")
+        self.assertTrue(lamp["specification"])
+        self.assertEqual(api.put(root+"class-items/"+str(lamp["id"])+"/",dict(lamp,required=3)).status_code,200)
+        self.assertEqual(api.get(root+"stock/").data,[])

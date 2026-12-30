@@ -13,7 +13,7 @@ class PurchaseOrders(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
     serializer_class = OrderSerializer
 
     def get_queryset(self):
-        rows = PurchaseOrder.objects.order_by("-created_at")
+        rows = PurchaseOrder.objects.select_related("buyer","created_by","supplier").order_by("-created_at")
         actor = self.request.user
         if not actor.is_authenticated:
             return rows.none()
@@ -32,7 +32,7 @@ class PurchaseOrders(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
     @action(detail=True, methods=["post"])
     @transaction.atomic
     def advance(self, request, pk=None):
-        order = self.get_queryset().select_for_update().filter(pk=pk).first()
+        order = self.get_queryset().select_for_update(of=("self",)).filter(pk=pk).first()
         if order is None:
             from rest_framework.exceptions import NotFound
 

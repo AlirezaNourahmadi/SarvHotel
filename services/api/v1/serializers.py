@@ -8,11 +8,11 @@ class StayServiceSerializer(serializers.ModelSerializer):
         model = Service
         fields = [
             "id",
-            "booking",
+            "booking","room","requested_at",
             "service_type",
             "description",
             "assigned_to",
             "completed_at",
             "done",
         ]
-        read_only_fields = ["assigned_to", "completed_at", "done"]
+        read_only_fields = ["room","requested_at","assigned_to", "completed_at", "done"]

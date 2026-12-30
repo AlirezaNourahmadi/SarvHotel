@@ -14,6 +14,7 @@ class Room(models.Model):
     bed_type_en = models.CharField(max_length=100, blank=True)
     view_en = models.CharField(max_length=100, blank=True)
     ROOM_TYPES = [
+        ('twin','تویین'),
         ('lux_double', 'اتاق دبل لوکس'),
         ('suite_city', 'سوییت با منظره شهر'),
         ('single_modern', 'اتاق سینگل مدرن'),
@@ -54,7 +55,16 @@ class RoomImage(models.Model):
     def __str__(self):
         return f"Image for {self.room.title}"
 
+class CatalogItem(models.Model):
+    item=models.CharField(max_length=100,unique=True)
+    category=models.CharField(max_length=80)
+    specification=models.CharField(max_length=180,blank=True)
+    unit=models.CharField(max_length=32)
+
 class ClassItem(models.Model):
+    category=models.CharField(max_length=80,blank=True)
+    specification=models.CharField(max_length=180,blank=True)
+    unit=models.CharField(max_length=32,blank=True)
     room_type = models.CharField(max_length=30, choices=Room.ROOM_TYPES)
     item = models.CharField(max_length=100)
     required = models.PositiveSmallIntegerField()
@@ -64,6 +74,7 @@ class ClassItem(models.Model):
 
 
 class RoomStock(models.Model):
+    specification=models.CharField(max_length=180,blank=True)
     room = models.ForeignKey(Room, on_delete=models.PROTECT)
     item = models.CharField(max_length=100)
     usable = models.PositiveSmallIntegerField()

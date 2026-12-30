@@ -16,6 +16,8 @@ class PurchaseOrder(models.Model):
 
     supplier = models.ForeignKey(Supplier, on_delete=models.PROTECT)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    buyer=models.ForeignKey(settings.AUTH_USER_MODEL,null=True,on_delete=models.PROTECT,related_name="assigned_purchases")
+    budget_toman=models.PositiveBigIntegerField(null=True)
     description = models.CharField(max_length=250)
     amount_toman = models.PositiveBigIntegerField()
     status = models.CharField(max_length=16, choices=Status, default=Status.ISSUED)

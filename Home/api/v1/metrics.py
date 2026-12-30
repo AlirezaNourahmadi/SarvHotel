@@ -43,7 +43,7 @@ def staff_activity(start, end):
 
     return list(
         TaskEvent.objects.filter(created_at__gte=start, created_at__lt=end)
-        .values("actor__username", "action")
+        .values("actor__username","actor__first_name","actor__last_name", "action")
         .annotate(count=Count("pk"))
         .order_by("actor__username", "action")
     )
