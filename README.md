@@ -13,6 +13,14 @@
 > پرداخت و بازپرداخت شبیه‌سازی می‌شوند. داده‌های نمونه ساختگی‌اند. در این محیط اطلاعات کارت یا مشخصات واقعی مسافر وارد نکنید.
 
 <a id="start"></a>
+![صفحهٔ اصلی خانه سرو](docs/previews/home.jpg)
+
+| [داشبورد مدیریت](docs/previews/dashboard.jpg) | [گزارش گردش مالی](docs/previews/finance.jpg) |
+|---|---|
+| ![نمای کلی](docs/previews/dashboard.jpg) | ![امور مالی](docs/previews/finance.jpg) |
+
+[نسخهٔ موبایل](docs/previews/mobile.jpg) · [گزارش آمادگی انتشار](docs/readiness-fa.md)
+
 ## ۱. از دریافت پروژه تا اولین رزرو
 
 برای اجرای کامل Docker و Compose v2 لازم است. برای توسعهٔ مستقل رابط از Node.js 22 و برای ابزارهای پایتون از Python 3.12 استفاده کنید. دستورها در ریشهٔ مخزن و پوستهٔ Bash یا Zsh اجرا می‌شوند.
@@ -141,7 +149,35 @@ PLAYWRIGHT_CHANNEL=chrome npx playwright test
 [آزمون بار Locust](docs/load-testing-fa.md) · [سنجش پایگاه داده](docs/local-compose.md) · [گزارش مراحل](docs/phase-reports.md)
 
 <a id="release"></a>
+### آزمون چندمرورگری
+
+از پوشهٔ frontend، پس از تنظیم متغیرهای خصوصی آزمون‌ها اجرا کنید. هر موتور باید روی محیط دمو و به صورت متوالی اجرا شود تا روی یک بازهٔ رزرو رقابت نکند.
+
+```sh
+npx playwright install firefox webkit
+SARV_BROWSER=firefox npx playwright test
+SARV_BROWSER=webkit npx playwright test
+```
+
+برای اجرای Firefox در مک با پروفایل مستقل، در صورت نیاز متغیر SARV_TEST_HOME را به مسیر خالی خصوصی تنظیم کنید. WebKit آزمونی جای تأیید Safari بومی را نمی‌گیرد.
+
 ## ۵. عملیات و انتشار
+
+**[راهنمای انتشار و بازیابی](docs/release-fa.md)** · [پیکربندی انتشار](compose.release.yaml) · [نمونهٔ متغیرها](deploy/release.env.example)
+
+| جزء | روش استفاده |
+|---|---|
+| /session | نشست مستقل برگه و تمدید از طریق کوکی HttpOnly |
+| /health/ | آمادگی Django و پاسخ پایگاه داده |
+| /dashboard/finance | هزینهٔ جانبی مهمان، ابطال و گزارش تفکیکی |
+| /dashboard/suppliers | ثبت حساب اختصاصی شرکت |
+| deploy/Caddyfile | TLS و تفکیک ترافیک Next و API |
+| deploy/monitor.sh | آزمون HTTP و صف و زمان‌بند |
+| deploy/backup.sh و deploy/verify-restore.sh | تهیهٔ آرشیو و تمرین بازیابی جداگانه |
+| loadtests/rehearse.sh | راه‌اندازی محیط موقت برای آزمون نوشتنی Locust |
+
+برای رزرو همراه کودک، فیلد child_ages باید به تعداد کودکان، سن صحیح ۰ تا ۱۷ داشته باشد. زیر ۶ سال رایگان است. برای ۶ تا ۱۷ سال به ازای هر کودک و هر شب یک‌دهم نرخ اتاق با گرد کردن به پایین تا تومان کامل اضافه می‌شود. مبلغ نهایی در سرور ذخیره می‌شود.
+
 
 - سرویس db داده‌ها را در hotel-data نگه می‌دارد. مسیر media در hotel-media است. قبل از مهاجرت هر دو را پشتیبان‌گیری و در محیط جداگانه بازیابی کنید.
 - پروفایل jobs شامل RabbitMQ و یک زمان‌بند Celery است. بدون این پروفایل اعلان‌های زمان‌بندی‌شده اجرا نمی‌شوند.
