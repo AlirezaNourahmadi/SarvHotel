@@ -1,5 +1,6 @@
 "use client";
 import { Payment, Profile, Requests } from "./journey";
+import { useSite } from "./site";
 import { Explore } from "./explore";
 import { usePathname, useRouter } from "next/navigation";
 import { Finance } from "./finance";
@@ -78,7 +79,12 @@ export default function Hotel() {
     if ((payment || account) && !profile) router.replace("/login/guest");
     if (desk && !profile) router.replace(exitPath.current);
     if (desk && profile && roleOf(profile) === "guest") router.replace("/");
-    if (login && profile) router.replace(landing(roleOf(profile)));
+    if (login && profile)
+      router.replace(
+        role === "site" && profile.is_site_admin
+          ? "/dashboard/site"
+          : landing(roleOf(profile)),
+      );
   }, [path, profile, ready]);
   const exitPath = useRef("/login");
   async function logout() {
@@ -94,7 +100,11 @@ export default function Hotel() {
       }
     });
   }
-  const t = (fa, english) => (en ? english : fa);
+  const [site, apply] = useSite();
+  const t = (fa, english) => {
+    const text = en ? english : fa;
+    return desk ? text : site?.labels?.[(en ? "en:" : "fa:") + text] || text;
+  };
   useEffect(() => {
     document.documentElement.dir = en ? "ltr" : "rtl";
     document.documentElement.lang = en ? "en" : "fa";
@@ -178,7 +188,7 @@ export default function Hotel() {
         });
       const pair = await sessionRequest("login", { username, password });
       const account = await api("me/", null, pair.access);
-      if (roleOf(account) !== role) {
+      if (role === "site" ? !account.is_site_admin : roleOf(account) !== role) {
         await sessionRequest("logout");
         throw Error(
           t(
@@ -246,6 +256,8 @@ export default function Hotel() {
       <Desk
         {...{
           path,
+          site,
+          apply,
           profile,
           t,
           en,
@@ -267,6 +279,7 @@ export default function Hotel() {
     <>
       <div hidden={login || account}>
         <Explore
+          site={site}
           login={login || account}
           go={go}
           {...{
@@ -501,7 +514,7 @@ export default function Hotel() {
         <button onClick={() => go("/login")}>
           {t("ورود کارکنان و تأمین‌کنندگان", "Staff and supplier login")}
         </button>
-        خانه سرو · Sarv House{" "}
+        {t("خانه سرو", "Sarv House")}{" "}
         <a href="/credits.txt">{t("منابع تصاویر", "Photo credits")}</a>
       </footer>
     </>

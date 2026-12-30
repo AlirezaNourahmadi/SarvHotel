@@ -1,8 +1,10 @@
 <div align="center">
 
-# 🌲 خانه سرو | Sarv House
+# 🌲 SarvHotel | خانه سرو
 
 **سامانهٔ رزرو، پذیرش و مدیریت عملیات هتل**
+
+[راهنمای حساب مهمان، پرداخت، پذیرش، اموال و مدیریت ظاهر سایت](docs/sarvhotel-fa.md)
 
 ![Django](https://img.shields.io/badge/Django-API-124638) ![Next](https://img.shields.io/badge/Next.js-16-black) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-31648c) ![RTL](https://img.shields.io/badge/فارسی-RTL-b88945)
 

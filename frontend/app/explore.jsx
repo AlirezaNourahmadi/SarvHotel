@@ -1,4 +1,5 @@
 "use client";
+import { imageUrl } from "./site";
 import { Jalali } from "./jalali";
 import { useState, useEffect, useRef } from "react";
 import {
@@ -96,6 +97,7 @@ function Photo({ room, index = 0, title }) {
   return <img alt={title} src={url} onError={() => fail(true)} />;
 }
 export function Explore({
+  site,
   login,
   go,
   api,
@@ -344,12 +346,23 @@ export function Explore({
     <>
       <header>
         <a className="logo" href="#">
-          <TreePine />
+          {site?.photos.logo ? (
+            <img
+              width="42"
+              height="42"
+              alt=""
+              src={imageUrl(site.photos.logo)}
+            />
+          ) : (
+            <TreePine />
+          )}
           {t("خانه سرو", "Sarv House")}
         </a>
         <nav>
           <a href="#rooms">{t("اتاق‌ها و سوئیت‌ها", "Rooms & suites")}</a>
-          <a href="#house">{t("درباره هتل", "The hotel")}</a>
+          {site?.show_about !== false && (
+            <a href="#house">{t("درباره هتل", "The hotel")}</a>
+          )}
           <a
             href={session ? "/account" : "/login/guest"}
             onClick={(e) => {
@@ -608,22 +621,29 @@ export function Explore({
             ))}
           </div>
         </section>
-        <section id="house">
-          <img src="/pool.jpg" alt={t("حیاط مرکزی", "Courtyard")} />
-          <div>
-            <small>{t("اقامت در یزد", "STAY IN YAZD")}</small>
-            <h2>{t("خانه‌ای دور حیاط", "Around the courtyard")}</h2>
-            <p>
-              {t(
-                "از اتاق‌های دنج دونفره تا سوئیت‌های خانوادگی، خانه سرو را برای سفر خود انتخاب کنید. ساعت ورود ۱۴ و ساعت خروج ۱۲ به وقت تهران است.",
-                "Choose a courtyard double or a spacious family suite. Check-in is at 14:00 and check-out at noon, Tehran time.",
-              )}
-            </p>
-            <a href="#rooms">
-              {t("مشاهده اتاق‌ها", "Explore rooms")} <Arrow />
-            </a>
-          </div>
-        </section>
+        {site?.show_about !== false && (
+          <section id="house">
+            <img
+              src={
+                site?.photos.about ? imageUrl(site.photos.about) : "/pool.jpg"
+              }
+              alt={t("حیاط مرکزی", "Courtyard")}
+            />
+            <div>
+              <small>{t("اقامت در یزد", "STAY IN YAZD")}</small>
+              <h2>{t("خانه‌ای دور حیاط", "Around the courtyard")}</h2>
+              <p>
+                {t(
+                  "از اتاق‌های دنج دونفره تا سوئیت‌های خانوادگی، خانه سرو را برای سفر خود انتخاب کنید. ساعت ورود ۱۴ و ساعت خروج ۱۲ به وقت تهران است.",
+                  "Choose a courtyard double or a spacious family suite. Check-in is at 14:00 and check-out at noon, Tehran time.",
+                )}
+              </p>
+              <a href="#rooms">
+                {t("مشاهده اتاق‌ها", "Explore rooms")} <Arrow />
+              </a>
+            </div>
+          </section>
+        )}
       </div>
       <dialog
         ref={modal}

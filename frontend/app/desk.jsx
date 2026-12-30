@@ -1,3 +1,4 @@
+import Site from "./site";
 import Inventory from "./inventory";
 import {
   TreePine,
@@ -17,6 +18,7 @@ import { Wallet, Truck } from "lucide-react";
 import Operations from "./operations";
 import Management from "./management";
 export const roles = {
+  site: ["مدیر وب‌سایت", "Website administrator"],
   guest: ["مهمان", "Guest"],
   manager: ["مدیریت", "Manager"],
   receptionist: ["پذیرش", "Reception"],
@@ -27,6 +29,7 @@ export const roles = {
   staff: ["کارمند عمومی", "General staff"],
 };
 export function roleOf(p) {
+  if (p.is_site_admin && !p.is_manager) return "site";
   return p.is_manager
     ? "manager"
     : p.is_supplier
@@ -49,6 +52,7 @@ export const landing = (r) =>
     : "/dashboard" +
       ({
         manager: "",
+        site: "/site",
         supplier: "/orders",
         provider: "/services",
         receptionist: "/reception",
@@ -107,6 +111,7 @@ export default function Desk(props) {
       "Accounts",
       "management/accounts",
     ],
+    ["site", Flower2, p.is_site_admin, "ظاهر سایت", "Site appearance"],
   ].filter((row) => row[2]);
   const url = (k) => "/dashboard" + (k ? "/" + k : ""),
     current = tabs.find(([k]) => url(k) === path);
@@ -158,7 +163,9 @@ export default function Desk(props) {
           {message || (busy ? t("در حال دریافت…", "Loading…") : "")}
         </p>
         {current &&
-          (current[0] === "inventory" ? (
+          (current[0] === "site" ? (
+            <Site {...props} />
+          ) : current[0] === "inventory" ? (
             <Inventory {...props} />
           ) : current[0] === "finance" ? (
             <Finance {...props} />

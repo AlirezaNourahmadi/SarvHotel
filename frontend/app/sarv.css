@@ -463,3 +463,66 @@ dialog.drawer {
   padding: 22px;
   border-inline-start: 4px solid var(--green);
 }
+.mast:before {
+  background-image: var(--hero, url(/courtyard.jpg));
+}
+.portal {
+  background-image:
+    linear-gradient(90deg, #10352822, #10352899),
+    var(--login, url(/courtyard.jpg));
+}
+.checkout .cap {
+  background-image:
+    linear-gradient(110deg, #11313288, #113132ee),
+    var(--checkout, url(/courtyard.jpg));
+}
+body:not(:has(.desk)) :is(button, .tools a, .roomCard, .finder) {
+  border-radius: var(--round, 14px);
+}
+.studio .sample {
+  padding: 42px;
+  color: white;
+  background-size: cover;
+  background-position: center;
+}
+.studio .sample h2 {
+  color: white;
+  font-size: 30px;
+}
+.sample span {
+  padding: 8px 18px;
+}
+.studio .palette,
+.studio .copy {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(215px, 100%), 1fr));
+  gap: 18px;
+}
+.studio label,
+.studio input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+.studio input[type="color"] {
+  height: 60px;
+}
+.studio input[type="checkbox"] {
+  width: auto;
+}
+.studio img {
+  width: 100%;
+  height: 130px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.studio .portalTop {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 0;
+}
+.studio .copy {
+  border-bottom: 1px solid var(--line);
+  padding-block: 14px;
+}

@@ -1,0 +1,514 @@
+[
+  [
+    "انتخاب تاریخ",
+    "Choose date"
+  ],
+  [
+    "تاریخ ورود گذشته است",
+    "Arrival is in the past"
+  ],
+  [
+    "تاریخ ورود و خروج را به ترتیب انتخاب کنید",
+    "Choose arrival and a later departure"
+  ],
+  [
+    "بازه قیمت معتبر نیست",
+    "Invalid price range"
+  ],
+  [
+    "خروج",
+    "Departure"
+  ],
+  [
+    "ورود",
+    "Arrival"
+  ],
+  [
+    "تاریخ خروج",
+    "Search departure"
+  ],
+  [
+    "تاریخ ورود",
+    "Search arrival"
+  ],
+  [
+    "کودک",
+    "Children"
+  ],
+  [
+    "بزرگسال",
+    "Adults"
+  ],
+  [
+    "خانه سرو",
+    "Sarv House"
+  ],
+  [
+    "اتاق‌ها و سوئیت‌ها",
+    "Rooms & suites"
+  ],
+  [
+    "درباره هتل",
+    "The hotel"
+  ],
+  [
+    "رزروهای من",
+    "My stays"
+  ],
+  [
+    "حساب من",
+    "Account"
+  ],
+  [
+    "ورود و ثبت‌نام",
+    "My account"
+  ],
+  [
+    "یزد، ایران",
+    "Yazd, Iran"
+  ],
+  [
+    "آرامش در دل حیاط",
+    "Courtyard calm"
+  ],
+  [
+    "اقامتی آرام در دل بافت تاریخی یزد",
+    "A quiet stay in the heart of historic Yazd"
+  ],
+  [
+    "مهمانان",
+    "Guests"
+  ],
+  [
+    "بزرگسال",
+    "adults"
+  ],
+  [
+    "کودک",
+    "children"
+  ],
+  [
+    "تأیید",
+    "Done"
+  ],
+  [
+    "جستجوی اتاق",
+    "Check availability"
+  ],
+  [
+    "انتخاب اقامتگاه",
+    "YOUR STAY"
+  ],
+  [
+    "علاقه‌مندی‌ها",
+    "Saved"
+  ],
+  [
+    "فیلترها",
+    "Filters"
+  ],
+  [
+    "مرتب‌سازی",
+    "Sort"
+  ],
+  [
+    "پیشنهادی",
+    "Recommended"
+  ],
+  [
+    "ارزان‌ترین",
+    "Lowest price"
+  ],
+  [
+    "گران‌ترین",
+    "Highest price"
+  ],
+  [
+    "بیشترین ظرفیت",
+    "Largest capacity"
+  ],
+  [
+    "نوع اتاق",
+    "Room type"
+  ],
+  [
+    "قیمت هر شب (تومان)",
+    "Nightly rate (toman)"
+  ],
+  [
+    "حداکثر",
+    "Maximum"
+  ],
+  [
+    "حداقل",
+    "Minimum"
+  ],
+  [
+    "امکانات",
+    "Amenities"
+  ],
+  [
+    "اعمال فیلتر",
+    "Apply filters"
+  ],
+  [
+    "پاک کردن",
+    "Reset"
+  ],
+  [
+    "اتاق مطابق جستجو",
+    "matching rooms"
+  ],
+  [
+    "مهمان",
+    "guests"
+  ],
+  [
+    "پاک کردن جستجو",
+    "Clear search"
+  ],
+  [
+    "تلاش دوباره",
+    "Retry"
+  ],
+  [
+    "دریافت اتاق‌ها…",
+    "Loading rooms…"
+  ],
+  [
+    "اتاقی با این مشخصات پیدا نشد",
+    "No matching rooms"
+  ],
+  [
+    "نمایش همه اتاق‌ها",
+    "Show all rooms"
+  ],
+  [
+    "ذخیره",
+    "Save"
+  ],
+  [
+    "نفر",
+    "guests"
+  ],
+  [
+    "متر مربع",
+    "m²"
+  ],
+  [
+    "تومان / شب",
+    "toman / night"
+  ],
+  [
+    "جزئیات و رزرو",
+    "Select"
+  ],
+  [
+    "حیاط مرکزی",
+    "Courtyard"
+  ],
+  [
+    "اقامت در یزد",
+    "STAY IN YAZD"
+  ],
+  [
+    "خانه‌ای دور حیاط",
+    "Around the courtyard"
+  ],
+  [
+    "از اتاق‌های دنج دونفره تا سوئیت‌های خانوادگی، خانه سرو را برای سفر خود انتخاب کنید. ساعت ورود ۱۴ و ساعت خروج ۱۲ به وقت تهران است.",
+    "Choose a courtyard double or a spacious family suite. Check-in is at 14:00 and check-out at noon, Tehran time."
+  ],
+  [
+    "مشاهده اتاق‌ها",
+    "Explore rooms"
+  ],
+  [
+    "جزئیات اتاق",
+    "Room details"
+  ],
+  [
+    "بستن",
+    "Close"
+  ],
+  [
+    "زیر ۶ سال رایگان، از ۶ تا ۱۷ سال برای هر کودک ۱۰٪ نرخ شبانه افزوده می‌شود.",
+    "Under 6 free. Ages 6–17 add 10% of the nightly rate per child."
+  ],
+  [
+    "سن کودک",
+    "Child age"
+  ],
+  [
+    "لغو رایگان تا ۲۴ ساعت پیش از ورود، ساعت ۱۴ به وقت تهران",
+    "Free cancellation until 24 hours before 14:00 Tehran check-in"
+  ],
+  [
+    "شب",
+    "nights"
+  ],
+  [
+    "تومان",
+    "toman"
+  ],
+  [
+    "ظرفیت کافی نیست",
+    "Too many guests"
+  ],
+  [
+    "تاریخ را انتخاب کنید",
+    "Select dates"
+  ],
+  [
+    "ثبت رزرو",
+    "Confirm stay"
+  ],
+  [
+    "ورود برای رزرو",
+    "Sign in to reserve"
+  ],
+  [
+    "دوباره وارد شوید",
+    "Please sign in again"
+  ],
+  [
+    "این حساب برای این بخش نیست. از فهرست، نقش خود را انتخاب کنید.",
+    "Wrong portal. Choose your role from the login directory."
+  ],
+  [
+    "رزرو ثبت شد",
+    "Reservation confirmed"
+  ],
+  [
+    "پرداخت آزمایشی ثبت شد",
+    "Simulated payment recorded"
+  ],
+  [
+    "رزرو لغو شد",
+    "Reservation cancelled"
+  ],
+  [
+    "خانه",
+    "Home"
+  ],
+  [
+    "English",
+    "فارسی"
+  ],
+  [
+    "انتخاب بخش",
+    "Choose a portal"
+  ],
+  [
+    "خانه سرو / سفر من",
+    "Sarv House / My trips"
+  ],
+  [
+    "حساب کاربری",
+    "My account"
+  ],
+  [
+    "رزرو جدید",
+    "New booking"
+  ],
+  [
+    "همهٔ ورودی‌ها",
+    "All portals"
+  ],
+  [
+    "ورود به پنل شخصی",
+    "Open guest panel"
+  ],
+  [
+    "ثبت نام",
+    "Register"
+  ],
+  [
+    "ورود",
+    "Sign in"
+  ],
+  [
+    "ایمیل",
+    "Email"
+  ],
+  [
+    "نام کاربری",
+    "Username"
+  ],
+  [
+    "رمز عبور",
+    "Password"
+  ],
+  [
+    "فراموشی رمز",
+    "Forgot password"
+  ],
+  [
+    "ورود به حساب",
+    "Sign in instead"
+  ],
+  [
+    "ایجاد حساب",
+    "Create account"
+  ],
+  [
+    "هنوز رزروی ندارید",
+    "No reservations yet."
+  ],
+  [
+    "شماره رزرو",
+    "Booking"
+  ],
+  [
+    "قیمت نامشخص",
+    "Quote unavailable"
+  ],
+  [
+    "پرداخت آزمایشی",
+    "Simulated payment"
+  ],
+  [
+    "پرداخت شده",
+    "Paid"
+  ],
+  [
+    "بازپرداخت شده",
+    "Refunded"
+  ],
+  [
+    "ناموفق",
+    "Failed"
+  ],
+  [
+    "باطل",
+    "Void"
+  ],
+  [
+    "در انتظار",
+    "Pending"
+  ],
+  [
+    "لغو شده",
+    "Cancelled"
+  ],
+  [
+    "پرداخت آزمایشی",
+    "Simulate payment"
+  ],
+  [
+    "لغو رزرو",
+    "Cancel stay"
+  ],
+  [
+    "خروج",
+    "Sign out"
+  ],
+  [
+    "ورود کارکنان و تأمین‌کنندگان",
+    "Staff and supplier login"
+  ],
+  [
+    "منابع تصاویر",
+    "Photo credits"
+  ],
+  [
+    "نام",
+    "First name"
+  ],
+  [
+    "نام خانوادگی",
+    "Last name"
+  ],
+  [
+    "تلفن همراه",
+    "Phone"
+  ],
+  [
+    "نشانی",
+    "Address"
+  ],
+  [
+    "ذخیره تغییرات",
+    "Save changes"
+  ],
+  [
+    "ذخیره شد",
+    "Saved"
+  ],
+  [
+    "برای ثبت درخواست، رزرو خود را باز کنید",
+    "Open your stay to request a service"
+  ],
+  [
+    "انجام شد",
+    "Completed"
+  ],
+  [
+    "خانه سرو  /  پرداخت اقامت",
+    "Sarv House  /  Checkout"
+  ],
+  [
+    "پرداخت اقامت",
+    "Stay payment"
+  ],
+  [
+    "رزرو",
+    "Reservation"
+  ],
+  [
+    "پرداخت آزمایشی است و وجهی برداشت نمی‌شود.",
+    "Simulation only. No money will be charged."
+  ],
+  [
+    "تأیید پرداخت آزمایشی",
+    "Confirm simulated payment"
+  ],
+  [
+    "این رزرو قابل پرداخت نیست",
+    "Payment unavailable"
+  ],
+  [
+    "بازگشت به حساب",
+    "Back to account"
+  ],
+  [
+    "ثبت شد",
+    "Submitted"
+  ],
+  [
+    "امتیاز",
+    "Rating"
+  ],
+  [
+    "نظر شما",
+    "Review"
+  ],
+  [
+    "ثبت نظر",
+    "Post review"
+  ],
+  [
+    "درخواست خدمات",
+    "Request service"
+  ],
+  [
+    "نظافت",
+    "Cleaning"
+  ],
+  [
+    "خشکشویی",
+    "Laundry"
+  ],
+  [
+    "تعمیرات",
+    "Maintenance"
+  ],
+  [
+    "توضیحات",
+    "Details"
+  ],
+  [
+    "ارسال درخواست",
+    "Request service"
+  ]
+]

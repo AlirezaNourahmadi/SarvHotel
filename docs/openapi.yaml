@@ -1582,6 +1582,66 @@ paths:
               schema:
                 $ref: '#/components/schemas/Room'
           description: ''
+  /api/v1/site/:
+    get:
+      operationId: site_retrieve
+      tags:
+      - site
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Theme'
+          description: ''
+  /api/v1/site/images/:
+    post:
+      operationId: site_images_create
+      tags:
+      - site
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PhotoInput'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PhotoInput'
+          description: ''
+  /api/v1/site/publish/:
+    post:
+      operationId: site_publish_create
+      tags:
+      - site
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Theme'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Theme'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Theme'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Theme'
+          description: ''
   /api/v1/stay-services/:
     get:
       operationId: stay_services_list
@@ -2100,6 +2160,8 @@ components:
           type: string
         is_manager:
           type: boolean
+        is_site_admin:
+          type: boolean
         is_staff:
           type: boolean
         is_reception:
@@ -2116,6 +2178,7 @@ components:
       - is_manager
       - is_provider
       - is_reception
+      - is_site_admin
       - is_staff
       - is_supervisor
       - is_supplier
@@ -2471,6 +2534,19 @@ components:
         address:
           type: string
           maxLength: 350
+    PhotoInput:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        image:
+          type: string
+          format: uri
+          writeOnly: true
+      required:
+      - id
+      - image
     RecordDetail:
       type: object
       properties:
@@ -2981,6 +3057,41 @@ components:
         * `submitted` - submitted
         * `returned` - returned
         * `approved` - approved
+    Theme:
+      type: object
+      properties:
+        primary:
+          type: string
+          pattern: ^#[0-9a-fA-F]{6}$
+        paper:
+          type: string
+          pattern: ^#[0-9a-fA-F]{6}$
+        ink:
+          type: string
+          pattern: ^#[0-9a-fA-F]{6}$
+        radius:
+          type: integer
+          maximum: 36
+          minimum: 0
+        show_about:
+          type: boolean
+        photos:
+          type: object
+          additionalProperties:
+            type: integer
+        labels:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 600
+      required:
+      - ink
+      - labels
+      - paper
+      - photos
+      - primary
+      - radius
+      - show_about
     TokenBlacklist:
       type: object
       properties:

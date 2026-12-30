@@ -110,6 +110,7 @@ class ResetConfirm(generics.GenericAPIView):
             "is_supervisor": serializers.BooleanField(),
             "username": serializers.CharField(),
             "is_manager": serializers.BooleanField(),
+            "is_site_admin": serializers.BooleanField(),
             "is_staff": serializers.BooleanField(),
             "is_reception": serializers.BooleanField(),
             "is_supplier": serializers.BooleanField(),
@@ -128,6 +129,7 @@ def current_account(request):
             and u.groups.filter(name="supervisors").exists(),
             "username": u.username,
             "is_manager": u.is_manager,
+            "is_site_admin": u.is_superuser,
             "is_staff": u.is_staff,
             "is_reception": u.is_staff
             and u.groups.filter(name="receptionists").exists(),
