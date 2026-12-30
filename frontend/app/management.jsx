@@ -1,9 +1,29 @@
 "use client";
+import { can } from "./team";
 import { Export, Summary } from "./register-tools";
 import Reception from "./reception";
 import { categories } from "./explore";
 import { useEffect, useState } from "react";
 export default function Management({ api, run, t, profile, area, en }) {
+  const perm = (op) => can(profile, area.split("/").pop() + "." + op);
+  const [accounts, users] = useState([]);
+  function remove(path) {
+    if (confirm(t("این مورد حذف شود؟", "Delete record?")))
+      run(async () => {
+        await api(path, null, undefined, "DELETE");
+        await load();
+      });
+  }
+  const del = (r) =>
+    perm("d") && (
+      <button
+        type="button"
+        className="danger"
+        onClick={() => remove(area + "/" + r.id + "/")}
+      >
+        {t("حذف رکورد", "Delete record")}
+      </button>
+    );
   const [roster, setRoster] = useState([]);
   const [rows, setRows] = useState([]),
     [query, search] = useState(""),
@@ -128,8 +148,10 @@ export default function Management({ api, run, t, profile, area, en }) {
           const form = e.currentTarget,
             data = new FormData(form),
             body = Object.fromEntries(data);
+          if (body.account === "") delete body.account;
           if (rooms) {
-            body.amenity_ids = data.getAll("amenity_ids");
+            if (can(profile, "amenities.r"))
+              body.amenity_ids = data.getAll("amenity_ids");
             body.is_available = data.has("is_available");
             if (!body.size) body.size = null;
           }
@@ -141,6 +163,9 @@ export default function Management({ api, run, t, profile, area, en }) {
               row.id ? "PATCH" : "POST",
             );
             if (!row.id) {
+              search("");
+              filter("");
+              order("latest");
               form.reset();
               form.closest("details").open = false;
             }
@@ -148,6 +173,23 @@ export default function Management({ api, run, t, profile, area, en }) {
           });
         }}
       >
+        {staff && profile.is_manager && !row.account && (
+          <label>
+            {t("اتصال حساب کارمند", "Link staff login")}
+            <select name="account" defaultValue="">
+              <option value="">{t("بدون اتصال", "Unlinked")}</option>
+              {accounts
+                .filter(
+                  (u) => u.is_staff && !rows.some((r) => r.account === u.id),
+                )
+                .map((u) => (
+                  <option key={u.id} value={u.id}>
+                    {u.username}
+                  </option>
+                ))}
+            </select>
+          </label>
+        )}
         {fields.map(([name, fa, eng, type]) => (
           <label key={name}>
             {t(fa, eng)}
@@ -206,7 +248,9 @@ export default function Management({ api, run, t, profile, area, en }) {
     );
   }
   async function load() {
-    if (rooms) setAmenities(await api("management/amenities/"));
+    if (staff && profile.is_manager) users(await api("management/accounts/"));
+    if (rooms && can(profile, "amenities.r"))
+      setAmenities(await api("management/amenities/"));
     setRows(await api(area + "/"));
     if (profile.is_manager && area === "stay-services")
       setRoster(await api("task-roster/"));
@@ -244,7 +288,43 @@ export default function Management({ api, run, t, profile, area, en }) {
             >
               {t("بستن", "Close")} ×
             </button>
-            {editor(r)}
+            {perm("u") && editor(r)}
+            {del(r)}
+            {staff &&
+              profile.is_manager &&
+              (r.account ? (
+                <p>
+                  {t("حساب متصل", "Linked login")} ·{" "}
+                  {accounts.find((u) => u.id === r.account)?.username}
+                </p>
+              ) : (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const body = Object.fromEntries(
+                      new FormData(e.currentTarget),
+                    );
+                    mutation(area + "/" + r.id + "/login/", body);
+                  }}
+                >
+                  <h3>{t("ساخت حساب کارمند", "Create staff login")}</h3>
+                  <label>
+                    {t("نام کاربری", "Username")}
+                    <input name="username" required autoComplete="off" />
+                  </label>
+                  <label>
+                    {t("رمز عبور", "Password")}
+                    <input
+                      type="password"
+                      name="password"
+                      minLength={10}
+                      required
+                      autoComplete="new-password"
+                    />
+                  </label>
+                  <button>{t("ایجاد حساب", "Create login")}</button>
+                </form>
+              ))}
           </details>
           <bdi>{staff ? r.phone_number : r.name_en || "—"}</bdi>
           <span>{staff ? r.hire_date : "#" + r.id}</span>
@@ -256,7 +336,7 @@ export default function Management({ api, run, t, profile, area, en }) {
                 true)
             }
           >
-            {t("ویرایش", "Edit")}
+            {perm("u") ? t("ویرایش", "Edit") : t("جزئیات", "Details")}
           </button>
         </>
       ) : (
@@ -320,53 +400,62 @@ export default function Management({ api, run, t, profile, area, en }) {
                     ? t("کارمند", "Staff")
                     : t("غیرکارمند", "Non-staff")}
               </h3>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (
-                    !confirm(t("نقش این کاربر تغییر کند؟", "Change user role?"))
-                  )
-                    return;
-                  mutation(
-                    area + "/" + r.id + "/role/",
-                    Object.fromEntries(new FormData(e.currentTarget)),
-                  );
-                }}
-              >
-                <label>
-                  {t("نقش جدید", "New role")}
-                  <select name="role" required defaultValue="">
-                    <option disabled value="">
-                      —
-                    </option>
-                    {[
-                      "guest",
-                      "cleaner",
-                      "receptionist",
-                      "supervisor",
-                      "service_provider",
-                      "manager",
-                    ].map((x) => (
-                      <option key={x} value={x}>
-                        {t(
-                          {
-                            guest: "مهمان",
-                            cleaner: "خانه‌داری",
-                            supervisor: "سرپرست",
-                            receptionist: "پذیرش",
-                            service_provider: "خدمات",
-                            manager: "مدیر",
-                          }[x],
-                          x,
-                        )}
+              {profile.is_manager && (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (
+                      !confirm(
+                        t(
+                          "نوع حساب تغییر کند؟ تخصیص‌های سفارشی قبلی پاک می‌شوند.",
+                          "Change user role?",
+                        ),
+                      )
+                    )
+                      return;
+                    mutation(
+                      area + "/" + r.id + "/role/",
+                      Object.fromEntries(new FormData(e.currentTarget)),
+                    );
+                  }}
+                >
+                  <label>
+                    {t("نوع حساب پایه", "Account type")}
+                    <select name="role" required defaultValue="">
+                      <option disabled value="">
+                        —
                       </option>
-                    ))}
-                  </select>
-                </label>
-                <button disabled={r.id === profile.id}>
-                  {t("تغییر نقش", "Change role")}
-                </button>
-              </form>
+                      {[
+                        "guest",
+                        "staff",
+                        "cleaner",
+                        "receptionist",
+                        "supervisor",
+                        "service_provider",
+                        "manager",
+                      ].map((x) => (
+                        <option key={x} value={x}>
+                          {t(
+                            {
+                              guest: "مهمان",
+                              staff: "کارمند با نقش سفارشی",
+                              cleaner: "خانه‌داری",
+                              supervisor: "سرپرست",
+                              receptionist: "پذیرش",
+                              service_provider: "خدمات",
+                              manager: "مدیر",
+                            }[x],
+                            x,
+                          )}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <button disabled={r.id === profile.id}>
+                    {t("تغییر نوع حساب", "Change account type")}
+                  </button>
+                </form>
+              )}
             </>
           ) : area === "management/rooms" ? (
             <>
@@ -400,33 +489,54 @@ export default function Management({ api, run, t, profile, area, en }) {
                 >
                   {t("بستن", "Close")} ×
                 </button>
-                {editor(r)}
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    const values = new FormData(e.currentTarget);
-                    values.set("room", r.id);
-                    run(async () => {
-                      await api("management/images/", values);
-                      await load();
-                    });
-                  }}
-                >
-                  <label>
-                    {t("تصویر", "Room photo")}
-                    <input
-                      required
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      name="image"
+                {perm("u") && editor(r)}
+                {del(r)}
+                {r.images?.map((img) => (
+                  <div key={img.id}>
+                    <img
+                      className="thumb"
+                      alt={img.caption}
+                      src={"/api/v1/photos/" + img.id + "/"}
                     />
-                  </label>
-                  <label>
-                    {t("شرح تصویر", "Caption")}
-                    <input name="caption" />
-                  </label>
-                  <button>{t("افزودن تصویر", "Add photo")}</button>
-                </form>
+                    {can(profile, "images.d") && (
+                      <button
+                        onClick={() =>
+                          remove("management/images/" + img.id + "/")
+                        }
+                      >
+                        {t("حذف عکس", "Remove photo")}
+                      </button>
+                    )}
+                  </div>
+                ))}
+                {can(profile, "images.c") && (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const values = new FormData(e.currentTarget);
+                      values.set("room", r.id);
+                      run(async () => {
+                        await api("management/images/", values);
+                        await load();
+                      });
+                    }}
+                  >
+                    <label>
+                      {t("تصویر", "Room photo")}
+                      <input
+                        required
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        name="image"
+                      />
+                    </label>
+                    <label>
+                      {t("شرح تصویر", "Caption")}
+                      <input name="caption" />
+                    </label>
+                    <button>{t("افزودن تصویر", "Add photo")}</button>
+                  </form>
+                )}
               </details>
               <span>
                 #{r.id} · {r.capacity} {t("نفر", "guests")}
@@ -451,7 +561,7 @@ export default function Management({ api, run, t, profile, area, en }) {
                     true)
                 }
               >
-                {t("ویرایش", "Edit")}
+                {perm("u") ? t("ویرایش", "Edit") : t("جزئیات", "Details")}
               </button>
             </>
           ) : (
@@ -524,6 +634,24 @@ export default function Management({ api, run, t, profile, area, en }) {
         }
       }}
     >
+      {(staff || rooms || features) && perm("c") && (
+        <details className="createRecord" name="recordEditor">
+          <summary>
+            {rooms
+              ? t("＋ افزودن اتاق", "＋ Add room")
+              : staff
+                ? t("＋ افزودن کارمند", "＋ Add employee")
+                : t("＋ افزودن امکان", "＋ Add amenity")}
+          </summary>
+          <button
+            className="dismiss"
+            onClick={(e) => (e.currentTarget.closest("details").open = false)}
+          >
+            {t("بستن", "Close")} ×
+          </button>
+          {editor()}
+        </details>
+      )}
       {area !== "reception" && (
         <Summary
           {...{ t, rows, state, labels, active: status, select: filter }}
@@ -555,18 +683,6 @@ export default function Management({ api, run, t, profile, area, en }) {
           </>
         )}
       </div>
-      {(staff || rooms || features) && (
-        <details name="recordEditor">
-          <summary>{t("＋ افزودن مورد جدید", "＋ Add new record")}</summary>
-          <button
-            className="dismiss"
-            onClick={(e) => (e.currentTarget.closest("details").open = false)}
-          >
-            {t("بستن", "Close")} ×
-          </button>
-          {editor()}
-        </details>
-      )}
       {(rooms || staff || features) && (
         <div className="entityHead">
           {(rooms

@@ -1,3 +1,4 @@
+import { Roles, Performance, can } from "./team";
 import Site from "./site";
 import Inventory from "./inventory";
 import {
@@ -80,9 +81,29 @@ export default function Desk(props) {
       "Front desk",
       "reception",
     ],
-    ["rooms", BedDouble, m, "اتاق‌ها", "Room inventory", "management/rooms"],
-    ["inventory", ListChecks, m, "اموال اتاق‌ها", "Room assets"],
-    ["amenities", Flower2, m, "امکانات", "Amenities", "management/amenities"],
+    [
+      "rooms",
+      BedDouble,
+      can(p, "rooms.r"),
+      "اتاق‌ها",
+      "Room inventory",
+      "management/rooms",
+    ],
+    [
+      "inventory",
+      ListChecks,
+      ["rooms.r", "stock.r", "class-items.r"].every((k) => can(p, k)),
+      "اموال اتاق‌ها",
+      "Room assets",
+    ],
+    [
+      "amenities",
+      Flower2,
+      can(p, "amenities.r"),
+      "امکانات",
+      "Amenities",
+      "management/amenities",
+    ],
     [
       "services",
       ConciergeBell,
@@ -93,12 +114,12 @@ export default function Desk(props) {
     ],
     ["tasks", ListChecks, p.is_staff, "کارتابل کارها", "Work queue"],
     ["finance", Wallet, m, "امور مالی", "Finance"],
-    ["suppliers", Truck, m, "تأمین‌کنندگان", "Suppliers"],
+    ["suppliers", Truck, can(p, "suppliers.r"), "تأمین‌کنندگان", "Suppliers"],
     ["orders", ShoppingBag, m || p.is_supplier, "تدارکات", "Procurement"],
     [
       "staff",
       Contact,
-      m,
+      can(p, "staff.r"),
       "پرونده کارکنان",
       "Staff directory",
       "management/staff",
@@ -106,10 +127,18 @@ export default function Desk(props) {
     [
       "accounts",
       Users,
-      m,
+      can(p, "accounts.r"),
       "حساب‌ها و نقش‌ها",
       "Accounts",
       "management/accounts",
+    ],
+    ["roles", Users, m, "نقش‌ها و دسترسی‌ها", "Access roles"],
+    [
+      "performance",
+      Contact,
+      can(p, "performance.r"),
+      "عملکرد و حقوق",
+      "Staff performance",
     ],
     ["site", Flower2, p.is_site_admin, "ظاهر سایت", "Site appearance"],
   ].filter((row) => row[2]);
@@ -163,7 +192,11 @@ export default function Desk(props) {
           {message || (busy ? t("در حال دریافت…", "Loading…") : "")}
         </p>
         {current &&
-          (current[0] === "site" ? (
+          (current[0] === "roles" ? (
+            <Roles {...props} />
+          ) : current[0] === "performance" ? (
+            <Performance {...props} />
+          ) : current[0] === "site" ? (
             <Site {...props} />
           ) : current[0] === "inventory" ? (
             <Inventory {...props} />

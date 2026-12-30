@@ -168,7 +168,7 @@ export function Finance({ api, run, t, profile, en, busy }) {
   );
 }
 
-export function Suppliers({ t, api, run, busy }) {
+export function Suppliers({ profile, t, api, run, busy }) {
   const [rows, setRows] = useState([]);
   async function load() {
     setRows(await api("management/suppliers/"));
@@ -178,39 +178,43 @@ export function Suppliers({ t, api, run, busy }) {
   }, []);
   return (
     <section>
-      <h3>{t("ثبت شرکت و حساب جدید", "New supplier account")}</h3>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          const form = e.currentTarget,
-            values = Object.fromEntries(new FormData(form));
-          run(async () => {
-            await api("management/suppliers/", values);
-            form.reset();
-            await load();
-          });
-        }}
-      >
-        {[
-          ["company", "شرکت", "Company"],
-          ["username", "نام کاربری", "Username"],
-          ["email", "ایمیل", "Email", "email"],
-          ["password", "رمز عبور", "Password", "password"],
-        ].map(([key, fa, eng, type]) => (
-          <label key={key}>
-            {t(fa, eng)}
-            <input
-              name={key}
-              type={type || "text"}
-              required
-              autoComplete={type === "password" ? "new-password" : "off"}
-            />
-          </label>
-        ))}
-        <button disabled={busy}>
-          {t("ثبت تأمین‌کننده", "Create supplier")}
-        </button>
-      </form>
+      {(profile.is_manager || profile.grants?.includes("suppliers.c")) && (
+        <>
+          <h3>{t("ثبت شرکت و حساب جدید", "New supplier account")}</h3>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const form = e.currentTarget,
+                values = Object.fromEntries(new FormData(form));
+              run(async () => {
+                await api("management/suppliers/", values);
+                form.reset();
+                await load();
+              });
+            }}
+          >
+            {[
+              ["company", "شرکت", "Company"],
+              ["username", "نام کاربری", "Username"],
+              ["email", "ایمیل", "Email", "email"],
+              ["password", "رمز عبور", "Password", "password"],
+            ].map(([key, fa, eng, type]) => (
+              <label key={key}>
+                {t(fa, eng)}
+                <input
+                  name={key}
+                  type={type || "text"}
+                  required
+                  autoComplete={type === "password" ? "new-password" : "off"}
+                />
+              </label>
+            ))}
+            <button disabled={busy}>
+              {t("ثبت تأمین‌کننده", "Create supplier")}
+            </button>
+          </form>
+        </>
+      )}
       <Records
         t={t}
         rows={rows}

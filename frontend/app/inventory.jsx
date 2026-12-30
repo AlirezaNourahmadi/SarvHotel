@@ -1,7 +1,8 @@
+import { can } from "./team";
 import { useEffect, useState } from "react";
 import { categories } from "./explore";
 
-export default function Inventory({ api, run, t, busy }) {
+export default function Inventory({ profile, api, run, t, busy }) {
   const [rooms, setRooms] = useState([]),
     [items, setItems] = useState([]),
     [stock, setStock] = useState([]),
@@ -92,13 +93,15 @@ export default function Inventory({ api, run, t, busy }) {
           {t("الگوی کلاس", "Class template")} ·{" "}
           {t(...categories[room.room_type])}
         </h2>
-        <form onSubmit={(e) => save(e, true)}>
-          {item("")}
-          {count("required", t("تعداد استاندارد", "Required"), 1, 1)}
-          <button disabled={busy}>
-            {t("ثبت یا اصلاح الگو", "Save requirement")}
-          </button>
-        </form>
+        {(can(profile, "class-items.c") || can(profile, "class-items.u")) && (
+          <form onSubmit={(e) => save(e, true)}>
+            {item("")}
+            {count("required", t("تعداد استاندارد", "Required"), 1, 1)}
+            <button disabled={busy}>
+              {t("ثبت یا اصلاح الگو", "Save requirement")}
+            </button>
+          </form>
+        )}
         <h2>{t("بازبینی اموال", "Inspect assets")}</h2>
         {!names.length && <p>{t("هنوز قلمی ثبت نشده", "No items yet")}</p>}
         {[...names, ""].map((name) => {
@@ -128,7 +131,7 @@ export default function Inventory({ api, run, t, busy }) {
                   {row && (
                     <time>　{new Date(row.inspected_at).toLocaleString()}</time>
                   )}
-                  {target && (
+                  {target && can(profile, "class-items.d") && (
                     <button
                       disabled={busy}
                       onClick={() => {
@@ -166,10 +169,30 @@ export default function Inventory({ api, run, t, busy }) {
                   {t("یادداشت", "Note")}
                   <input name="note" maxLength="250" defaultValue={row?.note} />
                 </label>
-                <button disabled={busy}>
+                <button
+                  disabled={busy || !can(profile, row ? "stock.u" : "stock.c")}
+                >
                   {t("ثبت بازبینی", "Save inspection")}
                 </button>
               </form>
+              {row && can(profile, "stock.d") && (
+                <button
+                  onClick={() =>
+                    confirm(t("بازبینی حذف شود؟", "Delete inspection?")) &&
+                    run(async () => {
+                      await api(
+                        "management/stock/" + row.id + "/",
+                        null,
+                        undefined,
+                        "DELETE",
+                      );
+                      await load();
+                    })
+                  }
+                >
+                  {t("حذف بازبینی", "Delete inspection")}
+                </button>
+              )}
             </article>
           );
         })}

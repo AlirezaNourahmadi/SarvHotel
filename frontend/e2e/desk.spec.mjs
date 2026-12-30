@@ -310,3 +310,40 @@ test("purchase register filters rows on mobile", async ({ page }) => {
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(390);
 });
+
+test("visible room action, reusable role lifecycle and performance", async ({page})=>{
+  test.skip(!process.env.SARV_MANAGER_PASSWORD)
+  await signIn(page,"manager")
+  await expect(page.locator(".trend i")).toHaveCount(7)
+  const open=async label=>{
+    await page.getByRole("button",{name:label,exact:true}).click()
+    await expect(page.getByRole("heading",{level:1,name:label,exact:true})).toBeVisible()
+    await expect(page.getByRole("status")).toBeEmpty()
+  }
+  await open("Room inventory")
+  await page.setViewportSize({width:390,height:844})
+  const add=page.locator(".createRecord summary")
+  await expect(add).toContainText("Add room")
+  await expect(add).toBeInViewport()
+  await add.click()
+  await expect(page.locator(".createRecord input[name=title]")).toBeVisible()
+  await page.keyboard.press("Escape")
+  await page.setViewportSize({width:1440,height:1010})
+  await open("Access roles")
+  const name="شیفت "+Date.now()
+  await page.getByLabel("Role name").fill(name)
+  await page.getByLabel("rooms Read",{exact:true}).check()
+  await page.getByRole("button",{name:"Save role",exact:true}).click()
+  await page.getByRole("button",{name:new RegExp(name)}).click()
+  await expect(page.getByLabel("rooms Read",{exact:true})).toBeChecked()
+  await page.getByLabel("Role name").fill(name+" دوم")
+  await page.getByRole("button",{name:"Save role",exact:true}).click()
+  await page.getByRole("button",{name:new RegExp(name+" دوم")}).click()
+  page.once("dialog",d=>d.accept())
+  await page.getByRole("button",{name:"Delete role"}).click()
+  await expect(page.getByRole("button",{name:new RegExp(name)})).toHaveCount(0)
+  await open("Staff performance")
+  await expect(page.locator(".teamCard").first()).toBeVisible()
+  await page.setViewportSize({width:390,height:844})
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+})

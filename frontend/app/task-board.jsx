@@ -6,7 +6,8 @@ export default function TaskBoard({ tasks, profile, api, t, submit }) {
   const [roster, setRoster] = useState([]),
     [notices, setNotices] = useState([]),
     [error, setError] = useState("");
-  const supervisor = profile.is_supervisor || profile.is_manager;
+  const delegate = profile.grants?.includes("tasks.c");
+  const supervisor = profile.is_supervisor || profile.is_manager || delegate;
   useEffect(() => {
     async function refresh() {
       setNotices(await api("notices/"));
@@ -57,7 +58,7 @@ export default function TaskBoard({ tasks, profile, api, t, submit }) {
                 {options}
               </select>
             </label>
-            {profile.is_manager ? (
+            {profile.is_manager || delegate ? (
               <label>
                 {t("ناظر", "Reviewer")}
                 <select required name="reviewer">
