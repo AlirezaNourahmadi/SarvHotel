@@ -130,6 +130,80 @@ paths:
               schema:
                 $ref: '#/components/schemas/Booking'
           description: ''
+  /api/v1/charges/:
+    get:
+      operationId: charges_list
+      tags:
+      - charges
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Charge'
+          description: ''
+    post:
+      operationId: charges_create
+      tags:
+      - charges
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Charge'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Charge'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Charge'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Charge'
+          description: ''
+  /api/v1/charges/{id}/void/:
+    post:
+      operationId: charges_void_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this guest charge.
+        required: true
+      tags:
+      - charges
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Charge'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Charge'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Charge'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Charge'
+          description: ''
   /api/v1/management/accounts/:
     get:
       operationId: management_accounts_list
@@ -370,6 +444,22 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/RecordDetail'
+          description: ''
+  /api/v1/management/finance/:
+    get:
+      operationId: management_finance_list
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FinanceRow'
           description: ''
   /api/v1/management/images/:
     get:
@@ -697,6 +787,47 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Staff'
+          description: ''
+  /api/v1/management/suppliers/:
+    get:
+      operationId: management_suppliers_list
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Supplier'
+          description: ''
+    post:
+      operationId: management_suppliers_create
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Supplier'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Supplier'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Supplier'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Supplier'
           description: ''
   /api/v1/me/:
     get:
@@ -1672,6 +1803,43 @@ components:
       - room
       - room_title
       - simulated_state
+    Charge:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        booking:
+          type: integer
+        description:
+          type: string
+          maxLength: 180
+        amount_toman:
+          type: integer
+          maximum: 1000000000000
+          minimum: 1
+          format: int64
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        voided_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        request_id:
+          type: string
+          format: uuid
+          writeOnly: true
+      required:
+      - amount_toman
+      - booking
+      - created_at
+      - description
+      - id
+      - request_id
+      - voided_at
     CurrentAccount:
       type: object
       properties:
@@ -1751,6 +1919,22 @@ components:
           minimum: 1
       required:
       - action
+    FinanceRow:
+      type: object
+      properties:
+        category:
+          type: string
+        state:
+          type: string
+        amount_toman:
+          type: integer
+        count:
+          type: integer
+      required:
+      - amount_toman
+      - category
+      - count
+      - state
     History:
       type: object
       properties:
@@ -2357,6 +2541,31 @@ components:
       - done
       - id
       - service_type
+    Supplier:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        company:
+          type: string
+          maxLength: 150
+        username:
+          type: string
+          maxLength: 150
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          writeOnly: true
+          minLength: 8
+      required:
+      - company
+      - email
+      - id
+      - password
+      - username
     Task:
       type: object
       properties:

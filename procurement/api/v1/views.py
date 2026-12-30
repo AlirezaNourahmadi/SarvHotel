@@ -58,3 +58,16 @@ class PurchaseOrders(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
             order.status = desired
             order.save(update_fields=["status"])
         return Response(self.get_serializer(order).data)
+
+
+from accounts.api.v1.permissions import ManagerOnly
+from procurement.models import Supplier
+from .serializers import SupplierSerializer
+
+
+class Suppliers(
+    mixins.CreateModelMixin, mixins.ListModelMixin, viewsets.GenericViewSet
+):
+    permission_classes = [ManagerOnly]
+    serializer_class = SupplierSerializer
+    queryset = Supplier.objects.select_related("account").order_by("company", "pk")

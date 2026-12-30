@@ -11,6 +11,8 @@ import {
   Contact,
   LogOut,
 } from "lucide-react";
+import { Finance, Suppliers } from "./finance";
+import { Wallet, Truck } from "lucide-react";
 import Operations from "./operations";
 import Management from "./management";
 export const roles = {
@@ -84,6 +86,8 @@ export default function Desk(props) {
       "stay-services",
     ],
     ["tasks", ListChecks, p.is_staff, "کارتابل کارها", "Work queue"],
+    ["finance", Wallet, m, "امور مالی", "Finance"],
+    ["suppliers", Truck, m, "تأمین‌کنندگان", "Suppliers"],
     ["orders", ShoppingBag, m || p.is_supplier, "تدارکات", "Procurement"],
     [
       "staff",
@@ -143,7 +147,11 @@ export default function Desk(props) {
           {message || (busy ? t("در حال دریافت…", "Loading…") : "")}
         </p>
         {current &&
-          (current[5] ? (
+          (current[0] === "finance" ? (
+            <Finance {...props} />
+          ) : current[0] === "suppliers" ? (
+            <Suppliers {...props} />
+          ) : current[5] ? (
             <Management key={path} {...props} area={current[5]} />
           ) : (
             <Operations key={path} {...props} tab={current[0]} />

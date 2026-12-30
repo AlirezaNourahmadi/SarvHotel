@@ -1,6 +1,7 @@
 "use client";
 import { Explore } from "./explore";
 import { usePathname, useRouter } from "next/navigation";
+import { Finance } from "./finance";
 import Desk, { roles, roleOf, landing } from "./desk";
 import { StayActions } from "./stay-actions";
 import { useEffect, useRef, useState } from "react";
@@ -405,6 +406,7 @@ export default function Hotel() {
                       <StayActions stay={s} api={api} run={run} t={t} />
                     </article>
                   ))}
+                  <Finance {...{ api, run, t, profile, en, busy }} />
                   <button onClick={logout}>{t("خروج", "Sign out")}</button>
                 </>
               )}

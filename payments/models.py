@@ -37,3 +37,15 @@ class SimulationEvent(models.Model):
     request_id = models.UUIDField(unique=True)
     outcome = models.CharField(max_length=10, choices=SimulatedPayment.State)
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class GuestCharge(models.Model):
+    booking = models.ForeignKey(Booking, on_delete=models.PROTECT, related_name="charges")
+    created_by = models.ForeignKey("accounts.Guest", on_delete=models.PROTECT)
+    description = models.CharField(max_length=180)
+    amount_toman = models.PositiveBigIntegerField()
+    request_id = models.UUIDField(unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    voided_at = models.DateTimeField(null=True)
+    voided_by = models.ForeignKey("accounts.Guest", on_delete=models.PROTECT,
+                                  null=True, related_name="voided_charges")

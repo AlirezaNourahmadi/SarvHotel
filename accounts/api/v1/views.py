@@ -147,7 +147,7 @@ class AccountManagement(viewsets.ReadOnlyModelViewSet):
     @transaction.atomic
     def role(self, request, pk=None):
         account = get_object_or_404(Guest.objects.select_for_update(), pk=pk)
-        if account.pk == request.user.pk or account.is_superuser:
+        if account.pk == request.user.pk or account.is_superuser or Supplier.objects.filter(account=account).exists():
             raise serializers.ValidationError("Select another non-superuser account.")
         form = RoleChoice(data=request.data)
         form.is_valid(raise_exception=True)
