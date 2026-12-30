@@ -1035,3 +1035,24 @@ main.directory section {
     flex: 1;
   }
 }
+
+.desk #department>article.entityRow,.entityHead,.desk #department article.entityRow:has(>details:not([open])){
+ display:grid;grid-template-columns:1.55fr 1fr 1fr 1fr .65fr;gap:12px;align-items:center
+}
+.entityHead{padding:14px 22px;background:#e5efeb;border-radius:16px 16px 0 0}
+.hiddenLabel{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.entityRow details,.entityRow>*{min-width:0;overflow-wrap:anywhere}
+.recordTools label,.recordTools input{min-width:0;max-width:100%}
+.desk .totals,.desk .recordTools{flex-wrap:wrap}
+@media(max-width:1000px){
+ .entityHead{display:none}
+ .desk #department>article.entityRow,.desk #department article.entityRow:has(>details:not([open])){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:1001px){
+ .desk .totals:has(>button:nth-child(5)){grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media(max-width:1000px){
+ .desk .totals button{min-height:0;padding:10px;display:flex;align-items:center;justify-content:space-between;gap:4px}
+ .desk .totals b{font-size:18px;margin:0}
+ .desk .totals:has(>button:nth-child(5)) button:first-child{grid-column:1/-1}
+}

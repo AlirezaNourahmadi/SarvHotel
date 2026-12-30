@@ -334,7 +334,7 @@ export default function Hotel() {
                     <div className="portalTop">
                       <b>
                         {t("خانه سرو / سفر من", "Sarv House / My trips")} ·{" "}
-                        {profile.username}
+                        {profile.display_name || profile.username}
                       </b>
                       <button onClick={() => language(!en)}>
                         {en ? "فارسی" : "English"}

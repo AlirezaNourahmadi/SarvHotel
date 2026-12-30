@@ -726,7 +726,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/Room'
+                  $ref: '#/components/schemas/ManagementRoom'
           description: ''
     post:
       operationId: management_rooms_create
@@ -736,13 +736,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Room'
+              $ref: '#/components/schemas/ManagementRoom'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/Room'
+              $ref: '#/components/schemas/ManagementRoom'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/Room'
+              $ref: '#/components/schemas/ManagementRoom'
         required: true
       security:
       - jwtAuth: []
@@ -751,7 +751,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Room'
+                $ref: '#/components/schemas/ManagementRoom'
           description: ''
   /api/v1/management/rooms/{id}/:
     get:
@@ -772,7 +772,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Room'
+                $ref: '#/components/schemas/ManagementRoom'
           description: ''
     patch:
       operationId: management_rooms_partial_update
@@ -789,13 +789,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PatchedRoom'
+              $ref: '#/components/schemas/PatchedManagementRoom'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/PatchedRoom'
+              $ref: '#/components/schemas/PatchedManagementRoom'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/PatchedRoom'
+              $ref: '#/components/schemas/PatchedManagementRoom'
       security:
       - jwtAuth: []
       responses:
@@ -803,7 +803,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Room'
+                $ref: '#/components/schemas/ManagementRoom'
           description: ''
   /api/v1/management/staff/:
     get:
@@ -2272,6 +2272,8 @@ components:
           type: boolean
         username:
           type: string
+        display_name:
+          type: string
         is_manager:
           type: boolean
         is_site_admin:
@@ -2287,6 +2289,7 @@ components:
         is_provider:
           type: boolean
       required:
+      - display_name
       - id
       - is_cleaner
       - is_manager
@@ -2412,101 +2415,7 @@ components:
       description: |-
         * `reminder` - Reminder
         * `escalation` - Escalation
-    Notice:
-      type: object
-      properties:
-        id:
-          type: integer
-          readOnly: true
-        task:
-          type: integer
-        kind:
-          $ref: '#/components/schemas/KindEnum'
-        due_at:
-          type: string
-          format: date-time
-        created_at:
-          type: string
-          format: date-time
-          readOnly: true
-      required:
-      - created_at
-      - due_at
-      - id
-      - kind
-      - task
-    Order:
-      type: object
-      properties:
-        id:
-          type: integer
-          readOnly: true
-        supplier:
-          type: integer
-        description:
-          type: string
-          maxLength: 250
-        amount_toman:
-          type: integer
-          maximum: 9223372036854775807
-          minimum: 0
-          format: int64
-        status:
-          allOf:
-          - $ref: '#/components/schemas/StatusEnum'
-          readOnly: true
-        created_at:
-          type: string
-          format: date-time
-          readOnly: true
-      required:
-      - amount_toman
-      - created_at
-      - description
-      - id
-      - status
-      - supplier
-    OutcomeEnum:
-      enum:
-      - pending
-      - paid
-      - failed
-      type: string
-      description: |-
-        * `pending` - pending
-        * `paid` - paid
-        * `failed` - failed
-    PatchedAmenity:
-      type: object
-      properties:
-        id:
-          type: integer
-          readOnly: true
-        name_en:
-          type: string
-          maxLength: 100
-        name:
-          type: string
-          maxLength: 100
-    PatchedPersonalDetails:
-      type: object
-      properties:
-        first_name:
-          type: string
-          maxLength: 150
-        last_name:
-          type: string
-          maxLength: 150
-        phone_number:
-          oneOf:
-          - type: string
-            pattern: ^\+?[0-9]{7,14}$
-          - type: string
-            maxLength: 0
-        address:
-          type: string
-          maxLength: 350
-    PatchedRoom:
+    ManagementRoom:
       type: object
       properties:
         id:
@@ -2589,6 +2498,205 @@ components:
           type: string
           format: date-time
           readOnly: true
+        occupied:
+          type: boolean
+          readOnly: true
+        cleaning:
+          type: boolean
+          readOnly: true
+      required:
+      - amenities
+      - cleaning
+      - created_at
+      - demo_photo
+      - id
+      - images
+      - occupied
+      - room_type
+      - updated_at
+    Notice:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        task:
+          type: integer
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        due_at:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - due_at
+      - id
+      - kind
+      - task
+    Order:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        supplier:
+          type: integer
+        description:
+          type: string
+          maxLength: 250
+        amount_toman:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StatusEnum'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - amount_toman
+      - created_at
+      - description
+      - id
+      - status
+      - supplier
+    OutcomeEnum:
+      enum:
+      - pending
+      - paid
+      - failed
+      type: string
+      description: |-
+        * `pending` - pending
+        * `paid` - paid
+        * `failed` - failed
+    PatchedAmenity:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name_en:
+          type: string
+          maxLength: 100
+        name:
+          type: string
+          maxLength: 100
+    PatchedManagementRoom:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          nullable: true
+          maxLength: 100
+        title_en:
+          type: string
+          maxLength: 100
+        description_en:
+          type: string
+        bed_type_en:
+          type: string
+          maxLength: 100
+        view_en:
+          type: string
+          maxLength: 100
+        room_type:
+          $ref: '#/components/schemas/RoomTypeEnum'
+        bed_type:
+          type: string
+          maxLength: 50
+        size:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+          nullable: true
+          description: متراژ بر حسب متر مربع
+        capacity:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+          nullable: true
+          description: حداکثر تعداد نفرات
+        view:
+          type: string
+          nullable: true
+          maxLength: 100
+        description:
+          type: string
+          nullable: true
+        price_per_night:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+          nullable: true
+          description: قیمت هر شب به تومان
+        demo_photo:
+          type: string
+          readOnly: true
+        features:
+          type: string
+          nullable: true
+        is_available:
+          type: boolean
+        amenities:
+          type: array
+          items:
+            $ref: '#/components/schemas/Amenity'
+          readOnly: true
+        amenity_ids:
+          type: array
+          items:
+            type: integer
+            writeOnly: true
+          writeOnly: true
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoomImage'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        occupied:
+          type: boolean
+          readOnly: true
+        cleaning:
+          type: boolean
+          readOnly: true
+    PatchedPersonalDetails:
+      type: object
+      properties:
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        phone_number:
+          oneOf:
+          - type: string
+            pattern: ^\+?[0-9]{7,14}$
+          - type: string
+            maxLength: 0
+        address:
+          type: string
+          maxLength: 350
     PatchedRoomPhotoInput:
       type: object
       properties:

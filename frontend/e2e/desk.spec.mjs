@@ -221,6 +221,32 @@ test("Sarv visual review", async ({ page }) => {
     .click();
   await expect(page.locator(".stock form").first()).toBeVisible();
   await shot("assets");
+  for (const [file, name] of [
+    ["rooms", "اتاق‌ها"],
+    ["amenities", "امکانات"],
+    ["staff", "پرونده کارکنان"],
+    ["accounts", "حساب‌ها و نقش‌ها"],
+    ["services", "خدمات اقامت"],
+    ["tasks", "کارتابل کارها"],
+    ["suppliers", "تأمین‌کنندگان"],
+    ["orders", "تدارکات"],
+  ]) {
+    await page.getByRole("button", { name, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp("/dashboard/" + file + "/?$"));
+    await expect(page.locator("main")).toHaveAttribute("aria-busy", "false");
+    await expect(page.getByRole("status")).toBeEmpty();
+    if (file === "rooms") {
+      await expect(page.locator(".entityRow").first()).toBeVisible();
+      const download = page.waitForEvent("download");
+      await page.locator(".exportRows").click();
+      expect((await download).suggestedFilename()).toMatch(/csv$/);
+    }
+    await shot(file);
+    await page.setViewportSize({ width: 390, height: 844 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await shot(file + "-mobile");
+    await page.setViewportSize({ width: 1440, height: 1010 });
+  }
 });
 
 test("template follows room class while inspection belongs to one room", async ({

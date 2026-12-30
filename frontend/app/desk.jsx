@@ -122,7 +122,7 @@ export default function Desk(props) {
           <TreePine /> {t("خانه سرو", "Sarv House")}
         </strong>
         <small>
-          {t(...roles[roleOf(p)])} · {p.username}
+          {t(...roles[roleOf(p)])} · {p.display_name || p.username}
         </small>
         <div className="tabs">
           {tabs.map(([k, Icon, , fa, eng]) => (

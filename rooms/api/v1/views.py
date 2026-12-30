@@ -1,5 +1,7 @@
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from django.http import FileResponse
+from django.db.models import Exists, OuterRef
+from services.models import Service
 from django.shortcuts import get_object_or_404
 from rest_framework import permissions, viewsets
 
@@ -9,6 +11,7 @@ from rooms.models import Amenity, Room, RoomImage
 
 from .serializers import (
     AmenitySerializer,
+    ManagementRoomSerializer,
     AvailabilityQuery,
     RoomPhotoInput,
     RoomSerializer,
@@ -66,8 +69,12 @@ class RoomDirectory(viewsets.ReadOnlyModelViewSet):
 
 
 class RoomManagement(viewsets.ModelViewSet):
-    queryset = Room.objects.prefetch_related("amenities", "images").order_by("id")
-    serializer_class = RoomSerializer
+    queryset = Room.objects.prefetch_related("amenities", "images").annotate(
+        occupied=Exists(Booking.objects.filter(room_id=OuterRef("pk"), arrived_at__isnull=False,
+                                                departed_at__isnull=True, cancelled_at__isnull=True)),
+        cleaning=Exists(Service.objects.filter(room_id=OuterRef("pk"), service_type="cleaning", done=False)),
+    ).order_by("id")
+    serializer_class = ManagementRoomSerializer
     permission_classes = [ManagerOnly]
     http_method_names = ["get", "post", "patch", "head", "options"]
 

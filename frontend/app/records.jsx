@@ -1,3 +1,4 @@
+import { Export } from "./register-tools";
 import { useState } from "react";
 import { Search } from "lucide-react";
 
@@ -24,6 +25,7 @@ export default function Records({
   return (
     <div className="records">
       <div className="recordTools">
+        <Export rows={visible} t={t} />
         <Search size={18} />
         <input
           aria-label={t("جست‌وجو در رکوردها", "Search entries")}

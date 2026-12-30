@@ -1,4 +1,5 @@
 "use client";
+import { Export, Summary } from "./register-tools";
 import Reception from "./reception";
 import { categories } from "./explore";
 import { useEffect, useState } from "react";
@@ -10,13 +11,81 @@ export default function Management({ api, run, t, profile, area, en }) {
   const rooms = area === "management/rooms",
     staff = area === "management/staff",
     features = area === "management/amenities";
-  const filtered = rows.filter((row) =>
-    Object.values(row).some(
-      (v) =>
-        typeof v !== "object" &&
-        String(v).toLowerCase().includes(query.trim().toLowerCase()),
-    ),
+  const [sort, order] = useState("latest"),
+    [status, filter] = useState("");
+  const labels = rooms
+    ? {
+        ready: t("آماده", "Ready"),
+        occupied: t("دارای مهمان", "Occupied"),
+        cleaning: t("در نظافت", "Cleaning"),
+        inactive: t("خارج از سرویس", "Inactive"),
+      }
+    : staff
+      ? {
+          MGMT: t("مدیر", "Manager"),
+          RCPT: t("پذیرش", "Reception"),
+          CLNR: t("خانه‌داری", "Housekeeping"),
+          SVP: t("خدمات", "Service"),
+        }
+      : features
+        ? {
+            translated: t("دوزبانه", "Bilingual"),
+            local: t("بدون ترجمه", "Untranslated"),
+          }
+        : area === "management/accounts"
+          ? {
+              manager: t("مدیر", "Manager"),
+              team: t("کارکنان", "Staff"),
+              other: t("سایر حساب‌ها", "Other accounts"),
+            }
+          : {
+              open: t("باز", "Open"),
+              assigned: t("واگذار شده", "Assigned"),
+              closed: t("انجام شده", "Completed"),
+            };
+  const state = (r) =>
+    rooms
+      ? !r.is_available
+        ? "inactive"
+        : r.occupied
+          ? "occupied"
+          : r.cleaning
+            ? "cleaning"
+            : "ready"
+      : staff
+        ? r.role
+        : features
+          ? r.name_en
+            ? "translated"
+            : "local"
+          : area === "management/accounts"
+            ? r.is_manager
+              ? "manager"
+              : r.is_staff
+                ? "team"
+                : "other"
+            : r.done
+              ? "closed"
+              : r.assigned_to
+                ? "assigned"
+                : "open";
+  const filtered = rows.filter(
+    (row) =>
+      (!status || state(row) === status) &&
+      Object.values(row).some(
+        (v) =>
+          typeof v !== "object" &&
+          String(v).toLowerCase().includes(query.trim().toLowerCase()),
+      ),
   );
+  if (area !== "reception")
+    filtered.sort((a, b) =>
+      sort === "latest"
+        ? b.id - a.id
+        : sort === "first"
+          ? a.id - b.id
+          : (a.price_per_night || 0) - (b.price_per_night || 0),
+    );
   function editor(row = {}) {
     const fields = staff
       ? [
@@ -156,22 +225,40 @@ export default function Management({ api, run, t, profile, area, en }) {
       await load();
     });
   const renderRecord = (r) => (
-    <article id={"booking-" + r.id} key={r.id}>
+    <article
+      className={rooms || features || staff ? "entityRow" : ""}
+      id={"booking-" + r.id}
+      key={r.id}
+    >
       {staff || features ? (
-        <details name="recordEditor">
-          <summary>
-            {features
-              ? r.name
-              : r.first_name + " " + r.last_name + " · " + r.role}
-          </summary>
+        <>
+          <details name="recordEditor">
+            <summary>
+              {features
+                ? r.name
+                : r.first_name + " " + r.last_name + " · " + labels[r.role]}
+            </summary>
+            <button
+              className="dismiss"
+              onClick={(e) => (e.currentTarget.closest("details").open = false)}
+            >
+              {t("بستن", "Close")} ×
+            </button>
+            {editor(r)}
+          </details>
+          <bdi>{staff ? r.phone_number : r.name_en || "—"}</bdi>
+          <span>{staff ? r.hire_date : "#" + r.id}</span>
+          <span className="pill s1">{labels[state(r)]}</span>
           <button
-            className="dismiss"
-            onClick={(e) => (e.currentTarget.closest("details").open = false)}
+            className="link"
+            onClick={(e) =>
+              (e.currentTarget.parentElement.querySelector("details").open =
+                true)
+            }
           >
-            {t("بستن", "Close")} ×
+            {t("ویرایش", "Edit")}
           </button>
-          {editor(r)}
-        </details>
+        </>
       ) : (
         <>
           {" "}
@@ -224,7 +311,9 @@ export default function Management({ api, run, t, profile, area, en }) {
           ) : area === "management/accounts" ? (
             <>
               <h3>
-                {r.username} ·{" "}
+                {[r.first_name, r.last_name].filter(Boolean).join(" ") ||
+                  r.username}{" "}
+                ·{" "}
                 {r.is_manager
                   ? t("مدیر", "Manager")
                   : r.is_staff
@@ -294,11 +383,14 @@ export default function Management({ api, run, t, profile, area, en }) {
                       }
                     />
                   )}
-                  {(en && r.title_en) || r.title} · {r.capacity}{" "}
-                  {t("نفر", "guests")} ·{" "}
-                  {r.is_available
-                    ? t("فعال", "Active")
-                    : t("غیرفعال", "Inactive")}
+                  <span>{(en && r.title_en) || r.title}</span>
+                  <span className="hiddenLabel">
+                    {" "}
+                    · {r.capacity} {t("نفر", "guests")} ·{" "}
+                    {r.is_available
+                      ? t("فعال", "Active")
+                      : t("غیرفعال", "Inactive")}
+                  </span>
                 </summary>
                 <button
                   className="dismiss"
@@ -336,10 +428,31 @@ export default function Management({ api, run, t, profile, area, en }) {
                   <button>{t("افزودن تصویر", "Add photo")}</button>
                 </form>
               </details>
+              <span>
+                #{r.id} · {r.capacity} {t("نفر", "guests")}
+              </span>
               <p>
                 {r.price_per_night?.toLocaleString(en ? "en" : "fa")}{" "}
                 {t("تومان", "toman")}
               </p>
+              <span
+                className={
+                  "pill " +
+                  ({ inactive: "s3", ready: "s1", occupied: "s2" }[state(r)] ||
+                    "")
+                }
+              >
+                {labels[state(r)]}
+              </span>
+              <button
+                className="link"
+                onClick={(e) =>
+                  (e.currentTarget.parentElement.querySelector("details").open =
+                    true)
+                }
+              >
+                {t("ویرایش", "Edit")}
+              </button>
             </>
           ) : (
             <>
@@ -411,14 +524,37 @@ export default function Management({ api, run, t, profile, area, en }) {
         }
       }}
     >
-      <label>
-        {t("جست‌وجو در فهرست", "Search records")} · {filtered.length}
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => search(e.target.value)}
+      {area !== "reception" && (
+        <Summary
+          {...{ t, rows, state, labels, active: status, select: filter }}
         />
-      </label>
+      )}
+      <div className="recordTools">
+        <label>
+          {t("جست‌وجو در فهرست", "Search records")} · {filtered.length}
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => search(e.target.value)}
+          />
+        </label>
+        {area !== "reception" && (
+          <>
+            <select
+              aria-label={t("مرتب‌سازی", "Sort")}
+              value={sort}
+              onChange={(e) => order(e.target.value)}
+            >
+              <option value="latest">{t("جدیدترین", "Newest")}</option>
+              <option value="first">{t("قدیمی‌ترین", "Oldest")}</option>
+              {rooms && (
+                <option value="price">{t("کمترین نرخ", "Lowest rate")}</option>
+              )}
+            </select>
+            <Export rows={filtered} t={t} />
+          </>
+        )}
+      </div>
       {(staff || rooms || features) && (
         <details name="recordEditor">
           <summary>{t("＋ افزودن مورد جدید", "＋ Add new record")}</summary>
@@ -430,6 +566,32 @@ export default function Management({ api, run, t, profile, area, en }) {
           </button>
           {editor()}
         </details>
+      )}
+      {(rooms || staff || features) && (
+        <div className="entityHead">
+          {(rooms
+            ? [
+                t("نام اتاق", "Room"),
+                t("شناسه و ظرفیت", "ID and capacity"),
+                t("نرخ شبانه", "Nightly rate"),
+              ]
+            : staff
+              ? [
+                  t("نام و سمت", "Name and role"),
+                  t("تلفن", "Phone"),
+                  t("تاریخ استخدام", "Hired"),
+                ]
+              : [
+                  t("امکان", "Amenity"),
+                  t("انگلیسی", "English"),
+                  t("شناسه", "ID"),
+                ]
+          )
+            .concat([t("وضعیت", "Status"), t("عملیات", "Actions")])
+            .map((x) => (
+              <b key={x}>{x}</b>
+            ))}
+        </div>
       )}
       {!filtered.length && <p>{t("موردی پیدا نشد", "No records found")}</p>}
       {area === "reception" ? (

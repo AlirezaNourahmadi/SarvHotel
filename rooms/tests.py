@@ -107,3 +107,16 @@ class StockTests(TestCase):
         self.assertEqual(result.status_code, 201)
         self.assertEqual(client.put(stock+str(result.data["id"])+"/", dict(data, usable=-1)).status_code, 400)
         self.assertEqual(client.get(stock).data[0]["usable"], 3)
+
+    def test_only_management_sees_cleaning_state(self):
+        from services.models import Service
+        room = Room.objects.create(title="سرو", room_type="lux_double")
+        service = Service.objects.create(room=room, service_type="cleaning")
+        client = APIClient()
+        self.assertNotIn("cleaning",client.get("/api/v1/rooms/").data[0])
+        client.force_authenticate(Guest.objects.create_user(username="boss", is_manager=True))
+        path = "/api/v1/management/rooms/"
+        self.assertTrue(client.get(path).data[0]["cleaning"])
+        service.done=True
+        service.save()
+        self.assertFalse(client.get(path).data[0]["cleaning"])

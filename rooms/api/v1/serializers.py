@@ -120,3 +120,11 @@ class AvailabilityQuery(serializers.Serializer):
                 "Supply both dates with departure after arrival."
             )
         return attrs
+
+
+class ManagementRoomSerializer(RoomSerializer):
+    occupied = serializers.BooleanField(read_only=True)
+    cleaning = serializers.BooleanField(read_only=True)
+
+    class Meta(RoomSerializer.Meta):
+        fields = RoomSerializer.Meta.fields + ("occupied", "cleaning")

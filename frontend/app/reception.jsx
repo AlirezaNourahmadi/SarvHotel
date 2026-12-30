@@ -1,3 +1,4 @@
+import { Export } from "./register-tools";
 import { useState, useRef, useEffect } from "react";
 export default function Reception({ rows, t, en, children }) {
   const [filter, set] = useState(""),
@@ -47,6 +48,7 @@ export default function Reception({ rows, t, en, children }) {
           </button>
         ))}
       </div>
+      <Export rows={list} t={t} />
       <div className="ledger">
         <div className="line captions">
           {[
