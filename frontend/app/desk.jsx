@@ -1,0 +1,154 @@
+import {
+  TreePine,
+  LayoutDashboard,
+  ShoppingBag,
+  ListChecks,
+  BellRing,
+  ConciergeBell,
+  BedDouble,
+  Users,
+  Flower2,
+  Contact,
+  LogOut,
+} from "lucide-react";
+import Operations from "./operations";
+import Management from "./management";
+export const roles = {
+  guest: ["مهمان", "Guest"],
+  manager: ["مدیریت", "Manager"],
+  receptionist: ["پذیرش", "Reception"],
+  supervisor: ["سرپرست", "Supervisor"],
+  cleaner: ["خانه‌داری", "Housekeeping"],
+  provider: ["خدمات", "Service provider"],
+  supplier: ["تأمین‌کننده", "Supplier"],
+  staff: ["کارمند عمومی", "General staff"],
+};
+export function roleOf(p) {
+  return p.is_manager
+    ? "manager"
+    : p.is_supplier
+      ? "supplier"
+      : p.is_supervisor
+        ? "supervisor"
+        : p.is_reception
+          ? "receptionist"
+          : p.is_cleaner
+            ? "cleaner"
+            : p.is_provider
+              ? "provider"
+              : p.is_staff
+                ? "staff"
+                : "guest";
+}
+export const landing = (r) =>
+  r === "guest"
+    ? "/"
+    : "/dashboard" +
+      ({
+        manager: "",
+        supplier: "/orders",
+        provider: "/services",
+        receptionist: "/reception",
+      }[r] ?? "/tasks");
+export default function Desk(props) {
+  const {
+      profile: p,
+      path,
+      t,
+      en,
+      language,
+      logout,
+      go,
+      message,
+      busy,
+    } = props,
+    m = p.is_manager;
+  const tabs = [
+    ["", LayoutDashboard, m, "نمای کلی", "Overview"],
+    [
+      "reception",
+      BellRing,
+      m || p.is_reception,
+      "رزرو و پذیرش",
+      "Front desk",
+      "reception",
+    ],
+    ["rooms", BedDouble, m, "اتاق‌ها", "Room inventory", "management/rooms"],
+    ["amenities", Flower2, m, "امکانات", "Amenities", "management/amenities"],
+    [
+      "services",
+      ConciergeBell,
+      p.is_staff,
+      "خدمات اقامت",
+      "Services",
+      "stay-services",
+    ],
+    ["tasks", ListChecks, p.is_staff, "کارتابل کارها", "Work queue"],
+    ["orders", ShoppingBag, m || p.is_supplier, "تدارکات", "Procurement"],
+    [
+      "staff",
+      Contact,
+      m,
+      "پرونده کارکنان",
+      "Staff directory",
+      "management/staff",
+    ],
+    [
+      "accounts",
+      Users,
+      m,
+      "حساب‌ها و نقش‌ها",
+      "Accounts",
+      "management/accounts",
+    ],
+  ].filter((row) => row[2]);
+  const url = (k) => "/dashboard" + (k ? "/" + k : ""),
+    current = tabs.find(([k]) => url(k) === path);
+  return (
+    <div className="desk">
+      <aside>
+        <strong>
+          <TreePine /> {t("خانه سرو", "Sarv House")}
+        </strong>
+        <small>
+          {t(...roles[roleOf(p)])} · {p.username}
+        </small>
+        <div className="tabs">
+          {tabs.map(([k, Icon, , fa, eng]) => (
+            <button
+              key={k}
+              aria-current={current?.[0] === k ? "page" : undefined}
+              onClick={() => go(url(k))}
+            >
+              <Icon />
+              {t(fa, eng)}
+            </button>
+          ))}
+        </div>
+        <button onClick={logout}>
+          <LogOut />
+          {t("خروج", "Sign out")}
+        </button>
+      </aside>
+      <main aria-busy={busy}>
+        <div className="portalTop">
+          <h1>
+            {current
+              ? t(current[3], current[4])
+              : t("دسترسی ندارید", "Access denied")}
+          </h1>
+          <button onClick={() => language(!en)}>{t("English", "فارسی")}</button>
+        </div>
+        <p role="status">
+          {message || (busy ? t("در حال دریافت…", "Loading…") : "")}
+        </p>
+        {current &&
+          (current[5] ? (
+            <Management key={path} {...props} area={current[5]} />
+          ) : (
+            <Operations key={path} {...props} tab={current[0]} />
+          ))}
+      </main>
+    </div>
+  );
+}

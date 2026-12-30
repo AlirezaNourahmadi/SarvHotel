@@ -1,26 +1,37 @@
 "use client";
 import TaskBoard from "./task-board";
 import { useEffect, useState } from "react";
-export default function Operations({ api, run, t, profile }) {
-  const [details,showDetails]=useState(null);
-  function drill(metric,label){
-    run(async()=>showDetails({label,metric,records:await api("management/dashboard/records/?days="+days+"&metric="+metric)}))
+export default function Operations({ api, run, t, profile, tab, go, en }) {
+  const [details, showDetails] = useState(null);
+  function drill(metric, label) {
+    run(async () =>
+      showDetails({
+        label,
+        metric,
+        records: await api(
+          "management/dashboard/records/?days=" + days + "&metric=" + metric,
+        ),
+      }),
+    );
   }
   const [tasks, setTasks] = useState([]),
     [orders, setOrders] = useState([]),
     [summary, report] = useState(null),
     [days, period] = useState(1);
   async function load() {
-    if (profile.is_staff) setTasks(await api("tasks/"));
-    if (profile.is_manager || profile.is_supplier)
-      setOrders(await api("purchase-orders/"));
-    if (profile.is_manager)
+    if (tab === "tasks") setTasks(await api("tasks/"));
+    if (tab === "orders" || !tab) setOrders(await api("purchase-orders/"));
+    if (profile.is_manager && tab !== "tasks")
       report(await api("management/dashboard/?days=" + days));
   }
   useEffect(() => {
     showDetails(null);
     run(load);
   }, [days, profile.username]);
+  useEffect(() => {
+    if (tasks.length && location.hash)
+      document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }, [tasks]);
   const submit = (path, transform) => (e) => {
     e.preventDefault();
     const form = e.currentTarget,
@@ -33,9 +44,32 @@ export default function Operations({ api, run, t, profile }) {
   };
   return (
     <section>
-      <h2>{t("میز کار هتل", "Hotel operations")}</h2>
-      {summary && (
+      {summary && !tab && (
         <>
+          <div className="pulse">
+            <div>
+              <small>
+                {t("شب‌های رزروشده از ظرفیت دوره", "Booked nights / capacity")}
+              </small>
+              <h2>
+                {summary.room_metrics.sold_nights.toLocaleString(
+                  en ? "en" : "fa",
+                )}{" "}
+                {t("از", "of")}{" "}
+                {summary.room_metrics.available_nights.toLocaleString(
+                  en ? "en" : "fa",
+                )}
+              </h2>
+              <progress
+                max="100"
+                value={summary.room_metrics.occupancy_percent ?? 0}
+              />
+            </div>
+            <button onClick={() => go("/dashboard/orders")}>
+              {t("سفارش‌های باز", "Open orders")} ·{" "}
+              {orders.filter((o) => o.status !== "received").length}
+            </button>
+          </div>
           <label>
             {t("بازه گزارش", "Report period")}
             <select value={days} onChange={(e) => period(+e.target.value)}>
@@ -52,10 +86,23 @@ export default function Operations({ api, run, t, profile }) {
               [t("خروج‌های پیش رو", "Upcoming departures"), summary.departures],
               [t("کارهای عقب افتاده", "Overdue tasks"), summary.overdue],
               [t("تأییدهای اخیر", "Recent approvals"), summary.approvals],
-            ].map(([label, n],index) => (
+            ].map(([label, n], index) => (
               <article key={label}>
                 {label}
-                <h3><button onClick={()=>drill(["arrivals","departures","overdue","approvals"][index],label)}>{n}</button></h3>
+                <h3>
+                  <button
+                    onClick={() =>
+                      drill(
+                        ["arrivals", "departures", "overdue", "approvals"][
+                          index
+                        ],
+                        label,
+                      )
+                    }
+                  >
+                    {n}
+                  </button>
+                </h3>
               </article>
             ))}
           </div>
@@ -76,17 +123,77 @@ export default function Operations({ api, run, t, profile }) {
             ].map(([label, n]) => (
               <article key={label}>
                 {label}
-                <h3><button onClick={()=>drill("nights",label)}>{n ?? "—"}</button></h3>
+                <h3>
+                  <button onClick={() => drill("nights", label)}>
+                    {n == null
+                      ? "—"
+                      : Number(n).toLocaleString(en ? "en" : "fa")}
+                  </button>
+                </h3>
               </article>
             ))}
           </div>
-          {details&&<section><h3>{details.label}</h3><p>{t("تا ۱۰۰ مورد","Up to 100 records")}</p>{!details.records.length&&t("موردی یافت نشد","No matching records.")}{details.records.map(row=><p key={row.id}><a href={["approvals","overdue"].includes(details.metric)?"#task-"+row.id:"#department"}>#{row.id} · {row.label}</a> · {row.detail}</p>)}</section>}
+          {details && (
+            <section>
+              <h3>{details.label}</h3>
+              <p>{t("تا ۱۰۰ مورد", "Up to 100 records")}</p>
+              {!details.records.length &&
+                t("موردی یافت نشد", "No matching records.")}
+              {details.records.map((row) => (
+                <p key={row.id}>
+                  <a
+                    onClick={(e) => {
+                      e.preventDefault();
+                      go(e.currentTarget.getAttribute("href"));
+                    }}
+                    href={
+                      ["approvals", "overdue"].includes(details.metric)
+                        ? "/dashboard/tasks#task-" + row.id
+                        : "/dashboard/reception#booking-" + row.id
+                    }
+                  >
+                    #{row.id} · {row.label}
+                  </a>{" "}
+                  · {row.detail}
+                </p>
+              ))}
+            </section>
+          )}
+          <button
+            disabled={days !== summary.period_days}
+            onClick={() => {
+              const metrics = {
+                period_days: summary.period_days,
+                arrivals: summary.arrivals,
+                departures: summary.departures,
+                overdue: summary.overdue,
+                approvals: summary.approvals,
+                ...summary.room_metrics,
+              };
+              const a = document.createElement("a");
+              a.href =
+                "data:text/csv;charset=utf-8," +
+                encodeURIComponent(
+                  Object.keys(metrics).join(",") +
+                    "\n" +
+                    Object.values(metrics).join(","),
+                );
+              a.download = "sarv-" + summary.period_days + ".csv";
+              a.click();
+            }}
+          >
+            {t("خروجی گزارش", "Export report")} CSV
+          </button>
           <h3>{t("فعالیت کارکنان", "Staff activity")}</h3>
           {summary.staff_activity.map((row) => (
             <p key={row.actor__username + row.action}>
               {row.actor__username} · {row.action} · {row.count}
             </p>
           ))}
+        </>
+      )}
+      {summary && tab === "orders" && (
+        <>
           <h3>{t("سفارش خرید", "Issue purchase order")}</h3>
           <form onSubmit={submit("purchase-orders/")}>
             <label>
@@ -111,7 +218,7 @@ export default function Operations({ api, run, t, profile }) {
           </form>
         </>
       )}
-      {profile.is_staff && (
+      {tab === "tasks" && (
         <TaskBoard
           tasks={tasks}
           profile={profile}
@@ -120,13 +227,24 @@ export default function Operations({ api, run, t, profile }) {
           submit={submit}
         />
       )}
-      {(profile.is_supplier || profile.is_manager) && (
+      {tab === "orders" && (
         <>
           <h3>{t("سفارش‌ها", "Orders")}</h3>
           {!orders.length && t("سفارشی وجود ندارد", "No orders.")}
           {orders.map((o) => (
             <article key={o.id}>
-              {o.description} · {o.amount_toman} · {o.status}{" "}
+              {o.description} ·{" "}
+              {Number(o.amount_toman).toLocaleString(en ? "en" : "fa")}{" "}
+              {t("تومان", "toman")} ·{" "}
+              {t(
+                {
+                  issued: "صادر شده",
+                  accepted: "پذیرفته شده",
+                  delivered: "تحویل داده شده",
+                  received: "دریافت شده",
+                }[o.status] || o.status,
+                o.status,
+              )}{" "}
               {((profile.is_manager && o.status === "delivered") ||
                 (profile.is_supplier &&
                   ["issued", "accepted"].includes(o.status))) && (

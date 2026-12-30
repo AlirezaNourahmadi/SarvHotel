@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 test("guest registers, books, simulates payment and cancels", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/login/guest");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await page.getByRole("button", { name: "English" }).click();
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
@@ -40,13 +40,19 @@ test("manager issues a purchase order and supplier reports delivery", async ({
     seller = await browser.newPage();
   const item = "Linen " + randomUUID();
   async function login(page, role, password) {
-    await page.goto(process.env.HOTEL_WEB_URL || "http://127.0.0.1:13000");
+    await page.goto(
+      (process.env.HOTEL_WEB_URL || "http://127.0.0.1:13000") +
+        "/login/" +
+        role,
+    );
     await page.getByRole("button", { name: "English" }).click();
     await page.getByLabel("Username").fill("sarv-demo-" + role);
     await page.getByLabel("Password", { exact: true }).fill(password);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
   }
   await login(manager, "manager", process.env.SARV_MANAGER_PASSWORD);
+  await manager.getByLabel("Report period").selectOption("7");
+  await manager.getByRole("button", { name: "Procurement" }).click();
   const form = manager
     .locator("form")
     .filter({ has: manager.getByRole("button", { name: "Issue order" }) });
@@ -62,7 +68,8 @@ test("manager issues a purchase order and supplier reports delivery", async ({
   await expect(row).toContainText("accepted");
   await row.getByRole("button").click();
   await expect(row).toContainText("delivered");
-  await manager.getByLabel("Report period").selectOption("7");
+  await manager.getByRole("button", { name: "Overview" }).click();
+  await manager.getByRole("button", { name: "Procurement" }).click();
   const received = manager.locator("article").filter({ hasText: item });
   await received.getByRole("button").click();
   await expect(received).toContainText("received");
@@ -97,7 +104,11 @@ test("staff resubmission requires independent review", async ({ browser }) => {
   );
   async function login(role, password) {
     const page = await browser.newPage();
-    await page.goto(process.env.HOTEL_WEB_URL || "http://127.0.0.1:13000");
+    await page.goto(
+      (process.env.HOTEL_WEB_URL || "http://127.0.0.1:13000") +
+        "/login/" +
+        role,
+    );
     await page.getByRole("button", { name: "English" }).click();
     await page.getByLabel("Username").fill("sarv-demo-" + role);
     await page.getByLabel("Password", { exact: true }).fill(password);
@@ -129,7 +140,9 @@ test("staff resubmission requires independent review", async ({ browser }) => {
       ? await login("cleaner", process.env.SARV_CLEANER_PASSWORD)
       : await login("supervisor", process.env.SARV_SUPERVISOR_PASSWORD);
     const row = page.locator("article").filter({ hasText: task });
-    await row.getByRole("combobox", { name: "Action", exact: true }).selectOption(stage);
+    await row
+      .getByRole("combobox", { name: "Action", exact: true })
+      .selectOption(stage);
     await row
       .getByLabel("Evidence or reason")
       .fill(stage === "return" ? "Replace linen" : "Checked bedding");
@@ -142,7 +155,9 @@ test("staff resubmission requires independent review", async ({ browser }) => {
       }[stage],
     );
     if (worker)
-      await expect(row.getByRole("combobox", { name: "Action", exact: true })).toHaveCount(0);
+      await expect(
+        row.getByRole("combobox", { name: "Action", exact: true }),
+      ).toHaveCount(0);
     await page.close();
   }
 });

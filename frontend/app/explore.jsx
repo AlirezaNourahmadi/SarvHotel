@@ -23,7 +23,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 
-const categories = {
+export const categories = {
   lux_double: ["دبل لوکس", "Deluxe double"],
   junior_suite: ["جونیور سوئیت", "Junior suite"],
   family_suite: ["سوئیت خانوادگی", "Family suite"],
@@ -94,7 +94,18 @@ function Photo({ room, index = 0, title }) {
     );
   return <img alt={title} src={url} onError={() => fail(true)} />;
 }
-export function Explore({ api, run, busy, session, t, en, language, book }) {
+export function Explore({
+  login,
+  go,
+  api,
+  run,
+  busy,
+  session,
+  t,
+  en,
+  language,
+  book,
+}) {
   const [catalog, inventory] = useState([]),
     [rows, results] = useState(null),
     [q, set] = useState(initial),
@@ -108,11 +119,11 @@ export function Explore({ api, run, busy, session, t, en, language, book }) {
   const [applied, setApplied] = useState(null);
   const resume = useRef(null);
   useEffect(() => {
-    if (session && resume.current) {
+    if (!login && session && resume.current) {
       detail(resume.current);
       resume.current = null;
     }
-  }, [session]);
+  }, [session, login]);
   const modal = useRef(null),
     request = useRef(0);
   const num = (n) => new Intl.NumberFormat(en ? "en" : "fa").format(n);
@@ -205,11 +216,12 @@ export function Explore({ api, run, busy, session, t, en, language, book }) {
     });
   }
   useEffect(() => {
+    if (login || rows !== null) return;
     loadCatalog();
     try {
       save(JSON.parse(localStorage.getItem("sarv-favorites") || "[]"));
     } catch {}
-  }, []);
+  }, [login]);
   function favorite(id) {
     const list = toggle(favorites, id);
     save(list);
@@ -305,6 +317,7 @@ export function Explore({ api, run, busy, session, t, en, language, book }) {
     modal.current.showModal();
     modal.current.scrollTop = 0;
   }
+  if (login) return null;
   const Arrow = en ? ArrowRight : ArrowLeft;
   return (
     <>
@@ -317,14 +330,32 @@ export function Explore({ api, run, busy, session, t, en, language, book }) {
           <nav>
             <a href="#rooms">{t("اتاق‌ها و سوئیت‌ها", "Rooms & suites")}</a>
             <a href="#house">{t("درباره هتل", "The hotel")}</a>
-            <a href="#account">{t("رزروهای من", "My stays")}</a>
+            <a
+              href={session ? "#account" : "/login/guest"}
+              onClick={(e) => {
+                if (!session) {
+                  e.preventDefault();
+                  go("/login/guest");
+                }
+              }}
+            >
+              {t("رزروهای من", "My stays")}
+            </a>
           </nav>
           <div className="tools">
             <button onClick={() => language(!en)}>
               <Globe2 />
               {en ? "فارسی" : "English"}
             </button>
-            <a href="#account">
+            <a
+              href={session ? "#account" : "/login/guest"}
+              onClick={(e) => {
+                if (!session) {
+                  e.preventDefault();
+                  go("/login/guest");
+                }
+              }}
+            >
               <UserRound />
               {session
                 ? t("حساب من", "Account")
@@ -652,7 +683,7 @@ export function Explore({ api, run, busy, session, t, en, language, book }) {
                   if (!session) {
                     resume.current = room;
                     modal.current.close();
-                    document.querySelector("#account").scrollIntoView();
+                    go("/login/guest");
                     return;
                   }
                   if (invalid() || !nights) {
