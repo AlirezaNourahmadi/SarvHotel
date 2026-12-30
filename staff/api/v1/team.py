@@ -157,6 +157,20 @@ class Report(viewsets.ViewSet):
                 returns=[],
                 pending=[],
             )
+        # A login may predate its personnel file. Never infer identity by name.
+        for user in Guest.objects.filter(
+            is_staff=True, is_active=True, is_superuser=False
+        ).exclude(pk__in=[key for key in rows if key > 0]):
+            rows[user.pk] = dict(
+                employee=None,
+                login=user.pk,
+                name=user.get_full_name() or user.username,
+                linked=True,
+                current=0,
+                previous=0,
+                returns=[],
+                pending=[],
+            )
         # Old review events have no worker FK. Resolve them from the submitting actor.
         authors = {}
         for e in (
@@ -188,7 +202,12 @@ class Report(viewsets.ViewSet):
                     )
                 )
         return Response(
-            dict(start=start, previous=previous, today=today, rows=list(rows.values()))
+            dict(
+                start=start,
+                previous=previous,
+                today=today,
+                rows=sorted(rows.values(), key=lambda row: not row["linked"]),
+            )
         )
 
 

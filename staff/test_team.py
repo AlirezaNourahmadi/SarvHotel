@@ -151,3 +151,17 @@ class TeamTests(TestCase):
         for endpoint in ("payments/", "stock/"):
             self.assertEqual(self.api.get(self.root + endpoint).status_code, 200)
         self.post("payments", {}, 403)
+
+    def test_work_is_visible_before_profile_link(self):
+        self.staff.account = None
+        self.staff.save()
+        WorkTask.objects.create(
+            assignee=self.worker,
+            reviewer=self.manager,
+            title="بازبینی",
+            due_at=timezone.now(),
+        )
+        data = self.api.get(self.root + "performance/").json()["rows"]
+        row = next(item for item in data if item.get("login") == self.worker.pk)
+        self.assertIsNone(row["employee"])
+        self.assertEqual(row["pending"][0]["title"], "بازبینی")
