@@ -76,7 +76,7 @@ export default function Desk(props) {
     [
       "reception",
       BellRing,
-      m || p.is_reception,
+      can(p, "reception.r") || p.is_reception,
       "رزرو و پذیرش",
       "Front desk",
       "reception",
@@ -113,9 +113,21 @@ export default function Desk(props) {
       "stay-services",
     ],
     ["tasks", ListChecks, p.is_staff, "کارتابل کارها", "Work queue"],
-    ["finance", Wallet, m, "امور مالی", "Finance"],
+    [
+      "finance",
+      Wallet,
+      can(p, "finance.r") || can(p, "charges.r"),
+      "امور مالی",
+      "Finance",
+    ],
     ["suppliers", Truck, can(p, "suppliers.r"), "تأمین‌کنندگان", "Suppliers"],
-    ["orders", ShoppingBag, m || p.is_supplier, "تدارکات", "Procurement"],
+    [
+      "orders",
+      ShoppingBag,
+      can(p, "orders.r") || p.is_supplier,
+      "تدارکات",
+      "Procurement",
+    ],
     [
       "staff",
       Contact,

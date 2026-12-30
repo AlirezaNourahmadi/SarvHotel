@@ -3,6 +3,9 @@ import { useState, useEffect, useRef } from "react";
 
 export function Finance({ api, run, t, profile, en, busy }) {
   const manager = profile.is_manager;
+  const has = (k) => manager || profile.grants?.includes(k);
+  const create =
+    has("charges.c") && (profile.is_reception || has("reception.r"));
   const [charges, setCharges] = useState([]),
     [report, setReport] = useState([]),
     [active, setActive] = useState([]),
@@ -28,8 +31,8 @@ export function Finance({ api, run, t, profile, en, busy }) {
   async function load() {
     const [items, groups, bookings] = await Promise.all([
       api("charges/"),
-      manager ? api("management/finance/?days=" + days) : [],
-      manager ? api("reception/") : [],
+      has("finance.r") ? api("management/finance/?days=" + days) : [],
+      create ? api("reception/") : [],
     ]);
     setCharges(items);
     setReport(groups);
@@ -42,7 +45,7 @@ export function Finance({ api, run, t, profile, en, busy }) {
   }, [days]);
   return (
     <section>
-      {manager && (
+      {has("finance.r") && (
         <>
           <h3>{t("گزارش گردش مالی", "Financial activity")}</h3>
           <label>
@@ -75,7 +78,22 @@ export function Finance({ api, run, t, profile, en, busy }) {
               </article>
             ))}
           </div>
-          <h3>{t("هزینه جدید برای اقامت جاری", "New in-house charge")}</h3>
+        </>
+      )}
+      {create && (
+        <>
+          <button
+            disabled={!active.length}
+            type="button"
+            className="addAction"
+            onClick={(e) =>
+              e.currentTarget.nextElementSibling
+                ?.querySelector("input,select")
+                ?.focus()
+            }
+          >
+            {t("افزودن هزینه برای اقامت جاری", "New in-house charge")}
+          </button>
           {!active.length ? (
             <p>{t("اقامت فعالی وجود ندارد", "No checked-in guests")}</p>
           ) : (
@@ -112,7 +130,9 @@ export function Finance({ api, run, t, profile, en, busy }) {
                 {t("مبلغ به تومان", "Amount in toman")}
                 <input name="amount_toman" type="number" min={1} required />
               </label>
-              <button disabled={busy}>{t("ثبت هزینه", "Record charge")}</button>
+              <button className="addAction" disabled={busy}>
+                {t("ثبت هزینه", "Record charge")}
+              </button>
             </form>
           )}
         </>
@@ -143,10 +163,10 @@ export function Finance({ api, run, t, profile, en, busy }) {
             </time>
             {c.voided_at ? (
               <span className="pill s3">{t("باطل شده", "Voided")}</span>
-            ) : !manager ? (
+            ) : !has("charges.u") ? (
               <span className="pill s1">{t("ثبت شده", "Recorded")}</span>
             ) : (
-              manager && (
+              has("charges.u") && (
                 <button
                   disabled={busy}
                   onClick={() => {
@@ -180,7 +200,17 @@ export function Suppliers({ profile, t, api, run, busy }) {
     <section>
       {(profile.is_manager || profile.grants?.includes("suppliers.c")) && (
         <>
-          <h3>{t("ثبت شرکت و حساب جدید", "New supplier account")}</h3>
+          <button
+            type="button"
+            className="addAction"
+            onClick={(e) =>
+              e.currentTarget.nextElementSibling
+                ?.querySelector("input,select")
+                ?.focus()
+            }
+          >
+            {t("افزودن تأمین‌کننده", "New supplier account")}
+          </button>
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -209,7 +239,7 @@ export function Suppliers({ profile, t, api, run, busy }) {
                 />
               </label>
             ))}
-            <button disabled={busy}>
+            <button className="addAction" disabled={busy}>
               {t("ثبت تأمین‌کننده", "Create supplier")}
             </button>
           </form>

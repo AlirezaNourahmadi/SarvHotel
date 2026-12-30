@@ -7,11 +7,12 @@ export default function TaskBoard({ tasks, profile, api, t, submit }) {
     [notices, setNotices] = useState([]),
     [error, setError] = useState("");
   const delegate = profile.grants?.includes("tasks.c");
+  const reviewerGrant = profile.grants?.includes("tasks.u");
   const supervisor = profile.is_supervisor || profile.is_manager || delegate;
   useEffect(() => {
     async function refresh() {
       setNotices(await api("notices/"));
-      if (supervisor) setRoster(await api("task-roster/"));
+      if (supervisor || reviewerGrant) setRoster(await api("task-roster/"));
     }
     refresh().catch((err) => setError(err.message));
   }, [profile.username, tasks]);
@@ -36,7 +37,17 @@ export default function TaskBoard({ tasks, profile, api, t, submit }) {
       {error && <p role="alert">{error}</p>}
       {supervisor && (
         <>
-          <h3>{t("واگذاری کار", "Assign work")}</h3>
+          <button
+            type="button"
+            className="addAction"
+            onClick={(e) =>
+              e.currentTarget.nextElementSibling
+                ?.querySelector("input,select")
+                ?.focus()
+            }
+          >
+            {t("افزودن کار", "Assign work")}
+          </button>
           <form
             onSubmit={submit("tasks/", (values) => ({
               ...values,
@@ -79,7 +90,7 @@ export default function TaskBoard({ tasks, profile, api, t, submit }) {
               {t("مهلت", "Due")}
               <input type="datetime-local" name="due_at" required />
             </label>
-            <button>{t("واگذاری", "Assign")}</button>
+            <button className="addAction">{t("واگذاری", "Assign")}</button>
           </form>
         </>
       )}
@@ -91,7 +102,8 @@ export default function TaskBoard({ tasks, profile, api, t, submit }) {
           const reviewer =
             !worker &&
             (profile.is_manager ||
-              (profile.is_supervisor && profile.id === task.reviewer));
+              ((profile.is_supervisor || reviewerGrant) &&
+                profile.id === task.reviewer));
           const pending = task.state === "submitted";
           const open = task.state !== "approved";
           const url = "tasks/" + task.id + "/decision/";

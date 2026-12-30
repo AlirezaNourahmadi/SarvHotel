@@ -459,6 +459,7 @@ function Composer({ draft, edit, t, en, api, run, busy }) {
         </details>
       ))}
       <button
+        className="addAction"
         disabled={blocks.length >= 30}
         onClick={() =>
           edit({

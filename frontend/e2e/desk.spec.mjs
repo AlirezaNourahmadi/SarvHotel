@@ -223,6 +223,8 @@ test("Sarv visual review", async ({ page }) => {
   await shot("assets");
   for (const [file, name] of [
     ["rooms", "اتاق‌ها"],
+    ["roles", "نقش‌ها و دسترسی‌ها"],
+    ["performance", "عملکرد و حقوق"],
     ["amenities", "امکانات"],
     ["staff", "پرونده کارکنان"],
     ["accounts", "حساب‌ها و نقش‌ها"],
@@ -241,9 +243,31 @@ test("Sarv visual review", async ({ page }) => {
       await page.locator(".exportRows").click();
       expect((await download).suggestedFilename()).toMatch(/csv$/);
     }
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await shot(file);
     await page.setViewportSize({ width: 390, height: 844 });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(390);
+    if (
+      [
+        "rooms",
+        "staff",
+        "amenities",
+        "roles",
+        "suppliers",
+        "orders",
+        "tasks",
+      ].includes(file)
+    ) {
+      const action = page
+        .locator(".createRecord summary,button.addAction")
+        .first();
+      await expect(action).toBeVisible();
+      await expect(action).toHaveCSS("background-color", "rgb(7, 88, 78)");
+      expect((await action.boundingBox()).width).toBeGreaterThan(270);
+    }
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await shot(file + "-mobile");
     await page.setViewportSize({ width: 1440, height: 1010 });
   }
@@ -311,39 +335,108 @@ test("purchase register filters rows on mobile", async ({ page }) => {
   ).toBeLessThanOrEqual(390);
 });
 
-test("visible room action, reusable role lifecycle and performance", async ({page})=>{
-  test.skip(!process.env.SARV_MANAGER_PASSWORD)
-  await signIn(page,"manager")
-  await expect(page.locator(".trend i")).toHaveCount(7)
-  const open=async label=>{
-    await page.getByRole("button",{name:label,exact:true}).click()
-    await expect(page.getByRole("heading",{level:1,name:label,exact:true})).toBeVisible()
-    await expect(page.getByRole("status")).toBeEmpty()
+test("visible room action, reusable role lifecycle and performance", async ({
+  page,
+}) => {
+  test.skip(!process.env.SARV_MANAGER_PASSWORD);
+  await signIn(page, "manager");
+  await expect(page.locator(".trend i")).toHaveCount(7);
+  const open = async (label) => {
+    await page.getByRole("button", { name: label, exact: true }).click();
+    await expect(
+      page.getByRole("heading", { level: 1, name: label, exact: true }),
+    ).toBeVisible();
+    await expect(page.getByRole("status")).toBeEmpty();
+  };
+  await open("Room inventory");
+  await page.setViewportSize({ width: 390, height: 844 });
+  const add = page.locator(".createRecord summary");
+  await expect(add).toContainText("Add room");
+  await expect(add).toBeInViewport();
+  await add.click();
+  await expect(page.locator(".createRecord input[name=title]")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 1440, height: 1010 });
+  await open("Access roles");
+  const name = "شیفت " + Date.now();
+  await page.getByLabel("Role name").fill(name);
+  await page.getByLabel("rooms Read", { exact: true }).check();
+  await page.getByRole("button", { name: "Save role", exact: true }).click();
+  await page.getByRole("button", { name: new RegExp(name) }).click();
+  await expect(page.getByLabel("rooms Read", { exact: true })).toBeChecked();
+  await page.getByLabel("Role name").fill(name + " دوم");
+  await page.getByRole("button", { name: "Save role", exact: true }).click();
+  await page.getByRole("button", { name: new RegExp(name + " دوم") }).click();
+  page.once("dialog", (d) => d.accept());
+  await page.getByRole("button", { name: "Delete role" }).click();
+  await expect(
+    page.getByRole("button", { name: new RegExp(name) }),
+  ).toHaveCount(0);
+  await open("Staff performance");
+  await expect(page.locator(".teamCard").first()).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(390);
+});
+
+test("employee dashboard distinguishes pay, monthly contract and returned work", async ({
+  page,
+}) => {
+  test.skip(!process.env.SARV_MANAGER_PASSWORD);
+  await signIn(page, "manager");
+  await expect(page.locator("progress")).toBeVisible();
+  await page.route("**/api/v1/management/performance/", (route) =>
+    route.fulfill({
+      json: {
+        today: "2026-04-15",
+        start: "2026-04-01",
+        previous: "2026-03-01",
+        rows: [
+          {
+            employee: 5,
+            name: "مریم",
+            linked: true,
+            current: 3,
+            previous: 2,
+            pending: [],
+            returns: [
+              { title: "بازرسی", date: "2026-04-04", note: "کمد بررسی نشد" },
+            ],
+          },
+        ],
+      },
+    }),
+  );
+  for (const area of ["contracts", "payments"]) {
+    const rows = [];
+    await page.route("**/api/v1/management/" + area + "/", (route) => {
+      if (route.request().method() === "GET")
+        return route.fulfill({ json: rows });
+      const row = { ...route.request().postDataJSON(), id: 1 };
+      rows.push(row);
+      return route.fulfill({ status: 201, json: row });
+    });
   }
-  await open("Room inventory")
-  await page.setViewportSize({width:390,height:844})
-  const add=page.locator(".createRecord summary")
-  await expect(add).toContainText("Add room")
-  await expect(add).toBeInViewport()
-  await add.click()
-  await expect(page.locator(".createRecord input[name=title]")).toBeVisible()
-  await page.keyboard.press("Escape")
-  await page.setViewportSize({width:1440,height:1010})
-  await open("Access roles")
-  const name="شیفت "+Date.now()
-  await page.getByLabel("Role name").fill(name)
-  await page.getByLabel("rooms Read",{exact:true}).check()
-  await page.getByRole("button",{name:"Save role",exact:true}).click()
-  await page.getByRole("button",{name:new RegExp(name)}).click()
-  await expect(page.getByLabel("rooms Read",{exact:true})).toBeChecked()
-  await page.getByLabel("Role name").fill(name+" دوم")
-  await page.getByRole("button",{name:"Save role",exact:true}).click()
-  await page.getByRole("button",{name:new RegExp(name+" دوم")}).click()
-  page.once("dialog",d=>d.accept())
-  await page.getByRole("button",{name:"Delete role"}).click()
-  await expect(page.getByRole("button",{name:new RegExp(name)})).toHaveCount(0)
-  await open("Staff performance")
-  await expect(page.locator(".teamCard").first()).toBeVisible()
-  await page.setViewportSize({width:390,height:844})
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
-})
+  await page
+    .getByRole("button", { name: "Staff performance", exact: true })
+    .click();
+  const card = page.locator(".teamCard");
+  await expect(card).toContainText("50%");
+  await card.getByText("Returned & open work", { exact: false }).click();
+  await expect(card.getByText(/کمد بررسی نشد/)).toBeVisible();
+  await card.getByText("No active contract").click();
+  await card.locator("[name=start]").fill("2026-03-01");
+  await card.locator("[name=end]").fill("2026-04-30");
+  await card.locator("[name=monthly_salary]").fill("50000000");
+  await card.getByRole("button", { name: "Add contract" }).click();
+  await expect(
+    card.locator("summary").filter({ hasText: "Monthly salary" }),
+  ).toContainText("15 days left");
+  await card.getByText(/Paid MTD/).click();
+  await card.locator("[name=paid_on]").fill("2026-04-14");
+  await card.locator("[name=amount]").fill("21000000");
+  await card.locator("[name=reference]").fill("HR-01");
+  await card.getByRole("button", { name: "Record payment" }).click();
+  await expect(card.getByText(/Paid MTD/)).toContainText("21,000,000");
+});

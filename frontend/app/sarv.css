@@ -1084,3 +1084,18 @@ main.directory section {
  .teamPanel .teamStats{grid-template-columns:1fr 1fr}
  .teamPanel .matrix{font-size:12px}
 }
+
+/* Shared primary create action across the management workspace */
+.desk main button.addAction,.desk #department>details.createRecord:not([open])>summary{
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ padding:12px 26px;min-height:52px;max-width:100%;margin-block:8px 14px;
+ font-size:17px;font-weight:800;line-height:1.55;border:0;border-radius:14px;
+ background:#07584e;color:#fff;cursor:pointer;box-shadow:0 5px 14px #07584e26
+}
+.desk main button.addAction::before{content:"";width:16px;height:16px;flex-shrink:0;background:linear-gradient(currentColor,currentColor) center/100% 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 100% no-repeat}
+.desk main button.addAction:hover{background:#063c36}
+.desk main button.addAction:disabled{opacity:.55;cursor:not-allowed}
+.desk main button.addAction:focus-visible,.desk #department .createRecord>summary:focus-visible{outline:3px solid #d5aa62;outline-offset:3px}
+@media(max-width:720px){
+ .desk main button.addAction,.desk #department>details.createRecord:not([open])>summary{width:100%;grid-column:1/-1}
+}

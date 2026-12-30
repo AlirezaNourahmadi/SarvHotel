@@ -33,6 +33,13 @@ export default function Operations({ api, run, t, profile, tab, go, en }) {
       );
     if (tab === "tasks") setTasks(await api("tasks/"));
     if (tab === "orders" || !tab) setOrders(await api("purchase-orders/"));
+    if (
+      tab === "orders" &&
+      !profile.is_manager &&
+      profile.grants?.includes("orders.c") &&
+      profile.grants?.includes("suppliers.r")
+    )
+      report({ suppliers: await api("management/suppliers/") });
     if (profile.is_manager && tab !== "tasks")
       report(await api("management/dashboard/?days=" + days));
   }
@@ -244,6 +251,9 @@ export default function Operations({ api, run, t, profile, tab, go, en }) {
               ))}
             </section>
           )}
+          <button onClick={() => go("/dashboard/performance")}>
+            {t("عملکرد و حقوق کارکنان", "Employee performance and pay")}
+          </button>
           <h3>{t("فعالیت کارکنان", "Staff activity")}</h3>
           {summary.staff_activity.map((row) => (
             <p key={row.actor__username + row.action}>
@@ -265,7 +275,17 @@ export default function Operations({ api, run, t, profile, tab, go, en }) {
       )}
       {summary && tab === "orders" && (
         <>
-          <h3>{t("سفارش خرید", "Issue purchase order")}</h3>
+          <button
+            type="button"
+            className="addAction"
+            onClick={(e) =>
+              e.currentTarget.nextElementSibling
+                ?.querySelector("input,select")
+                ?.focus()
+            }
+          >
+            {t("افزودن سفارش خرید", "Issue purchase order")}
+          </button>
           <form onSubmit={submit("purchase-orders/")}>
             <label>
               {t("تأمین‌کننده", "Supplier")}
@@ -285,7 +305,9 @@ export default function Operations({ api, run, t, profile, tab, go, en }) {
               {t("مبلغ (تومان)", "Amount (toman)")}
               <input required name="amount_toman" type="number" min="1" />
             </label>
-            <button>{t("ثبت سفارش", "Issue order")}</button>
+            <button className="addAction">
+              {t("ثبت سفارش", "Issue order")}
+            </button>
           </form>
         </>
       )}
@@ -345,7 +367,9 @@ export default function Operations({ api, run, t, profile, tab, go, en }) {
                     o.status,
                   )}
                 </span>
-                {((profile.is_manager && o.status === "delivered") ||
+                {(((profile.is_manager ||
+                  profile.grants?.includes("orders.u")) &&
+                  o.status === "delivered") ||
                   (profile.is_supplier &&
                     ["issued", "accepted"].includes(o.status))) && (
                   <button

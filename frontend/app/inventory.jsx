@@ -97,7 +97,7 @@ export default function Inventory({ profile, api, run, t, busy }) {
           <form onSubmit={(e) => save(e, true)}>
             {item("")}
             {count("required", t("تعداد استاندارد", "Required"), 1, 1)}
-            <button disabled={busy}>
+            <button className="addAction" disabled={busy}>
               {t("ثبت یا اصلاح الگو", "Save requirement")}
             </button>
           </form>
@@ -170,6 +170,7 @@ export default function Inventory({ profile, api, run, t, busy }) {
                   <input name="note" maxLength="250" defaultValue={row?.note} />
                 </label>
                 <button
+                  className={row ? "" : "addAction"}
                   disabled={busy || !can(profile, row ? "stock.u" : "stock.c")}
                 >
                   {t("ثبت بازبینی", "Save inspection")}

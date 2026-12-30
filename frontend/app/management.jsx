@@ -109,6 +109,7 @@ export default function Management({ api, run, t, profile, area, en }) {
   function editor(row = {}) {
     const fields = staff
       ? [
+          ["job_title", "عنوان شغلی دلخواه", "Job title"],
           ["first_name", "نام", "First name"],
           ["last_name", "نام خانوادگی", "Last name"],
           ["email", "ایمیل", "Email", "email"],
@@ -200,14 +201,16 @@ export default function Management({ api, run, t, profile, area, en }) {
               defaultValue={row[name] ?? ""}
               required={
                 !name.endsWith("_en") &&
-                !["size", "view", "description"].includes(name)
+                !["job_title", "size", "view", "description"].includes(name)
               }
             />
           </label>
         ))}
         {!features && (
           <label>
-            {staff ? t("سمت", "Position") : t("نوع اتاق", "Category")}
+            {staff
+              ? t("گروه شغلی (بدون مجوز دسترسی)", "Position")
+              : t("نوع اتاق", "Category")}
             <select
               name={staff ? "role" : "room_type"}
               defaultValue={row.role || row.room_type}
@@ -243,7 +246,9 @@ export default function Management({ api, run, t, profile, area, en }) {
             ))}
           </>
         )}
-        <button>{row.id ? t("ذخیره", "Save") : t("افزودن", "Add")}</button>
+        <button className={row.id ? "" : "addAction"}>
+          {row.id ? t("ذخیره", "Save") : t("افزودن", "Add")}
+        </button>
       </form>
     );
   }
@@ -252,7 +257,7 @@ export default function Management({ api, run, t, profile, area, en }) {
     if (rooms && can(profile, "amenities.r"))
       setAmenities(await api("management/amenities/"));
     setRows(await api(area + "/"));
-    if (profile.is_manager && area === "stay-services")
+    if (can(profile, "services.u") && area === "stay-services")
       setRoster(await api("task-roster/"));
   }
   useEffect(() => {
@@ -280,7 +285,11 @@ export default function Management({ api, run, t, profile, area, en }) {
             <summary>
               {features
                 ? r.name
-                : r.first_name + " " + r.last_name + " · " + labels[r.role]}
+                : r.first_name +
+                  " " +
+                  r.last_name +
+                  " · " +
+                  (r.job_title || labels[r.role])}
             </summary>
             <button
               className="dismiss"
@@ -322,7 +331,9 @@ export default function Management({ api, run, t, profile, area, en }) {
                       autoComplete="new-password"
                     />
                   </label>
-                  <button>{t("ایجاد حساب", "Create login")}</button>
+                  <button className="addAction">
+                    {t("ایجاد حساب", "Create login")}
+                  </button>
                 </form>
               ))}
           </details>
@@ -369,24 +380,26 @@ export default function Management({ api, run, t, profile, area, en }) {
                   {r.simulated_state || "—"}
                 </p>
               )}
-              {!r.cancelled_at && !r.departed_at && (
-                <button
-                  onClick={() =>
-                    mutation(
-                      area +
-                        "/" +
-                        r.id +
-                        "/" +
-                        (r.arrived_at ? "depart/" : "arrive/"),
-                      {},
-                    )
-                  }
-                >
-                  {r.arrived_at
-                    ? t("ثبت خروج", "Check out")
-                    : t("ثبت ورود", "Check in")}
-                </button>
-              )}
+              {(profile.is_reception || can(profile, "reception.u")) &&
+                !r.cancelled_at &&
+                !r.departed_at && (
+                  <button
+                    onClick={() =>
+                      mutation(
+                        area +
+                          "/" +
+                          r.id +
+                          "/" +
+                          (r.arrived_at ? "depart/" : "arrive/"),
+                        {},
+                      )
+                    }
+                  >
+                    {r.arrived_at
+                      ? t("ثبت خروج", "Check out")
+                      : t("ثبت ورود", "Check in")}
+                  </button>
+                )}
             </>
           ) : area === "management/accounts" ? (
             <>
@@ -534,7 +547,9 @@ export default function Management({ api, run, t, profile, area, en }) {
                       {t("شرح تصویر", "Caption")}
                       <input name="caption" />
                     </label>
-                    <button>{t("افزودن تصویر", "Add photo")}</button>
+                    <button className="addAction">
+                      {t("افزودن تصویر", "Add photo")}
+                    </button>
                   </form>
                 )}
               </details>
@@ -578,7 +593,7 @@ export default function Management({ api, run, t, profile, area, en }) {
                 #{r.id}
               </h3>
               <p>{r.description}</p>
-              {profile.is_manager && !r.done && (
+              {can(profile, "services.u") && !r.done && (
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
@@ -606,15 +621,18 @@ export default function Management({ api, run, t, profile, area, en }) {
                   <button>{t("واگذاری خدمت", "Assign service")}</button>
                 </form>
               )}
-              {r.done ? (
-                t("انجام شد", "Completed")
-              ) : (
-                <button
-                  onClick={() => mutation(area + "/" + r.id + "/complete/", {})}
-                >
-                  {t("اتمام خدمت", "Complete service")}
-                </button>
-              )}
+              {r.done
+                ? t("انجام شد", "Completed")
+                : (can(profile, "services.u") ||
+                    r.assigned_to === profile.id) && (
+                    <button
+                      onClick={() =>
+                        mutation(area + "/" + r.id + "/complete/", {})
+                      }
+                    >
+                      {t("اتمام خدمت", "Complete service")}
+                    </button>
+                  )}
             </>
           )}
         </>

@@ -11,7 +11,12 @@ const names = {
   contracts: "قراردادها",
   payments: "پرداخت حقوق",
   performance: "گزارش عملکرد",
-  tasks: "همه وظایف",
+  tasks: "وظایف و بازبینی",
+  reception: "پذیرش و ورود و خروج",
+  services: "خدمات و واگذاری",
+  orders: "سفارش و دریافت",
+  finance: "گزارش گردش مالی",
+  charges: "هزینه و ابطال",
   accounts: "حساب‌های کاربران",
   suppliers: "تأمین‌کنندگان",
 };
@@ -54,8 +59,18 @@ export function Roles({ api, t, run, busy }) {
   return (
     <section className="teamPanel">
       <div className="roleList">
-        <button onClick={() => edit({})}>
-          {t("＋ نقش جدید", "＋ New role")}
+        <button
+          className="addAction"
+          onClick={() => {
+            edit({});
+            requestAnimationFrame(() => {
+              const form = document.querySelector(".teamPanel form");
+              form.reset();
+              form.elements.name.focus();
+            });
+          }}
+        >
+          {t("افزودن نقش", "New role")}
         </button>
         {roles.map((r) => (
           <button
@@ -123,7 +138,7 @@ export function Roles({ api, t, run, busy }) {
         ))}
         <p>
           {t(
-            "اموال به مشاهدهٔ اتاق، الگو و موجودی نیاز دارد. نقش‌ها و حساب‌های مدیریتی فقط در اختیار مدیر هستند.",
+            "حقوق و قراردادها به مشاهدهٔ عملکرد، ثبت سفارش به مشاهدهٔ تأمین‌کنندگان و ثبت هزینه به مشاهدهٔ پذیرش نیاز دارد. ویرایش در پذیرش برای ورود و خروج، در هزینه برای ابطال، در سفارش برای تحویل و در کارتابل برای بازبینی کار ارجاع‌شده است. اموال به مشاهدهٔ اتاق، الگو و موجودی نیاز دارد. نقش‌ها و حساب‌های مدیریتی فقط در اختیار مدیر هستند.",
             "Inventory requires room, class-item and stock read access. Only managers control roles.",
           )}
         </p>
@@ -267,7 +282,7 @@ export function Performance({ api, profile: p, t, en, run, busy }) {
             defaultValue={row?.monthly_salary}
           />
         </label>
-        <button disabled={busy}>
+        <button className={row ? "" : "addAction"} disabled={busy}>
           {row
             ? t("اصلاح قرارداد", "Update")
             : t("ثبت قرارداد", "Add contract")}
@@ -308,10 +323,18 @@ export function Performance({ api, profile: p, t, en, run, busy }) {
             sum = (rows) => money(rows.reduce((a, x) => a + x.amount, 0)),
             delta = r.current - r.previous;
           return (
-            <article className="teamCard" key={id}>
+            <article className="teamCard" key={id || "user" + r.login}>
               <h2>
-                {r.name} <small>#{id}</small>
+                {r.name} <small>#{id || r.login}</small>
               </h2>
+              {!id && (
+                <p>
+                  {t(
+                    "برای ثبت قرارداد و پرداخت، این حساب را در پرونده کارکنان متصل کنید.",
+                    "Link this login in Staff directory before recording pay or contracts.",
+                  )}
+                </p>
+              )}
               {!r.linked ? (
                 <p>{t("حساب کاربری متصل نیست", "No linked login")}</p>
               ) : (
@@ -365,7 +388,7 @@ export function Performance({ api, profile: p, t, en, run, busy }) {
                   </details>
                 </>
               )}
-              {can(p, "contracts.r") && (
+              {!!id && can(p, "contracts.r") && (
                 <details>
                   <summary>
                     {active
@@ -415,7 +438,7 @@ export function Performance({ api, profile: p, t, en, run, busy }) {
                   {can(p, "contracts.c") && contract(id)}
                 </details>
               )}
-              {can(p, "payments.r") && (
+              {!!id && can(p, "payments.r") && (
                 <details>
                   <summary>
                     {t("پرداخت این ماه", "Paid MTD")} ·{" "}
@@ -449,7 +472,7 @@ export function Performance({ api, profile: p, t, en, run, busy }) {
                         {t("شناسه یکتای پرداخت", "Unique reference")}
                         <input name="reference" required />
                       </label>
-                      <button disabled={busy}>
+                      <button className="addAction" disabled={busy}>
                         {t("ثبت پرداخت", "Record payment")}
                       </button>
                     </form>
