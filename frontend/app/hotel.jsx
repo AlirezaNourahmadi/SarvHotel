@@ -294,7 +294,15 @@ export default function Hotel() {
           }}
         />
       </div>
-      <main className={login ? "portal" : account ? "journey" : ""}>
+      <main
+        className={
+          login
+            ? "portal auth " + (path === "/login" ? "directory" : role)
+            : account
+              ? "journey"
+              : ""
+        }
+      >
         {login && (
           <div className="portalTop">
             <button onClick={() => go("/")}>
@@ -308,7 +316,7 @@ export default function Hotel() {
         <p role="status">{message}</p>
         {path === "/login" ? (
           <section>
-            <h2>{t("انتخاب بخش", "Choose a portal")}</h2>
+            <h2>{t("از کدام بخش وارد می‌شوید؟", "Choose a portal")}</h2>
             <div className="portals">
               {Object.entries(roles).map(([k, v]) => (
                 <button key={k} onClick={() => go("/login/" + k)}>
@@ -384,6 +392,12 @@ export default function Hotel() {
                   </h2>
                   {!session ? (
                     <>
+                      <p>
+                        {t(
+                          "برای ادامه، اطلاعات حساب خود را وارد کنید.",
+                          "Enter your account details to continue.",
+                        )}
+                      </p>
                       <form onSubmit={auth}>
                         {register && (
                           <label>

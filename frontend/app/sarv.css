@@ -757,14 +757,281 @@ body:not(:has(.desk)) :is(button, .tools a, .roomCard, .finder) {
     grid-column: span 2;
   }
 }
-body:not(:has(.desk)){font-size:var(--bodySize,16px)}
-.siteBlock{display:flex;align-items:center;gap:4%;background:white;border-radius:var(--round,16px);padding:4%;margin-block:30px;overflow-wrap:anywhere}
-.siteBlock p{white-space:pre-wrap}
-.siteBlock img,.studio .siteBlock img{width:42%;height:auto;border-radius:inherit}
-.siteBlock a{display:inline-block;background:var(--green);color:white;padding:10px 24px;border-radius:var(--round,14px)}
-.storyPage{max-width:1060px;width:94%;margin:auto}
-.studio details{background:white;border:1px solid var(--line);margin-block:14px;padding:18px}
-.studio textarea{font:inherit;width:100%;min-height:110px}
-.studio .palette{margin-block:16px}
-footer{flex-wrap:wrap}
-@media(max-width:680px){.siteBlock{display:block}.siteBlock img{width:100%}}
+body:not(:has(.desk)) {
+  font-size: var(--bodySize, 16px);
+}
+.siteBlock {
+  display: flex;
+  align-items: center;
+  gap: 4%;
+  background: white;
+  border-radius: var(--round, 16px);
+  padding: 4%;
+  margin-block: 30px;
+  overflow-wrap: anywhere;
+}
+.siteBlock p {
+  white-space: pre-wrap;
+}
+.siteBlock img,
+.studio .siteBlock img {
+  width: 42%;
+  height: auto;
+  border-radius: inherit;
+}
+.siteBlock a {
+  display: inline-block;
+  background: var(--green);
+  color: white;
+  padding: 10px 24px;
+  border-radius: var(--round, 14px);
+}
+.storyPage {
+  max-width: 1060px;
+  width: 94%;
+  margin: auto;
+}
+.studio details {
+  background: white;
+  border: 1px solid var(--line);
+  margin-block: 14px;
+  padding: 18px;
+}
+.studio textarea {
+  font: inherit;
+  width: 100%;
+  min-height: 110px;
+}
+.studio .palette {
+  margin-block: 16px;
+}
+footer {
+  flex-wrap: wrap;
+}
+@media (max-width: 680px) {
+  .siteBlock {
+    display: block;
+  }
+  .siteBlock img {
+    width: 100%;
+  }
+}
+main.portal.auth {
+  position: relative;
+  max-width: 1320px;
+  min-height: 84dvh;
+  background: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(20px, 5vw, 80px);
+  padding-inline-end: 54%;
+  isolation: isolate;
+}
+main.auth:not(.directory)::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 49%;
+  border-radius: 24px;
+  background: var(--login, url(/courtyard.jpg)) center/cover;
+  z-index: -1;
+}
+main.auth.guest::before {
+  background-image: var(--guestLogin, url(/anar.jpg));
+}
+main.auth #account,
+main.auth .portalTop,
+main.auth [role="status"]:not(:empty) {
+  width: 100%;
+  margin-inline: auto;
+  max-width: 450px;
+  background: none;
+  padding: 0;
+  border: 0;
+}
+main.auth #account h2 {
+  color: var(--ink);
+  background: none;
+  padding: 0;
+  margin: 20px 0 0;
+  font-size: 30px;
+}
+.auth #account input {
+  background: #fff;
+  padding: 14px;
+  border: 1px solid var(--line);
+  margin-top: 5px;
+  border-radius: 10px;
+}
+.auth .portalTop button,
+.auth #account button.link {
+  background: transparent;
+  color: var(--green);
+  padding-inline: 0;
+  text-decoration: none;
+}
+.auth .portalTop button:first-child {
+  font-size: 23px;
+  font-weight: bold;
+}
+.auth #account > p {
+  font-size: 14px;
+  color: #516969;
+}
+main.portal.directory {
+  padding: 24px;
+  max-width: 820px;
+  text-align: center;
+}
+main.directory section {
+  width: 100%;
+  max-width: 740px;
+  background: none;
+  margin: auto;
+}
+.directory .portals button {
+  min-height: 66px;
+  background: white;
+  color: var(--green);
+  border: 1px solid var(--line);
+  justify-content: space-between;
+}
+.directory .portals button:after {
+  content: "‹";
+  font-size: 24px;
+}
+.desk.staffDesk {
+  display: block;
+}
+.desk.staffDesk aside {
+  height: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 4%;
+  z-index: 10;
+}
+.desk.staffDesk aside button {
+  width: auto;
+}
+.staffDesk .tabs {
+  display: flex;
+  margin: 0;
+}
+.desk.staffDesk main {
+  max-width: 1240px;
+}
+.staffDesk main > .portalTop {
+  background: none;
+  border: none;
+}
+.staffDesk .portalTop button {
+  background: transparent;
+}
+@media (min-width: 1001px) {
+  .compactHero {
+    height: 80px;
+    background: none;
+  }
+  .compactHero:before,
+  .compactHero:after,
+  .compactHero .intro {
+    display: none;
+  }
+  .resultsView {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 18px 26px;
+    align-items: start;
+  }
+  .resultsView > .heading {
+    grid-column: 1/-1;
+  }
+  .resultsView .filters {
+    grid-column: 1;
+    grid-row: 2/6;
+    display: grid;
+    gap: 20px;
+    border: 1px solid var(--line);
+  }
+  .resultsView .filters fieldset {
+    display: grid;
+    gap: 10px;
+  }
+  .resultsView .filters input[type="number"] {
+    width: 100%;
+  }
+  .resultsView .cards,
+  .resultsView .empty,
+  .resultsView .summary {
+    grid-column: 2;
+    grid-template-columns: 1fr;
+  }
+  .resultsView .roomCard {
+    display: grid;
+    grid-template-columns: 32% auto;
+    align-items: center;
+  }
+  .resultsView .body {
+    padding: 16px 24px;
+  }
+  dialog.roomDetails {
+    width: min(1120px, 94%);
+    background: var(--paper);
+    padding: 26px;
+  }
+  dialog.roomDetails[open] {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 22px;
+  }
+  .roomDetails .gallery {
+    height: 100%;
+    min-height: 460px;
+    overflow: hidden;
+    border-radius: 18px;
+  }
+  .roomDetails .gallery img {
+    position: absolute;
+    inset: 0;
+  }
+  .roomDetails .inside {
+    border-radius: 16px;
+    background: white;
+  }
+  .roomDetails .close {
+    z-index: 2;
+  }
+}
+@media (max-width: 1000px) {
+  .filters.autoFilters {
+    display: none;
+  }
+}
+@media (max-width: 850px) {
+  main.portal.auth {
+    padding: 16px;
+    justify-content: start;
+    min-height: auto;
+    margin: 0 auto;
+  }
+  main.auth:not(.directory)::before {
+    position: relative;
+    width: 100%;
+    height: 21dvh;
+    margin-bottom: 12px;
+  }
+  .desk.staffDesk aside {
+    flex-wrap: wrap;
+  }
+  .desk.staffDesk .tabs {
+    padding-inline: 12px;
+    overflow-x: auto;
+  }
+  .desk.staffDesk .tabs button {
+    flex: 1;
+  }
+}

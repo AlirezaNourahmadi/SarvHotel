@@ -14,6 +14,12 @@ export function useSite() {
   useEffect(() => {
     if (!site) return;
     const style = document.documentElement.style;
+    style.setProperty(
+      "--guestLogin",
+      site.photos.login
+        ? "url(" + imageUrl(site.photos.login) + ")"
+        : "url(/anar.jpg)",
+    );
     for (const [key, value] of Object.entries({
       gold: site.accent || "#bd9152",
       bodySize: (site.font_size || 16) + "px",

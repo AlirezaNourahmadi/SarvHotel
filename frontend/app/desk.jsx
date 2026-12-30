@@ -116,7 +116,7 @@ export default function Desk(props) {
   const url = (k) => "/dashboard" + (k ? "/" + k : ""),
     current = tabs.find(([k]) => url(k) === path);
   return (
-    <div className="desk">
+    <div className={m || p.is_site_admin ? "desk" : "desk staffDesk"}>
       <aside>
         <strong>
           <TreePine /> {t("خانه سرو", "Sarv House")}

@@ -1,6 +1,13 @@
 "use client";
-import { useState } from "react";
+import { useSite } from "../site";
+import { useState, useEffect } from "react";
 export default function Reset() {
+  useSite();
+  const [confirming, change] = useState(false);
+  useEffect(
+    () => change(new URLSearchParams(location.search).has("token")),
+    [],
+  );
   const [status, message] = useState("");
   async function submit(event) {
     event.preventDefault();
@@ -35,21 +42,34 @@ export default function Reset() {
     }
   }
   return (
-    <main>
-      <a href="/">Sarv House · خانه سرو</a>
-      <h1>بازیابی رمز</h1>
-      <form onSubmit={submit}>
-        <label>
-          Email · ایمیل
-          <input name="email" type="email" />
-        </label>
-        <label>
-          New password · رمز جدید
-          <input name="password" type="password" autoComplete="new-password" />
-        </label>
-        <button>ارسال · Submit</button>
-      </form>
-      <p role="status">{status}</p>
+    <main className="portal auth">
+      <div className="portalTop">
+        <a href="/">خانه سرو</a>
+        <a href="/login">بازگشت به ورود</a>
+      </div>
+      <section id="account">
+        <h2>{confirming ? "انتخاب رمز جدید" : "بازیابی رمز"}</h2>
+        <form onSubmit={submit}>
+          {confirming ? (
+            <label>
+              رمز جدید
+              <input
+                required
+                name="password"
+                type="password"
+                autoComplete="new-password"
+              />
+            </label>
+          ) : (
+            <label>
+              ایمیل حساب
+              <input name="email" type="email" autoComplete="email" required />
+            </label>
+          )}
+          <button>{confirming ? "ثبت رمز جدید" : "ارسال پیوند بازیابی"}</button>
+        </form>
+        <p role="status">{status}</p>
+      </section>
     </main>
   );
 }

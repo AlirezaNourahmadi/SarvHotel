@@ -417,7 +417,7 @@ export function Explore({
           </a>
         </div>
       </header>
-      <div className="mast">
+      <div className={"mast" + (applied ? " compactHero" : "")}>
         <div className="intro">
           <span>
             <MapPin /> {t("یزد، ایران", "Yazd, Iran")}
@@ -467,7 +467,7 @@ export function Explore({
         {error && !modal.current?.open && <p role="alert">{error}</p>}
         {custom("before")}
         {site?.about_first && story}
-        <section id="rooms">
+        <section id="rooms" className={applied ? "resultsView" : ""}>
           <div className="heading">
             <div>
               <small>{t("انتخاب اقامتگاه", "YOUR STAY")}</small>
@@ -513,8 +513,13 @@ export function Explore({
               </label>
             </div>
           </div>
-          {panel === "filters" && (
-            <form className="filters" onSubmit={apply}>
+          {(panel === "filters" || applied) && (
+            <form
+              className={
+                "filters" + (panel !== "filters" ? " autoFilters" : "")
+              }
+              onSubmit={apply}
+            >
               <fieldset>
                 <legend>{t("نوع اتاق", "Room type")}</legend>
                 {types.map((k) => (
@@ -652,6 +657,7 @@ export function Explore({
         {custom("after")}
       </div>
       <dialog
+        className="roomDetails"
         ref={modal}
         onClose={() => {
           choose(null);
