@@ -69,6 +69,7 @@ test("manager issues a purchase order and supplier reports delivery", async ({
   await row.getByRole("button").click();
   await expect(row).toContainText("delivered");
   await manager.getByRole("button", { name: "Overview" }).click();
+  await expect(manager.locator("progress")).toBeVisible();
   await manager.getByRole("button", { name: "Procurement" }).click();
   const received = manager.locator("article").filter({ hasText: item });
   await received.getByRole("button").click();
@@ -83,14 +84,14 @@ test("Persian mobile layout fits viewport and switches to English", async ({
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "خانه سرو", exact: true }),
+    page.getByRole("heading", { name: "آرامش در دل حیاط", exact: true }),
   ).toBeVisible();
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(390);
   await page.getByRole("button", { name: "English" }).click();
   await expect(
-    page.getByRole("heading", { name: "Sarv House", exact: true }),
+    page.getByRole("heading", { name: "Courtyard calm", exact: true }),
   ).toBeVisible();
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),

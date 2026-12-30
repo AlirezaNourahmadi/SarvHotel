@@ -136,13 +136,15 @@ export default function Desk(props) {
       </aside>
       <main aria-busy={busy}>
         <div className="portalTop">
+          <span>{t("خانه سرو", "Sarv House")}　 /　 {current && t(current[3],current[4])}</span>
+          <time>{new Date().toLocaleDateString(en?"en":"fa-IR",{dateStyle:"full"})}</time>
+          <button onClick={() => language(!en)}>{t("English", "فارسی")}</button>
+        </div>
           <h1>
             {current
               ? t(current[3], current[4])
               : t("دسترسی ندارید", "Access denied")}
           </h1>
-          <button onClick={() => language(!en)}>{t("English", "فارسی")}</button>
-        </div>
         <p role="status">
           {message || (busy ? t("در حال دریافت…", "Loading…") : "")}
         </p>

@@ -342,7 +342,7 @@ export function Explore({
   const Arrow = en ? ArrowRight : ArrowLeft;
   return (
     <>
-      <div className="mast">
+
         <header>
           <a className="logo" href="#">
             <TreePine />
@@ -384,11 +384,12 @@ export function Explore({
             </a>
           </div>
         </header>
+      <div className="mast">
         <div className="intro">
           <span>
             <MapPin /> {t("یزد، ایران", "Yazd, Iran")}
           </span>
-          <h1>{t("خانه سرو", "Sarv House")}</h1>
+          <h1>{t("آرامش در دل حیاط", "Courtyard calm")}</h1>
           <p>
             {t(
               "اقامتی آرام در دل بافت تاریخی یزد",
