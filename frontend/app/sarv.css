@@ -757,3 +757,14 @@ body:not(:has(.desk)) :is(button, .tools a, .roomCard, .finder) {
     grid-column: span 2;
   }
 }
+body:not(:has(.desk)){font-size:var(--bodySize,16px)}
+.siteBlock{display:flex;align-items:center;gap:4%;background:white;border-radius:var(--round,16px);padding:4%;margin-block:30px;overflow-wrap:anywhere}
+.siteBlock p{white-space:pre-wrap}
+.siteBlock img,.studio .siteBlock img{width:42%;height:auto;border-radius:inherit}
+.siteBlock a{display:inline-block;background:var(--green);color:white;padding:10px 24px;border-radius:var(--round,14px)}
+.storyPage{max-width:1060px;width:94%;margin:auto}
+.studio details{background:white;border:1px solid var(--line);margin-block:14px;padding:18px}
+.studio textarea{font:inherit;width:100%;min-height:110px}
+.studio .palette{margin-block:16px}
+footer{flex-wrap:wrap}
+@media(max-width:680px){.siteBlock{display:block}.siteBlock img{width:100%}}

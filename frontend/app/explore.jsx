@@ -1,5 +1,5 @@
 "use client";
-import { imageUrl } from "./site";
+import { Content, imageUrl } from "./site";
 import { Jalali } from "./jalali";
 import { useState, useEffect, useRef } from "react";
 import {
@@ -342,6 +342,31 @@ export function Explore({
   }
   if (login) return null;
   const Arrow = en ? ArrowRight : ArrowLeft;
+  const story = site?.show_about !== false && (
+    <section id="house">
+      <img
+        src={site?.photos.about ? imageUrl(site.photos.about) : "/pool.jpg"}
+        alt={t("حیاط مرکزی", "Courtyard")}
+      />
+      <div>
+        <small>{t("اقامت در یزد", "STAY IN YAZD")}</small>
+        <h2>{t("خانه‌ای دور حیاط", "Around the courtyard")}</h2>
+        <p>
+          {t(
+            "از اتاق‌های دنج دونفره تا سوئیت‌های خانوادگی، خانه سرو را برای سفر خود انتخاب کنید. ساعت ورود ۱۴ و ساعت خروج ۱۲ به وقت تهران است.",
+            "Choose a courtyard double or a spacious family suite. Check-in is at 14:00 and check-out at noon, Tehran time.",
+          )}
+        </p>
+        <a href="#rooms">
+          {t("مشاهده اتاق‌ها", "Explore rooms")} <Arrow />
+        </a>
+      </div>
+    </section>
+  );
+  const custom = (place) =>
+    site?.blocks
+      ?.filter((b) => b.placement === place)
+      .map((b) => <Content key={b.slug} block={b} en={en} />);
   return (
     <>
       <header>
@@ -440,6 +465,8 @@ export function Explore({
           </button>
         </form>
         {error && !modal.current?.open && <p role="alert">{error}</p>}
+        {custom("before")}
+        {site?.about_first && story}
         <section id="rooms">
           <div className="heading">
             <div>
@@ -621,29 +648,8 @@ export function Explore({
             ))}
           </div>
         </section>
-        {site?.show_about !== false && (
-          <section id="house">
-            <img
-              src={
-                site?.photos.about ? imageUrl(site.photos.about) : "/pool.jpg"
-              }
-              alt={t("حیاط مرکزی", "Courtyard")}
-            />
-            <div>
-              <small>{t("اقامت در یزد", "STAY IN YAZD")}</small>
-              <h2>{t("خانه‌ای دور حیاط", "Around the courtyard")}</h2>
-              <p>
-                {t(
-                  "از اتاق‌های دنج دونفره تا سوئیت‌های خانوادگی، خانه سرو را برای سفر خود انتخاب کنید. ساعت ورود ۱۴ و ساعت خروج ۱۲ به وقت تهران است.",
-                  "Choose a courtyard double or a spacious family suite. Check-in is at 14:00 and check-out at noon, Tehran time.",
-                )}
-              </p>
-              <a href="#rooms">
-                {t("مشاهده اتاق‌ها", "Explore rooms")} <Arrow />
-              </a>
-            </div>
-          </section>
-        )}
+        {!site?.about_first && story}
+        {custom("after")}
       </div>
       <dialog
         ref={modal}

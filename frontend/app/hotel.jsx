@@ -511,6 +511,14 @@ export default function Hotel() {
         )}
       </main>
       <footer>
+        {site?.contact && <span>{site.contact}</span>}
+        {site?.blocks
+          ?.filter((b) => b.placement === "page")
+          .map((b) => (
+            <a key={b.slug} href={"/pages/" + b.slug}>
+              {(en && b.title_en) || b.title}
+            </a>
+          ))}
         <button onClick={() => go("/login")}>
           {t("ورود کارکنان و تأمین‌کنندگان", "Staff and supplier login")}
         </button>

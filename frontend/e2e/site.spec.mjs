@@ -17,7 +17,13 @@ test("editor preview and publication payload with isolated session", async ({
       },
     }),
   );
-  let published;
+  let published,draft
+  await page.route("**/api/v1/site/draft/",route=>{
+    if(route.request().method()==="PUT")draft=route.request().postDataJSON()
+    return route.fulfill(draft?{json:draft}:{status:204})
+  })
+  await page.route("**/api/v1/site/versions/",route=>route.fulfill({json:published?[{id:1,published_at:new Date().toISOString(),content:published}]:[]}))
+
   await page.route("**/api/v1/site/publish/", (route) => {
     published = route.request().postDataJSON();
     return route.fulfill({ json: published });
@@ -43,6 +49,12 @@ test("editor preview and publication payload with isolated session", async ({
     .getByPlaceholder("Courtyard calm", { exact: true })
     .fill("A weekend in Yazd");
   await expect(page.locator(".sample h2")).toHaveText("A weekend in Yazd");
+  await page.getByText("Add section or page").click()
+  await page.locator(".studio article details summary").first().click()
+  await page.getByRole("combobox",{name:"Placement"}).selectOption("page")
+  await page.getByRole("button",{name:"Save draft"}).click()
+  await expect(page.getByText("Load draft")).toBeVisible()
+  expect(draft.blocks[0].placement).toBe("page")
   await page.getByRole("button", { name: "Publish changes" }).click();
   await expect(page.getByText("Published", { exact: true })).toBeVisible();
   expect(published.labels["en:Courtyard calm"]).toBe("A weekend in Yazd");
