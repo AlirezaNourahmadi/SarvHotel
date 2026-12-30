@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: cd frontend && npm ci && npx playwright install --with-deps chromium
+      - run: cd frontend && npm ci && npx playwright install --with-deps chromium firefox webkit
       - name: Seed and exercise browser journeys
         shell: bash
         run: |
@@ -31,7 +31,10 @@ jobs:
           export SARV_SUPERVISOR_PASSWORD="$(awk '$1=="sarv-demo-supervisor"{print $2}' "$RUNNER_TEMP/sarv-demo")"
           export SARV_CLEANER_PASSWORD="$(awk '$1=="sarv-demo-cleaner"{print $2}' "$RUNNER_TEMP/sarv-demo")"
           export SARV_SUPPLIER_PASSWORD="$(awk '$1=="sarv-demo-supplier"{print $2}' "$RUNNER_TEMP/sarv-demo")"
-          cd frontend && npx playwright test
+          cd frontend
+          for engine in chromium firefox webkit; do
+            SARV_BROWSER="$engine" npx playwright test
+          done
       - run: cd frontend && npm audit --omit=dev --audit-level=high
       - if: always()
         run: docker compose down -v

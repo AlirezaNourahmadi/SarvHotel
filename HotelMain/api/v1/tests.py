@@ -108,6 +108,14 @@ class StayJourney(TestCase):
             self.assertEqual(
                 client.post(url, {"room": room.pk, "image": bad}).status_code, 400
             )
+            other = BytesIO()
+            Image.new("RGB", (4, 4), "white").save(other, "TIFF")
+            wrong_format = SimpleUploadedFile(
+                "other.png", other.getvalue(), content_type="image/png"
+            )
+            self.assertEqual(
+                client.post(url, {"room": room.pk, "image": wrong_format}).status_code, 400
+            )
             buff = BytesIO()
             Image.new("RGB", (5, 5), "white").save(buff, "PNG")
             upload = SimpleUploadedFile(

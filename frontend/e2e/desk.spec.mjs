@@ -86,11 +86,15 @@ test("manager saves staff, inactive room, photo and supplier and reads finance",
   test.setTimeout(80000);
   const id = crypto.randomUUID();
   await signIn(page, "manager");
-  const tab = async (name) =>
-    page.locator("aside").getByRole("button", { name, exact: true }).click();
+  const tab = async (name) => {
+    await page.locator("aside").getByRole("button", { name, exact: true }).click();
+    await expect(page.getByRole("heading",{level:1,name,exact:true})).toBeVisible();
+    await expect(page.locator("main")).toHaveAttribute("aria-busy","false");
+  };
   const create = async (data) => {
     await page.locator("#department>details>summary").click();
     const form = page.locator("#department>details form");
+    await expect(form).toBeVisible();
     for (const [key, value] of Object.entries(data))
       await form.locator('[name="' + key + '"]').fill(value);
     if (data.title) await form.locator("[name=is_available]").uncheck();

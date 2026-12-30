@@ -62,6 +62,8 @@ class RoomSerializer(serializers.ModelSerializer):
 
 
 class RoomPhotoInput(serializers.ModelSerializer):
+    image = serializers.FileField()
+
     class Meta:
         model = RoomImage
         fields = ["id", "room", "image", "caption"]
@@ -71,7 +73,7 @@ class RoomPhotoInput(serializers.ModelSerializer):
             raise serializers.ValidationError("Maximum image size is 5 MiB.")
         try:
             upload.seek(0)
-            with Image.open(upload) as image:
+            with Image.open(upload, formats=["JPEG", "PNG", "WEBP"]) as image:
                 if (
                     image.format not in ("JPEG", "PNG", "WEBP")
                     or image.width * image.height > 12000000
