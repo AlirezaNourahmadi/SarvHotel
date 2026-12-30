@@ -1,4 +1,5 @@
 "use client";
+import { Payment, Profile, Requests } from "./journey";
 import { Explore } from "./explore";
 import { usePathname, useRouter } from "next/navigation";
 import { Finance } from "./finance";
@@ -58,14 +59,23 @@ export default function Hotel() {
     login = path.startsWith("/login") || register,
     role = register ? "guest" : path.split("/")[2],
     desk = path.startsWith("/dashboard");
+  const account = path === "/account",
+    payment = path.startsWith("/payment/");
+  const [tab, choose] = useState("stays");
   function go(url) {
+    if (url === "/account") choose("stays");
     notice("");
     router.push(url);
   }
   useEffect(() => {
     if (!ready) return;
-    if (profile && roleOf(profile) !== "guest" && path === "/")
+    if (
+      profile &&
+      roleOf(profile) !== "guest" &&
+      (path === "/" || account || payment)
+    )
       router.replace(landing(roleOf(profile)));
+    if ((payment || account) && !profile) router.replace("/login/guest");
     if (desk && !profile) router.replace(exitPath.current);
     if (desk && profile && roleOf(profile) === "guest") router.replace("/");
     if (login && profile) router.replace(landing(roleOf(profile)));
@@ -211,6 +221,10 @@ export default function Hotel() {
         pay ? { request_id: crypto.randomUUID(), outcome: "paid" } : {},
       );
       setStays(await api("bookings/"));
+      if (pay) {
+        choose("stays");
+        router.replace("/account");
+      }
       notice(
         pay
           ? t("پرداخت آزمایشی ثبت شد", "Simulated payment recorded")
@@ -218,6 +232,14 @@ export default function Hotel() {
       );
     });
   }
+  if ((account || payment) && (!ready || !profile)) return null;
+  if (payment && roleOf(profile) === "guest")
+    return (
+      <Payment
+        stay={stays.find((s) => s.id === Number(path.split("/")[2]))}
+        {...{ t, en, busy, change, go, message }}
+      />
+    );
   if (!ready && desk) return null;
   if (desk || (profile && roleOf(profile) !== "guest"))
     return profile && roleOf(profile) !== "guest" ? (
@@ -243,9 +265,9 @@ export default function Hotel() {
     );
   return (
     <>
-      <div hidden={login}>
+      <div hidden={login || account}>
         <Explore
-          login={login}
+          login={login || account}
           go={go}
           {...{
             api,
@@ -259,7 +281,7 @@ export default function Hotel() {
           }}
         />
       </div>
-      <main className={login ? "portal" : ""}>
+      <main className={login ? "portal" : account ? "journey" : ""}>
         {login && (
           <div className="portalTop">
             <button onClick={() => go("/")}>
@@ -285,130 +307,190 @@ export default function Hotel() {
         ) : (
           (login || session) && (
             <section key={role} id="account">
+              {account && (
+                <>
+                  <div className="cap">
+                    <div className="portalTop">
+                      <b>
+                        {t("خانه سرو / سفر من", "Sarv House / My trips")} ·{" "}
+                        {profile.username}
+                      </b>
+                      <button onClick={() => language(!en)}>
+                        {en ? "فارسی" : "English"}
+                      </button>
+                    </div>
+                    <h1>{t("حساب کاربری", "My account")}</h1>
+                    <button onClick={() => go("/#rooms")}>
+                      {t("رزرو جدید", "New booking")}
+                    </button>
+                  </div>
+                  <div className="switcher">
+                    {[
+                      ["stays", "رزروها", "Reservations"],
+                      ["profile", "مشخصات فردی", "Profile"],
+                      ["requests", "درخواست‌ها", "Requests"],
+                      ["finance", "صورت‌حساب", "Charges"],
+                    ].map(([key, fa, eng]) => (
+                      <button
+                        key={key}
+                        aria-pressed={tab === key}
+                        onClick={() => choose(key)}
+                      >
+                        {t(fa, eng)}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
               {login && (
                 <button className="link" onClick={() => go("/login")}>
                   {t("همهٔ ورودی‌ها", "All portals")}
                 </button>
               )}
-              <h2>
-                {session
-                  ? t("رزروهای من", "My stays")
-                  : register
-                    ? t("ثبت نام", "Register")
-                    : t("ورود", "Sign in") +
-                      " · " +
-                      t(...(roles[role] || roles.guest))}
-              </h2>
-              {!session ? (
-                <>
-                  <form onSubmit={auth}>
-                    {register && (
-                      <label>
-                        {t("ایمیل", "Email")}
-                        <input type="email" name="email" autoComplete="email" />
-                      </label>
-                    )}
-                    <label>
-                      {t("نام کاربری", "Username")}
-                      <input name="username" required autoComplete="username" />
-                    </label>
-                    <label>
-                      {t("رمز عبور", "Password")}
-                      <input
-                        name="password"
-                        type="password"
-                        required
-                        autoComplete={
-                          register ? "new-password" : "current-password"
-                        }
-                      />
-                    </label>
-                    <button disabled={busy}>
-                      {register
-                        ? t("ثبت نام", "Register")
-                        : t("ورود", "Sign in")}
-                    </button>
-                  </form>
-                  <a href="/reset">{t("فراموشی رمز", "Forgot password")}</a>{" "}
-                  {role === "guest" && (
-                    <button
-                      className="link"
-                      onClick={() =>
-                        go(register ? "/login/guest" : "/register")
-                      }
-                    >
-                      {register
-                        ? t("ورود به حساب", "Sign in instead")
-                        : t("ایجاد حساب", "Create account")}
-                    </button>
-                  )}
-                </>
+              {session && !account && (
+                <button onClick={() => go("/account")}>
+                  {t("ورود به پنل شخصی", "Open guest panel")}
+                </button>
+              )}
+              {account && tab === "profile" ? (
+                <Profile {...{ api, run, t, busy }} />
+              ) : account && tab === "requests" ? (
+                <Requests {...{ api, run, t }} />
+              ) : account && tab === "finance" ? (
+                <Finance {...{ api, run, t, profile, en, busy }} />
               ) : (
                 <>
-                  {!stays.length && (
-                    <p>{t("هنوز رزروی ندارید", "No reservations yet.")}</p>
-                  )}
-                  {stays.map((s) => (
-                    <article key={s.id}>
-                      <h3>{s.room_title || "#" + s.room}</h3>
-                      <p>
-                        {t("شماره رزرو", "Booking")} #{s.id} · {s.adults}{" "}
-                        {t("بزرگسال", "adults")} · {s.children}{" "}
-                        {t("کودک", "children")}
-                      </p>
-                      <p>
-                        {s.check_in} — {s.check_out}
-                      </p>
-                      <p>
-                        {s.quoted_total_toman == null
-                          ? t("قیمت نامشخص", "Quote unavailable")
-                          : new Intl.NumberFormat(en ? "en" : "fa").format(
-                              s.quoted_total_toman,
-                            ) +
-                            " " +
-                            t("تومان", "toman")}
-                      </p>
-                      {s.simulated_state && (
-                        <p>
-                          {t("پرداخت آزمایشی", "Simulated payment")} ·{" "}
-                          {
-                            {
-                              paid: t("پرداخت شده", "Paid"),
-                              refunded: t("بازپرداخت شده", "Refunded"),
-                              failed: t("ناموفق", "Failed"),
-                              void: t("باطل", "Void"),
-                              pending: t("در انتظار", "Pending"),
-                            }[s.simulated_state]
-                          }
-                        </p>
-                      )}
-                      {s.cancelled_at ? (
-                        t("لغو شده", "Cancelled")
-                      ) : (
-                        <>
-                          <button
-                            disabled={
-                              busy ||
-                              s.simulated_state === "paid" ||
-                              s.quoted_total_toman == null
+                  <h2>
+                    {session
+                      ? t("رزروهای من", "My stays")
+                      : register
+                        ? t("ثبت نام", "Register")
+                        : t("ورود", "Sign in") +
+                          " · " +
+                          t(...(roles[role] || roles.guest))}
+                  </h2>
+                  {!session ? (
+                    <>
+                      <form onSubmit={auth}>
+                        {register && (
+                          <label>
+                            {t("ایمیل", "Email")}
+                            <input
+                              type="email"
+                              name="email"
+                              autoComplete="email"
+                            />
+                          </label>
+                        )}
+                        <label>
+                          {t("نام کاربری", "Username")}
+                          <input
+                            name="username"
+                            required
+                            autoComplete="username"
+                          />
+                        </label>
+                        <label>
+                          {t("رمز عبور", "Password")}
+                          <input
+                            name="password"
+                            type="password"
+                            required
+                            autoComplete={
+                              register ? "new-password" : "current-password"
                             }
-                            onClick={() => change(s, true)}
-                          >
-                            {t("پرداخت آزمایشی", "Simulate payment")}
-                          </button>{" "}
-                          <button
-                            disabled={busy || !!s.arrived_at}
-                            onClick={() => change(s, false)}
-                          >
-                            {t("لغو رزرو", "Cancel stay")}
-                          </button>
-                        </>
+                          />
+                        </label>
+                        <button disabled={busy}>
+                          {register
+                            ? t("ثبت نام", "Register")
+                            : t("ورود", "Sign in")}
+                        </button>
+                      </form>
+                      <a href="/reset">{t("فراموشی رمز", "Forgot password")}</a>{" "}
+                      {role === "guest" && (
+                        <button
+                          className="link"
+                          onClick={() =>
+                            go(register ? "/login/guest" : "/register")
+                          }
+                        >
+                          {register
+                            ? t("ورود به حساب", "Sign in instead")
+                            : t("ایجاد حساب", "Create account")}
+                        </button>
                       )}
-                      <StayActions stay={s} api={api} run={run} t={t} />
-                    </article>
-                  ))}
-                  <Finance {...{ api, run, t, profile, en, busy }} />
-                  <button onClick={logout}>{t("خروج", "Sign out")}</button>
+                    </>
+                  ) : (
+                    <>
+                      {!stays.length && (
+                        <p>{t("هنوز رزروی ندارید", "No reservations yet.")}</p>
+                      )}
+                      {stays.map((s) => (
+                        <article key={s.id}>
+                          <h3>{s.room_title || "#" + s.room}</h3>
+                          <p>
+                            {t("شماره رزرو", "Booking")} #{s.id} · {s.adults}{" "}
+                            {t("بزرگسال", "adults")} · {s.children}{" "}
+                            {t("کودک", "children")}
+                          </p>
+                          <p>
+                            {s.check_in} — {s.check_out}
+                          </p>
+                          <p>
+                            {s.quoted_total_toman == null
+                              ? t("قیمت نامشخص", "Quote unavailable")
+                              : new Intl.NumberFormat(en ? "en" : "fa").format(
+                                  s.quoted_total_toman,
+                                ) +
+                                " " +
+                                t("تومان", "toman")}
+                          </p>
+                          {s.simulated_state && (
+                            <p>
+                              {t("پرداخت آزمایشی", "Simulated payment")} ·{" "}
+                              {
+                                {
+                                  paid: t("پرداخت شده", "Paid"),
+                                  refunded: t("بازپرداخت شده", "Refunded"),
+                                  failed: t("ناموفق", "Failed"),
+                                  void: t("باطل", "Void"),
+                                  pending: t("در انتظار", "Pending"),
+                                }[s.simulated_state]
+                              }
+                            </p>
+                          )}
+                          {s.cancelled_at ? (
+                            t("لغو شده", "Cancelled")
+                          ) : (
+                            <>
+                              <button
+                                disabled={
+                                  busy ||
+                                  s.simulated_state === "paid" ||
+                                  s.quoted_total_toman == null
+                                }
+                                onClick={() => go("/payment/" + s.id)}
+                              >
+                                {t("پرداخت آزمایشی", "Simulate payment")}
+                              </button>{" "}
+                              <button
+                                disabled={busy || !!s.arrived_at}
+                                onClick={() => change(s, false)}
+                              >
+                                {t("لغو رزرو", "Cancel stay")}
+                              </button>
+                            </>
+                          )}
+                          <StayActions stay={s} api={api} run={run} t={t} />
+                        </article>
+                      ))}
+                      {!account && (
+                        <Finance {...{ api, run, t, profile, en, busy }} />
+                      )}
+                      <button onClick={logout}>{t("خروج", "Sign out")}</button>
+                    </>
+                  )}
                 </>
               )}
             </section>

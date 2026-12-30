@@ -89,3 +89,22 @@ class StaffAccessTests(TestCase):
         client = APIClient()
         client.force_authenticate(Guest.objects.create_user(username="housekeeper", is_staff=True))
         self.assertEqual(client.get("/api/v1/reception/").status_code, 403)
+
+
+class PersonalProfileTests(TestCase):
+    def test_self_only(self):
+        from rest_framework.test import APIClient
+        client = APIClient()
+        url = "/api/v1/me/profile/"
+        self.assertIn(client.get(url).status_code, [401, 403])
+        actor = Guest.objects.create_user(username="traveller")
+        other = Guest.objects.create_user(username="another")
+        client.force_authenticate(actor)
+        self.assertEqual(client.patch(url, {"phone_number": "abc"}).status_code, 400)
+        result = client.patch(url, {"id": other.pk, "is_manager": True, "first_name": "Ali"})
+        self.assertEqual(result.status_code, 200)
+        actor.refresh_from_db()
+        other.refresh_from_db()
+        self.assertFalse(actor.is_manager)
+        self.assertEqual(actor.first_name, "Ali")
+        self.assertEqual(other.first_name, "")

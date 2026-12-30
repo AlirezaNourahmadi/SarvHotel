@@ -15,6 +15,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework_simplejwt.views import TokenObtainPairView
 
+from .serializers import PersonalDetails
 from accounts.api.v1.permissions import ManagerOnly
 from accounts.models import Guest, RoleChange
 from procurement.models import Supplier
@@ -196,3 +197,12 @@ class AccountManagement(viewsets.ReadOnlyModelViewSet):
         account.is_manager = role == "manager"
         account.save(update_fields=["is_staff", "is_manager"])
         return Response(self.get_serializer(account).data)
+
+
+class MyProfile(generics.RetrieveUpdateAPIView):
+    serializer_class = PersonalDetails
+    permission_classes = [permissions.IsAuthenticated]
+    http_method_names = ["get", "patch", "head", "options"]
+
+    def get_object(self):
+        return self.request.user

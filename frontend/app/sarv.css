@@ -381,3 +381,85 @@ dialog.drawer {
   font-size: 13px;
   color: #516969;
 }
+.checkout,
+.journey {
+  max-width: 980px;
+  width: 94%;
+  margin: 30px auto;
+}
+.checkout {
+  max-width: 570px;
+}
+.cap,
+.portal #account h2 {
+  background:
+    linear-gradient(115deg, #113132de, #113132),
+    url(/courtyard.jpg) center/cover;
+  color: #fff;
+  padding: 28px;
+  border-radius: 20px;
+  margin-bottom: 24px;
+}
+.cap h1 {
+  font-size: 30px;
+  color: white;
+}
+.cap b,
+.cap button {
+  color: #f4dfb9;
+}
+.portal #account h2 {
+  font-size: 24px;
+  padding: 24px;
+  margin-top: 12px;
+}
+.portal {
+  background:
+    linear-gradient(90deg, #10352822, #10352899),
+    url(/courtyard.jpg) center/cover;
+  padding: clamp(16px, 4vw, 48px);
+}
+.portal #account,
+.journey #account {
+  background: white;
+  padding: clamp(16px, 3vw, 32px);
+}
+.portal #account form button,
+.checkout button {
+  width: 100%;
+  margin-block: 10px;
+}
+.checkout .link {
+  color: var(--green);
+  background: #eff6f4;
+}
+.checkout h2 {
+  background: #edf5f2;
+  padding: 20px;
+  border-radius: 12px;
+}
+.switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 24px;
+}
+.switcher button[aria-pressed="false"] {
+  background: #edf5f2;
+  color: var(--ink);
+}
+.personal {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  align-items: end;
+}
+.journey form {
+  flex-wrap: wrap;
+}
+.journey label {
+  min-width: min(200px, 100%);
+}
+.journey article {
+  padding: 22px;
+  border-inline-start: 4px solid var(--green);
+}

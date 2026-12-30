@@ -50,3 +50,12 @@ class ResetInput(serializers.Serializer):
     uid = serializers.CharField(max_length=100)
     token = serializers.CharField(max_length=150)
     password = serializers.CharField(write_only=True, max_length=256)
+
+
+class PersonalDetails(serializers.ModelSerializer):
+    phone_number = serializers.RegexField(r"^\+?[0-9]{7,14}$", allow_blank=True, required=False)
+    address = serializers.CharField(max_length=350, allow_blank=True, required=False)
+
+    class Meta:
+        model = User
+        fields = ("first_name", "last_name", "phone_number", "address")

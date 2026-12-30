@@ -342,48 +342,43 @@ export function Explore({
   const Arrow = en ? ArrowRight : ArrowLeft;
   return (
     <>
-
-        <header>
-          <a className="logo" href="#">
-            <TreePine />
-            {t("خانه سرو", "Sarv House")}
+      <header>
+        <a className="logo" href="#">
+          <TreePine />
+          {t("خانه سرو", "Sarv House")}
+        </a>
+        <nav>
+          <a href="#rooms">{t("اتاق‌ها و سوئیت‌ها", "Rooms & suites")}</a>
+          <a href="#house">{t("درباره هتل", "The hotel")}</a>
+          <a
+            href={session ? "/account" : "/login/guest"}
+            onClick={(e) => {
+              e.preventDefault();
+              go(session ? "/account" : "/login/guest");
+            }}
+          >
+            {t("رزروهای من", "My stays")}
           </a>
-          <nav>
-            <a href="#rooms">{t("اتاق‌ها و سوئیت‌ها", "Rooms & suites")}</a>
-            <a href="#house">{t("درباره هتل", "The hotel")}</a>
-            <a
-              href={session ? "#account" : "/login/guest"}
-              onClick={(e) => {
-                if (!session) {
-                  e.preventDefault();
-                  go("/login/guest");
-                }
-              }}
-            >
-              {t("رزروهای من", "My stays")}
-            </a>
-          </nav>
-          <div className="tools">
-            <button onClick={() => language(!en)}>
-              <Globe2 />
-              {en ? "فارسی" : "English"}
-            </button>
-            <a
-              href={session ? "#account" : "/login/guest"}
-              onClick={(e) => {
-                if (!session) {
-                  e.preventDefault();
-                  go("/login/guest");
-                }
-              }}
-            >
-              <UserRound />
-              {session
-                ? t("حساب من", "Account")
-                : t("ورود و ثبت‌نام", "My account")}
-            </a>
-          </div>
-        </header>
+        </nav>
+        <div className="tools">
+          <button onClick={() => language(!en)}>
+            <Globe2 />
+            {en ? "فارسی" : "English"}
+          </button>
+          <a
+            href={session ? "/account" : "/login/guest"}
+            onClick={(e) => {
+              e.preventDefault();
+              go(session ? "/account" : "/login/guest");
+            }}
+          >
+            <UserRound />
+            {session
+              ? t("حساب من", "Account")
+              : t("ورود و ثبت‌نام", "My account")}
+          </a>
+        </div>
+      </header>
       <div className="mast">
         <div className="intro">
           <span>
