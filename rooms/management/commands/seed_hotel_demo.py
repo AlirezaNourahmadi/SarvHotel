@@ -128,6 +128,9 @@ class Command(BaseCommand):
                     account.groups.add(
                         Group.objects.get_or_create(name="supervisors")[0]
                     )
+            if role in ("cleaner", "service_provider") and account.is_staff and not account.groups.exists():
+                name = "cleaners" if role == "cleaner" else "service providers"
+                account.groups.add(Group.objects.get_or_create(name=name)[0])
             actors[role] = account
         Supplier.objects.get_or_create(
             account=actors["supplier"], defaults={"company": "Sarv Demo Linen"}

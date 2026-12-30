@@ -1682,9 +1682,15 @@ components:
           type: boolean
         is_supplier:
           type: boolean
+        is_cleaner:
+          type: boolean
+        is_provider:
+          type: boolean
       required:
       - id
+      - is_cleaner
       - is_manager
+      - is_provider
       - is_reception
       - is_staff
       - is_supervisor

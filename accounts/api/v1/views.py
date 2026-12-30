@@ -112,6 +112,8 @@ class ResetConfirm(generics.GenericAPIView):
             "is_staff": serializers.BooleanField(),
             "is_reception": serializers.BooleanField(),
             "is_supplier": serializers.BooleanField(),
+            "is_cleaner": serializers.BooleanField(),
+            "is_provider": serializers.BooleanField(),
         },
     )
 )
@@ -128,6 +130,8 @@ def current_account(request):
             "is_staff": u.is_staff,
             "is_reception": u.is_staff
             and u.groups.filter(name="receptionists").exists(),
+            "is_cleaner": u.is_staff and u.groups.filter(name="cleaners").exists(),
+            "is_provider": u.is_staff and u.groups.filter(name="service providers").exists(),
             "is_supplier": Supplier.objects.filter(account=u).exists(),
         }
     )
