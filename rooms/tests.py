@@ -62,6 +62,8 @@ class RoomSearch(TestCase):
         }
         self.assertEqual(self.api.post("/api/v1/bookings/", data).status_code, 400)
         data["children"] = 1
+        self.assertEqual(self.api.post("/api/v1/bookings/", data).status_code, 400)
+        data["child_ages"] = [5]
         self.assertEqual(
             self.api.post(
                 "/api/v1/bookings/", {**data, "expected_rate": 300}
@@ -72,6 +74,8 @@ class RoomSearch(TestCase):
         self.assertEqual(response.status_code, 201, response.data)
         self.assertEqual(response.data["quoted_total_toman"], 1000)
         self.assertEqual(response.data["children"], 1)
+        data.update(check_in="2098-02-04", check_out="2098-02-06", child_ages=[6])
+        self.assertEqual(self.api.post("/api/v1/bookings/", data, format="json").data["quoted_total_toman"], 1100)
 
     def test_gallery_uses_versioned_media_route(self):
         from django.urls import resolve

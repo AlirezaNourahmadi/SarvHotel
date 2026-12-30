@@ -11,7 +11,7 @@ from .models import Booking
 
 @transaction.atomic
 def reserve(
-    guest, room_id, arrival, departure, *, adults=1, children=0, expected_rate=None
+    guest, room_id, arrival, departure, *, adults=1, children=0, child_ages=None, expected_rate=None
 ):
     room = Room.objects.select_for_update().get(pk=room_id)
     if (
@@ -38,11 +38,16 @@ def reserve(
     rate = room.price_per_night
     if rate is not None and rate < 0:
         raise ValidationError("Invalid room rate.")
-    total = None if rate is None else rate * (departure - arrival).days
+    ages = child_ages or []
+    if len(ages) != children or any(not 0 <= age <= 17 for age in ages):
+        raise ValidationError("سن هر کودک را وارد کنید.")
+    extra = sum(age >= 6 for age in ages)
+    total = None if rate is None else (rate + extra * (rate // 10)) * (departure - arrival).days
     return Booking.objects.create(
         quoted_total_toman=total,
         adults=adults,
         children=children,
+        child_ages=ages,
         guest=guest,
         room=room,
         check_in=arrival,

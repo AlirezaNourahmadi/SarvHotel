@@ -986,3 +986,58 @@ html[lang="en"] .mast:after {
     }
   }
 }
+.dateField .shamsi {
+  position: relative;
+  z-index: 1;
+  font-size: 12px;
+  padding: 4px 6px;
+  background: #e4efe8;
+  color: #175047;
+  margin-inline-start: auto;
+}
+dialog.jalali {
+  width: min(360px, 94vw);
+  height: fit-content;
+  padding: 16px;
+  border: 0;
+  border-radius: 20px;
+  color: var(--ink);
+  background: white;
+  max-height: 90dvh;
+}
+.jalali .month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  margin: 12px auto;
+  text-align: center;
+}
+.jalali button {
+  padding: 7px;
+  min-width: 0;
+  font-size: 15px;
+}
+.jalali .month button {
+  background: #edf4ee;
+  color: #15473a;
+}
+.jalali .month button[aria-pressed="true"] {
+  background: #15473a;
+  color: white;
+}
+.ages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.ages p {
+  width: 100%;
+}
+@media (max-width: 600px) {
+  .dateField {
+    flex-wrap: wrap;
+  }
+  .dateField .shamsi {
+    margin: 0;
+  }
+}

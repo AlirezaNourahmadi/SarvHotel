@@ -5,7 +5,46 @@ import Desk, { roles, roleOf, landing } from "./desk";
 import { StayActions } from "./stay-actions";
 import { useEffect, useRef, useState } from "react";
 
+async function sessionRequest(action, values = {}) {
+  const id =
+    action === "login"
+      ? crypto.randomUUID()
+      : sessionStorage.getItem("sarv-tab");
+  if (!id) throw Error("Session expired");
+  if (action === "logout") sessionStorage.removeItem("sarv-tab");
+  const res = await fetch("/session", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id, action, ...values }),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    if (res.status === 401) sessionStorage.removeItem("sarv-tab");
+    throw Error(data.detail);
+  }
+  if (action === "login") sessionStorage.setItem("sarv-tab", id);
+  return data;
+}
 export default function Hotel() {
+  const [ready, setReady] = useState(false),
+    started = useRef(false);
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    async function restore() {
+      if (!sessionStorage.getItem("sarv-tab")) return;
+      const pair = await sessionRequest("refresh");
+      const user = await api("me/", null, pair.access);
+      if (roleOf(user) === "guest")
+        setStays(await api("bookings/", null, pair.access));
+      setProfile(user);
+      signIn(pair);
+    }
+    restore()
+      .catch(() => notice("ورود مجدد لازم است · Please sign in again"))
+      .finally(() => setReady(true));
+  }, []);
+
   const [en, language] = useState(false),
     [stays, setStays] = useState([]);
   const [profile, setProfile] = useState(null);
@@ -23,15 +62,18 @@ export default function Hotel() {
     router.push(url);
   }
   useEffect(() => {
+    if (!ready) return;
+    if (profile && roleOf(profile) !== "guest" && path === "/")
+      router.replace(landing(roleOf(profile)));
     if (desk && !profile) router.replace(exitPath.current);
     if (desk && profile && roleOf(profile) === "guest") router.replace("/");
     if (login && profile) router.replace(landing(roleOf(profile)));
-  }, [path, profile]);
+  }, [path, profile, ready]);
   const exitPath = useRef("/login");
   async function logout() {
     await run(async () => {
       try {
-        await api("token/logout/", { refresh: session.refresh });
+        await sessionRequest("logout");
       } finally {
         exitPath.current = "/login/" + roleOf(profile);
         router.replace(exitPath.current);
@@ -74,25 +116,20 @@ export default function Hotel() {
     if (
       res.status === 401 &&
       access &&
-      session?.refresh &&
+      session?.access &&
       !path.startsWith("token/")
     ) {
       if (!refreshInFlight.current) {
-        refreshInFlight.current = fetch("/api/v1/token/refresh/", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ refresh: session.refresh }),
-        })
-          .then(async (response) => {
-            if (!response.ok) {
-              signIn(null);
-              setProfile(null);
-              setStays([]);
-              throw Error(t("دوباره وارد شوید", "Please sign in again"));
-            }
-            const next = await response.json();
+        refreshInFlight.current = sessionRequest("refresh")
+          .then((next) => {
             signIn(next);
             return next;
+          })
+          .catch(() => {
+            signIn(null);
+            setProfile(null);
+            setStays([]);
+            throw Error(t("دوباره وارد شوید", "Please sign in again"));
           })
           .finally(() => {
             refreshInFlight.current = null;
@@ -127,10 +164,10 @@ export default function Hotel() {
           password,
           ...(email ? { email } : {}),
         });
-      const pair = await api("token/", { username, password });
+      const pair = await sessionRequest("login", { username, password });
       const account = await api("me/", null, pair.access);
       if (roleOf(account) !== role) {
-        await api("token/logout/", { refresh: pair.refresh });
+        await sessionRequest("logout");
         throw Error(
           t(
             "این حساب برای این بخش نیست. از فهرست، نقش خود را انتخاب کنید.",
@@ -156,6 +193,7 @@ export default function Hotel() {
         check_out: q.departure,
         adults: q.adults,
         children: q.children,
+        child_ages: (q.ages || []).slice(0, q.children).map(Number),
         expected_rate: room.price_per_night,
       });
       setStays((prev) => [stay, ...prev]);
@@ -178,6 +216,7 @@ export default function Hotel() {
       );
     });
   }
+  if (!ready && desk) return null;
   if (desk || (profile && roleOf(profile) !== "guest"))
     return profile && roleOf(profile) !== "guest" ? (
       <Desk

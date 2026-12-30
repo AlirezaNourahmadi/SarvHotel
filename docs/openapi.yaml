@@ -1612,6 +1612,13 @@ components:
           maximum: 20
           minimum: 0
           default: 0
+        child_ages:
+          type: array
+          items:
+            type: integer
+            maximum: 17
+            minimum: 0
+          maxItems: 20
         expected_rate:
           type: integer
           minimum: 0

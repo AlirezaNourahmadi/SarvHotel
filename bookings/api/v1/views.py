@@ -36,6 +36,7 @@ class GuestBookings(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
                 data["check_in"],
                 data["check_out"],
                 adults=data["adults"],
+                child_ages=data.get("child_ages"),
                 children=data["children"],
                 expected_rate=data.get("expected_rate"),
             )

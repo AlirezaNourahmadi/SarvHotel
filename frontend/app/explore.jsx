@@ -1,4 +1,5 @@
 "use client";
+import { Jalali } from "./jalali";
 import { useState, useEffect, useRef } from "react";
 import {
   CalendarDays,
@@ -150,6 +151,10 @@ export function Explore({
       catalog.flatMap((r) => r.amenities).map((a) => [a.id, a]),
     ).values(),
   ];
+  const ages = Array.from({ length: q.children }, (_, i) => q.ages?.[i] ?? "");
+  const nightly = Number(room?.price_per_night || 0);
+  const childFee =
+    ages.filter((a) => Number(a) >= 6).length * Math.floor(nightly / 10);
   const guests = q.adults + q.children;
   const nights =
     q.arrival && q.departure
@@ -248,7 +253,7 @@ export function Explore({
   }
   function dates(inDialog = false) {
     return ["arrival", "departure"].map((k, i) => (
-      <label className="dateField" key={k}>
+      <div className="dateField" key={k}>
         <CalendarDays />
         <span>
           {inDialog
@@ -283,7 +288,21 @@ export function Explore({
             warn("");
           }}
         />
-      </label>
+        {!en && (
+          <Jalali
+            label={i ? "خروج" : "ورود"}
+            min={i && q.arrival ? nextDate(q.arrival) : today}
+            value={q[k]}
+            pick={(value) => {
+              update({
+                [k]: value,
+                ...(!i && value >= q.departure ? { departure: "" } : {}),
+              });
+              warn("");
+            }}
+          />
+        )}
+      </div>
     ));
   }
   function counters() {
@@ -658,6 +677,38 @@ export function Explore({
               <p>{room.amenities.map(amenity).join(" · ")}</p>
               <div className="dates">{dates(true)}</div>
               {counters()}
+              {q.children > 0 && (
+                <div className="ages">
+                  <p>
+                    {t(
+                      "زیر ۶ سال رایگان، از ۶ تا ۱۷ سال برای هر کودک ۱۰٪ نرخ شبانه افزوده می‌شود.",
+                      "Under 6 free. Ages 6–17 add 10% of the nightly rate per child.",
+                    )}
+                  </p>
+                  {ages.map((age, i) => (
+                    <label key={i}>
+                      {t("سن کودک", "Child age")} {num(i + 1)}
+                      <select
+                        value={age}
+                        onChange={(e) =>
+                          update({
+                            ages: ages.map((v, j) =>
+                              j === i ? e.target.value : v,
+                            ),
+                          })
+                        }
+                      >
+                        <option value="">—</option>
+                        {Array.from({ length: 18 }, (_, j) => (
+                          <option key={j} value={j}>
+                            {num(j)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  ))}
+                </div>
+              )}
               <p>
                 {t(
                   "لغو رایگان تا ۲۴ ساعت پیش از ورود، ساعت ۱۴ به وقت تهران",
@@ -665,9 +716,9 @@ export function Explore({
                 )}
               </p>
               <h3>
-                {num(room.price_per_night)} × {num(Math.max(0, nights))}{" "}
+                {num(nightly + childFee)} × {num(Math.max(0, nights))}{" "}
                 {t("شب", "nights")} ={" "}
-                {num(room.price_per_night * Math.max(0, nights))}{" "}
+                {num((nightly + childFee) * Math.max(0, nights))}{" "}
                 {t("تومان", "toman")}
               </h3>
               {error && <p role="alert">{error}</p>}
@@ -677,7 +728,10 @@ export function Explore({
               <button
                 className="go"
                 disabled={
-                  busy || guests > room.capacity || room.price_per_night == null
+                  busy ||
+                  ages.includes("") ||
+                  guests > room.capacity ||
+                  room.price_per_night == null
                 }
                 onClick={async () => {
                   if (!session) {

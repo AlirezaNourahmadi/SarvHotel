@@ -60,3 +60,20 @@ test("mobile manager navigation, report and room search", async ({ page }) => {
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/login\/manager$/);
 });
+test("reload restores only this tab and logout ends it", async ({page})=>{
+ test.skip(!process.env.SARV_MANAGER_PASSWORD)
+ await signIn(page,"manager")
+ await expect(page.locator("progress")).toBeVisible()
+ const cookie=(await page.context().cookies()).find(c=>c.name.startsWith("sarv-"))
+ expect(cookie.httpOnly).toBeTruthy()
+ await page.reload()
+ await expect(page.locator("progress")).toBeVisible()
+ const other=await page.context().newPage()
+ await other.goto("/dashboard")
+ await expect(other).toHaveURL(/\/login$/)
+ await other.close()
+ await page.locator("aside>button").click()
+ await expect(page).toHaveURL(/login\/manager$/)
+ await page.reload()
+ await expect(page.locator("input[name=username]")).toBeVisible()
+})
