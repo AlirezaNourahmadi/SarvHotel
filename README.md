@@ -90,7 +90,7 @@ flowchart LR
 | frontend/app | مسیرهای Next، رابط فارسی و انگلیسی، فرم و پنل‌ها |
 | frontend/public | تصاویر نمونه و [اعتبار منابع](frontend/public/credits.txt) |
 | frontend/e2e و loadtests | آزمون مرورگر و سنجش بار |
-| templates و static | صفحات و دارایی‌های رابط قدیمی Django |
+| /admin/ | ابزار فنی استاندارد Django در محیط محلی؛ رابط محصول فقط در Next.js ارائه می‌شود |
 | media | دادهٔ رسانه‌ای محلی؛ در Compose حجم مستقل دارد |
 | scripts | تولید مرجع API، نمودار داده و سنجش جداگانهٔ کارایی |
 | docs | [مدل داده](docs/schema.svg)، قرارداد API، گردش کار و راهنمای نقش‌ها |

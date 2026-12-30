@@ -1,25 +1,5 @@
 from datetime import date
 
-from django.test import SimpleTestCase
-from bookings.forms import BookingForm
-
-
-class BookingDateTests(SimpleTestCase):
-    def test_valid_stay(self):
-        form = BookingForm(
-            {"check_in": date(2030, 1, 1), "check_out": date(2030, 1, 2)}
-        )
-        self.assertTrue(form.is_valid(), form.errors)
-
-    def test_checkout_must_follow_arrival(self):
-        for day in (1, 2):
-            with self.subTest(day=day):
-                form = BookingForm(
-                    {"check_in": date(2030, 1, 2), "check_out": date(2030, 1, day)}
-                )
-                self.assertIn("check_out", form.errors)
-
-
 from django.test import TestCase
 from django.core.exceptions import ValidationError
 from accounts.models import Guest
@@ -29,6 +9,20 @@ from .operations import reserve, cancel
 
 
 class ReservationTests(TestCase):
+    def test_valid_stay(self):
+        guest = Guest.objects.create_user(username="date-test")
+        room = Room.objects.create(room_type="suite_city")
+        stay = reserve(guest, room.pk, date(2090, 1, 1), date(2090, 1, 2))
+        self.assertEqual((stay.check_out - stay.check_in).days, 1)
+
+    def test_checkout_must_follow_arrival(self):
+        guest = Guest.objects.create_user(username="date-test")
+        room = Room.objects.create(room_type="suite_city")
+        for day in (1, 2):
+            with self.subTest(day=day), self.assertRaises(ValidationError):
+                reserve(guest, room.pk, date(2090, 1, 2), date(2090, 1, day))
+
+
     def test_overlap_adjacent_stays_and_cancellation(self):
         guest = Guest.objects.create_user(username="example")
         room = Room.objects.create(room_type="suite_city")

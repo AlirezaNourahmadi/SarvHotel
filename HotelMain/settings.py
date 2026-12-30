@@ -66,14 +66,13 @@ ROOT_URLCONF = "HotelMain.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [BASE_DIR/"templates"],
+        "DIRS": [],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
-                "accounts.context_processors.user_roles",
             ],
         },
     },
@@ -136,10 +135,6 @@ STATIC_URL = "static/"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 AUTH_USER_MODEL = 'accounts.Guest'
-
-# مسیر لاگین و ریدایرکت پیش‌فرض بعد از لاگین
-LOGIN_URL = '/accounts/login/'  # آدرس view لاگین (یا همونی که تو پروژه‌ت هست)
-LOGIN_REDIRECT_URL = '/'  # بعد از لاگین موفق، کجا بره
 
 MEDIA_ROOT = os.path.join(BASE_DIR , 'media')
 MEDIA_URL = '/media/'

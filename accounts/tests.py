@@ -3,28 +3,17 @@ from django.urls import reverse
 from .models import Guest
 
 
-class ManagementAccessTests(TestCase):
-    def setUp(self):
-        self.user = Guest.objects.create_user(username="example")
-        self.client.force_login(self.user)
+class InterfaceTests(TestCase):
+    def test_removed_pages_are_not_routable(self):
+        for path in ("/", "/rooms/", "/staff/dashboard/", "/accounts/login/",
+                     "/accounts/manager/dashboard/", "/bookings/", "/payments/", "/services/"):
+            with self.subTest(path=path):
+                self.assertEqual(self.client.get(path).status_code, 404)
+                self.assertEqual(self.client.post(path).status_code, 404)
 
-    def test_guest_cannot_open_management_lists(self):
-        for name in (
-            "manager_booking_list",
-            "manager_room_list",
-            "manager_service_list",
-            "manager_staff_management",
-            "staff_booking_list",
-        ):
-            with self.subTest(name=name):
-                self.assertEqual(self.client.get(reverse(name)).status_code, 302)
-
-    def test_manager_can_open_booking_list(self):
-        self.user.is_manager = True
-        self.user.save()
-        self.assertEqual(
-            self.client.get(reverse("manager_booking_list")).status_code, 200
-        )
+    def test_technical_admin_and_api_remain(self):
+        self.assertEqual(self.client.get(reverse("admin:login")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("room-list")).status_code, 200)
 
 
 class TokenTests(TestCase):
@@ -93,16 +82,10 @@ class TokenTests(TestCase):
         self.assertEqual(api.post("/api/v1/password/confirm/", token).status_code, 400)
 
 
-class LegacyAccessTests(TestCase):
-    def test_ordinary_staff_dashboard_omits_guest_records(self):
-        from datetime import date,timedelta
-        from rooms.models import Room
-        from bookings.models import Booking
-        worker=Guest.objects.create_user(username="housekeeper",is_staff=True)
-        guest=Guest.objects.create_user(username="guest-private")
-        room=Room.objects.create(room_type="suite_city")
-        Booking.objects.create(guest=guest,room=room,check_in=date.today(),check_out=date.today()+timedelta(days=2))
-        self.client.force_login(worker)
-        response=self.client.get("/staff/dashboard/")
-        self.assertEqual(response.status_code,200)
-        self.assertEqual(len(response.context["bookings"]),0)
+class StaffAccessTests(TestCase):
+    def test_ordinary_staff_cannot_view_reception(self):
+        from rest_framework.test import APIClient
+
+        client = APIClient()
+        client.force_authenticate(Guest.objects.create_user(username="housekeeper", is_staff=True))
+        self.assertEqual(client.get("/api/v1/reception/").status_code, 403)

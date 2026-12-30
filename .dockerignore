@@ -11,6 +11,4 @@
 !rooms/**
 !services/**
 !staff/**
-!templates/**
-!static/**
 **/__pycache__/
