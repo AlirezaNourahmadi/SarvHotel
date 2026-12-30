@@ -461,3 +461,18 @@ test("guest and team portals stay separate; manager previews as guest",async({pa
  await expect(tab.locator(".roomCard").first()).toBeVisible()
  await tab.close()
 })
+
+test("manager can inspect Twin defaults, service instructions and budget fields",async({page})=>{
+ test.skip(!process.env.SARV_MANAGER_PASSWORD)
+ await signIn(page,"manager")
+ await page.getByRole("button",{name:"Room assets",exact:true}).click()
+ await expect(page.locator(".roomRail button").first()).toBeVisible(); await page.getByRole("combobox",{name: "Class template"}).selectOption("twin")
+ await expect(page.locator(".recipeGrid section")).toHaveCount(10)
+ await expect(page.locator(".recipeGrid")).toContainText("شکلات")
+ await expect(page.locator(".recipeGrid")).toContainText("L7")
+ await page.getByRole("button",{name:"Services",exact:true}).click()
+ await expect(page.locator(".serviceIntro")).toContainText("laundry")
+ await page.getByRole("button",{name:"Procurement",exact:true}).click()
+ await expect(page.getByRole("combobox",{name:"Buyer",exact:true})).toBeVisible()
+ await expect(page.getByLabel("Allocated budget (toman)")).toBeVisible()
+})

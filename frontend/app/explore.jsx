@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 
 export const categories = {
+  twin: ["تویین", "Twin"],
   lux_double: ["دبل لوکس", "Deluxe double"],
   junior_suite: ["جونیور سوئیت", "Junior suite"],
   family_suite: ["سوئیت خانوادگی", "Family suite"],
@@ -133,9 +134,12 @@ export function Explore({
   const today = new Intl.DateTimeFormat("sv-SE", {
     timeZone: "Asia/Tehran",
   }).format(new Date());
+  const [chosenCalendar, chooseCalendar] = useState(null);
+  const calendar = chosenCalendar || (en ? "gregory" : "persian");
   const date = (d) =>
     d
       ? new Intl.DateTimeFormat(en ? "en-GB" : "fa-IR", {
+          calendar,
           day: "numeric",
           month: "long",
           year: "numeric",
@@ -279,10 +283,11 @@ export function Explore({
                 ? t("تاریخ خروج", "Search departure")
                 : t("تاریخ ورود", "Search arrival")
           }
-          type="date"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
           min={i && q.arrival ? nextDate(q.arrival) : today}
           value={q[k]}
-          onClick={(e) => e.currentTarget.showPicker?.()}
           onChange={(e) => {
             const value = e.target.value;
             update({
@@ -292,9 +297,10 @@ export function Explore({
             warn("");
           }}
         />
-        {!en && (
+        {
           <Jalali
-            label={i ? "خروج" : "ورود"}
+            {...{ calendar, chooseCalendar, en }}
+            label={i ? t("خروج", "Departure") : t("ورود", "Arrival")}
             min={i && q.arrival ? nextDate(q.arrival) : today}
             value={q[k]}
             pick={(value) => {
@@ -305,7 +311,7 @@ export function Explore({
               warn("");
             }}
           />
-        )}
+        }
       </div>
     ));
   }

@@ -24,6 +24,7 @@ export default function Management({ api, run, t, profile, area, en }) {
         {t("حذف رکورد", "Delete record")}
       </button>
     );
+  const [stays, bookings] = useState([]);
   const [roster, setRoster] = useState([]);
   const [rows, setRows] = useState([]),
     [query, search] = useState(""),
@@ -257,6 +258,18 @@ export default function Management({ api, run, t, profile, area, en }) {
     if (rooms && can(profile, "amenities.r"))
       setAmenities(await api("management/amenities/"));
     setRows(await api(area + "/"));
+    if (profile.is_manager && area === "stay-services")
+      bookings(
+        (await api("reception/")).filter(
+          (x) =>
+            !x.cancelled_at &&
+            !x.departed_at &&
+            x.check_out >=
+              new Intl.DateTimeFormat("sv-SE", {
+                timeZone: "Asia/Tehran",
+              }).format(new Date()),
+        ),
+      );
     if (can(profile, "services.u") && area === "stay-services")
       setRoster(await api("task-roster/"));
   }
@@ -593,6 +606,12 @@ export default function Management({ api, run, t, profile, area, en }) {
                 #{r.id}
               </h3>
               <p>{r.description}</p>
+              <small>
+                {t("رزرو", "Booking")} #{r.booking} · {t("اتاق", "Room")} #
+                {r.room} ·{" "}
+                {r.requested_at &&
+                  new Date(r.requested_at).toLocaleString(en ? "en" : "fa")}
+              </small>
               {can(profile, "services.u") && !r.done && (
                 <form
                   onSubmit={(e) => {
@@ -652,6 +671,86 @@ export default function Management({ api, run, t, profile, area, en }) {
         }
       }}
     >
+      {area === "stay-services" && (
+        <section className="serviceIntro">
+          <p>
+            {t(
+              "مهمان در حساب خود از روی رزرو درخواست نظافت، تعمیرات یا خشکشویی می‌دهد. مدیر آن را به کارمند واگذار می‌کند و کارمند پس از انجام، پایان خدمت را ثبت می‌کند.",
+              "Guests request cleaning, maintenance or laundry from their booking. Managers assign each request and the assigned worker records completion.",
+            )}
+          </p>
+          {profile.is_manager ? (
+            stays.length ? (
+              <details>
+                <summary>
+                  {t("＋ ثبت درخواست برای مهمان", "＋ Request for guest")}
+                </summary>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const form = e.currentTarget,
+                      body = Object.fromEntries(new FormData(form));
+                    run(async () => {
+                      await api("stay-services/", body);
+                      form.reset();
+                      form.closest("details").open = false;
+                      search("");
+                      filter("");
+                      await load();
+                    });
+                  }}
+                >
+                  <label>
+                    {t("رزرو باز", "Open booking")}
+                    <select required name="booking">
+                      <option value="">—</option>
+                      {stays.map((x) => (
+                        <option key={x.id} value={x.id}>
+                          #{x.id} · {x.room_title || x.room} · {x.check_in} /{" "}
+                          {x.check_out}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    {t("نوع خدمت", "Service type")}
+                    <select name="service_type">
+                      <option value="cleaning">{t("نظافت", "Cleaning")}</option>
+                      <option value="maintenance">
+                        {t("تعمیرات", "Maintenance")}
+                      </option>
+                      <option value="laundry">{t("خشکشویی", "Laundry")}</option>
+                    </select>
+                  </label>
+                  <label>
+                    {t("توضیحات", "Description")}
+                    <input name="description" />
+                  </label>
+                  <button className="addAction">
+                    {t("ثبت درخواست", "Create request")}
+                  </button>
+                </form>
+              </details>
+            ) : (
+              <p>
+                {t(
+                  "برای ثبت خدمت ابتدا یک رزرو باز لازم است.",
+                  "An open booking is required.",
+                )}
+              </p>
+            )
+          ) : (
+            !rows.length && (
+              <p>
+                {t(
+                  "در حال حاضر درخواستی برای شما وجود ندارد.",
+                  "There are no requests for you yet.",
+                )}
+              </p>
+            )
+          )}
+        </section>
+      )}
       {(staff || rooms || features) && perm("c") && (
         <details className="createRecord" name="recordEditor">
           <summary>

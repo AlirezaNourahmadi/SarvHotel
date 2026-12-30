@@ -255,22 +255,61 @@ export default function Operations({ api, run, t, profile, tab, go, en }) {
             {t("عملکرد و حقوق کارکنان", "Employee performance and pay")}
           </button>
           <h3>{t("فعالیت کارکنان", "Staff activity")}</h3>
-          {summary.staff_activity.map((row) => (
-            <p key={row.actor__username + row.action}>
-              {row.actor__username} ·{" "}
-              {t(
-                {
-                  assign: "واگذاری",
-                  approve: "تأیید",
-                  submit: "ارسال",
-                  return: "بازگشت",
-                  reassign: "واگذاری مجدد",
-                }[row.action] || row.action,
-                row.action,
-              )}{" "}
-              · {row.count}
-            </p>
-          ))}
+          <div className="activityGrid">
+            {!summary.staff_activity.length && (
+              <p>
+                {t(
+                  "در این بازه فعالیتی ثبت نشده است.",
+                  "No staff events during this period.",
+                )}
+              </p>
+            )}
+            {Object.entries(
+              summary.staff_activity.reduce((groups, r) => {
+                (groups[r.actor__username] ??= []).push(r);
+                return groups;
+              }, Object.create(null)),
+            ).map(([user, rows]) => {
+              const name =
+                  [rows[0].actor__first_name, rows[0].actor__last_name]
+                    .filter(Boolean)
+                    .join(" ") || user,
+                total = rows.reduce((n, r) => n + r.count, 0);
+              return (
+                <article key={user}>
+                  <header>
+                    <i>{name[0]}</i>
+                    <b>{name}</b>
+                    <small>
+                      {total.toLocaleString(en ? "en" : "fa")}{" "}
+                      {t("فعالیت", "events")}
+                    </small>
+                  </header>
+                  {rows.map((r) => (
+                    <div key={r.action} className={"eventBar " + r.action}>
+                      <span>
+                        {t(
+                          {
+                            assign: "واگذاری",
+                            assigned: "واگذاری",
+                            approve: "تأیید",
+                            submit: "تحویل",
+                            return: "برگشت",
+                            reassign: "واگذاری دوباره",
+                          }[r.action] || r.action,
+                          r.action,
+                        )}
+                      </span>
+                      <div>
+                        <i style={{ width: (100 * r.count) / total + "%" }} />
+                      </div>
+                      <b>{r.count.toLocaleString(en ? "en" : "fa")}</b>
+                    </div>
+                  ))}
+                </article>
+              );
+            })}
+          </div>
         </>
       )}
       {summary && tab === "orders" && (
@@ -286,7 +325,12 @@ export default function Operations({ api, run, t, profile, tab, go, en }) {
           >
             {t("افزودن سفارش خرید", "Issue purchase order")}
           </button>
-          <form onSubmit={submit("purchase-orders/")}>
+          <form
+            onSubmit={submit("purchase-orders/", (values) => {
+              if (!values.budget_toman) delete values.budget_toman;
+              return values;
+            })}
+          >
             <label>
               {t("تأمین‌کننده", "Supplier")}
               <select name="supplier">
@@ -297,6 +341,31 @@ export default function Operations({ api, run, t, profile, tab, go, en }) {
                 ))}
               </select>
             </label>
+            {profile.is_manager && (
+              <>
+                <label>
+                  {t("مسئول خرید", "Buyer")}
+                  <select name="buyer" defaultValue={profile.id}>
+                    {summary.staff.map((u) => (
+                      <option key={u.id} value={u.id}>
+                        {[u.first_name, u.last_name]
+                          .filter(Boolean)
+                          .join(" ") || u.username}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  {t("بودجه مصوب (تومان)", "Allocated budget (toman)")}
+                  <input
+                    type="number"
+                    min="1"
+                    name="budget_toman"
+                    placeholder={t("تخصیص نیافته", "Unallocated")}
+                  />
+                </label>
+              </>
+            )}
             <label>
               {t("شرح سفارش", "Description")}
               <input required name="description" />
@@ -346,10 +415,42 @@ export default function Operations({ api, run, t, profile, tab, go, en }) {
           >
             {(o) => (
               <article key={o.id} className="recordRow">
-                <b>{o.description}</b>
+                <div>
+                  <b>{o.description}</b>
+                  <small>{o.company}</small>
+                  {!profile.is_supplier && (
+                    <>
+                      <small>
+                        {t("مسئول خرید", "Buyer")} ·{" "}
+                        {o.buyer_name || t("ثبت نشده", "Not recorded")}
+                      </small>
+                      <small>
+                        {t("ثبت‌کننده", "Created by")} · {o.creator}
+                      </small>
+                    </>
+                  )}
+                </div>
                 <span>
                   {Number(o.amount_toman).toLocaleString(en ? "en" : "fa")}{" "}
                   {t("تومان", "toman")}
+                  {!profile.is_supplier && (
+                    <small>
+                      {t("بودجه", "Budget")} ·{" "}
+                      {o.budget_toman
+                        ? Number(o.budget_toman).toLocaleString(
+                            en ? "en" : "fa",
+                          )
+                        : t("تخصیص نیافته", "Unallocated")}
+                      {o.budget_toman && (
+                        <small>
+                          {t("مانده", "Remaining")} ·{" "}
+                          {(o.budget_toman - o.amount_toman).toLocaleString(
+                            en ? "en" : "fa",
+                          )}
+                        </small>
+                      )}
+                    </small>
+                  )}
                 </span>
                 <span
                   className={

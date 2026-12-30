@@ -38,7 +38,7 @@ test("Persian search combines guests, type, price, amenities and dates", async (
   await cards.getByRole("button", { name: "جزئیات و رزرو" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("۲۱٬۶۰۰٬۰۰۰");
-  await expect(dialog.locator("input[type=date]").first()).toHaveValue(
+  await expect(dialog.locator(".dateField input").first()).toHaveValue(
     "2094-01-03",
   );
   await page.keyboard.press("Escape");
@@ -118,3 +118,18 @@ test("Persian calendar selects ISO dates and age changes quote", async ({
   await dialog.getByLabel("Child age").selectOption("6");
   await expect(total).not.toHaveText(before);
 });
+
+test("calendar icon opens custom Persian and Gregorian views",async({page})=>{
+ await page.goto("/")
+ const field=page.locator(".dateField").first()
+ const box=await field.locator("svg").boundingBox()
+ await page.mouse.click(box.x+box.width/2,box.y+box.height/2)
+ const dialog=page.locator(".jalali[open]")
+ await expect(dialog).toBeVisible()
+ await dialog.getByText("میلادی",{exact:true}).click()
+ await expect(dialog.getByText("میلادی",{exact:true})).toHaveAttribute("aria-pressed","true")
+ await dialog.getByText("بعد",{exact:true}).click()
+ await dialog.locator(".month button").first().click()
+ await expect(field.locator("input")).toHaveValue(/^\d{4}-\d{2}-01$/)
+ await expect(page.locator(".dateField input[type=date]")).toHaveCount(0)
+})

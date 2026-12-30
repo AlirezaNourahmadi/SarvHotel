@@ -17,8 +17,8 @@ test("guest registers, books, simulates payment and cancels", async ({
     .getByRole("button", { name: "Select", exact: true })
     .first()
     .click();
-  await page.getByLabel("Arrival", { exact: true }).fill("2091-02-01");
-  await page.getByLabel("Departure", { exact: true }).fill("2091-02-03");
+  await page.locator("input[aria-label=Arrival]").fill("2091-02-01");
+  await page.locator("input[aria-label=Departure]").fill("2091-02-03");
   await page.getByRole("button", { name: "Confirm stay" }).click();
   await expect(page.getByRole("status")).toHaveText("Reservation confirmed");
   await page.getByRole("button", { name: "Simulate payment" }).click();
