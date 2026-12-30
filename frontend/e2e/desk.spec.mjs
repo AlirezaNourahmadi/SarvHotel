@@ -202,7 +202,7 @@ test("Sarv visual review", async ({ page }) => {
   await page
     .locator("input[name=password]")
     .fill(process.env.SARV_MANAGER_PASSWORD);
-  await page.locator("#account form button").click();
+  await page.locator("#account form button:not([type=button])").click();
   await expect(page.locator(".trend i")).toHaveCount(7);
   await shot("dashboard");
   await page.getByRole("button", { name: "رزرو و پذیرش" }).click();
@@ -440,3 +440,24 @@ test("employee dashboard distinguishes pay, monthly contract and returned work",
   await card.getByRole("button", { name: "Record payment" }).click();
   await expect(card.getByText(/Paid MTD/)).toContainText("21,000,000");
 });
+
+test("guest and team portals stay separate; manager previews as guest",async({page})=>{
+ for(const path of ["/","/login/guest","/register","/reset"]){
+  await page.goto(path)
+  await expect(page.getByText("ورود کارکنان و تأمین‌کنندگان")).toHaveCount(0)
+  await expect(page.locator('a[href="/login"], a[href="/login/manager"]')).toHaveCount(0)
+ }
+ await page.goto("/login")
+ await expect(page.locator(".portals button")).toHaveCount(8)
+ await expect(page.locator(".portals")).not.toContainText("مهمان")
+ await signIn(page,"manager")
+ await page.getByRole("button",{name:"Site appearance"}).click()
+ await expect(page.getByText("Published website")).toBeVisible()
+ await expect(page.frameLocator(".guestFrame").locator(".roomCard").first()).toBeVisible()
+ await expect(page.getByText("Publish changes")).toHaveCount(0)
+ const preview=page.waitForEvent("popup")
+ await page.locator(".previewSite").click()
+ const tab=await preview
+ await expect(tab.locator(".roomCard").first()).toBeVisible()
+ await tab.close()
+})

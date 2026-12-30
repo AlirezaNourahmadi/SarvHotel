@@ -35,7 +35,9 @@ class Registration(generics.CreateAPIView):
     permission_classes = [permissions.AllowAny]
 
 
+from .portals import PortalLogin
 class Login(TokenObtainPairView):
+    serializer_class = PortalLogin
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "sign_in"
 

@@ -11,7 +11,7 @@ export async function POST(request) {
     request.headers.get("content-type") !== "application/json"
   )
     return new Response(null, { status: 403 });
-  const { action, id, username, password } = await request.json();
+  const { action, id, username, password, portal } = await request.json();
   if (
     !/^[a-f0-9-]{36}$/.test(id) ||
     !["login", "refresh", "logout"].includes(action)
@@ -29,7 +29,7 @@ export async function POST(request) {
     {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Forwarded-Proto": origin.startsWith("https:") ? "https" : "http" },
-      body: JSON.stringify(login ? { username, password } : { refresh }),
+      body: JSON.stringify(login ? { username, password, portal } : { refresh }),
       cache: "no-store",
       redirect: "error",
       signal: AbortSignal.timeout(10000),

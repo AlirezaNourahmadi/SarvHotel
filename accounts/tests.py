@@ -5,8 +5,16 @@ from .models import Guest
 
 class InterfaceTests(TestCase):
     def test_removed_pages_are_not_routable(self):
-        for path in ("/", "/rooms/", "/staff/dashboard/", "/accounts/login/",
-                     "/accounts/manager/dashboard/", "/bookings/", "/payments/", "/services/"):
+        for path in (
+            "/",
+            "/rooms/",
+            "/staff/dashboard/",
+            "/accounts/login/",
+            "/accounts/manager/dashboard/",
+            "/bookings/",
+            "/payments/",
+            "/services/",
+        ):
             with self.subTest(path=path):
                 self.assertEqual(self.client.get(path).status_code, 404)
                 self.assertEqual(self.client.post(path).status_code, 404)
@@ -87,13 +95,16 @@ class StaffAccessTests(TestCase):
         from rest_framework.test import APIClient
 
         client = APIClient()
-        client.force_authenticate(Guest.objects.create_user(username="housekeeper", is_staff=True))
+        client.force_authenticate(
+            Guest.objects.create_user(username="housekeeper", is_staff=True)
+        )
         self.assertEqual(client.get("/api/v1/reception/").status_code, 403)
 
 
 class PersonalProfileTests(TestCase):
     def test_self_only(self):
         from rest_framework.test import APIClient
+
         client = APIClient()
         url = "/api/v1/me/profile/"
         self.assertIn(client.get(url).status_code, [401, 403])
@@ -101,10 +112,47 @@ class PersonalProfileTests(TestCase):
         other = Guest.objects.create_user(username="another")
         client.force_authenticate(actor)
         self.assertEqual(client.patch(url, {"phone_number": "abc"}).status_code, 400)
-        result = client.patch(url, {"id": other.pk, "is_manager": True, "first_name": "Ali"})
+        result = client.patch(
+            url, {"id": other.pk, "is_manager": True, "first_name": "Ali"}
+        )
         self.assertEqual(result.status_code, 200)
         actor.refresh_from_db()
         other.refresh_from_db()
         self.assertFalse(actor.is_manager)
         self.assertEqual(actor.first_name, "Ali")
         self.assertEqual(other.first_name, "")
+
+
+class PortalTests(TestCase):
+    def test_server_rejects_mismatched_portals_before_issuing_tokens(self):
+        from rest_framework_simplejwt.token_blacklist.models import OutstandingToken
+        from accounts.models import Guest
+        from procurement.models import Supplier
+        from rest_framework.test import APIClient
+
+        client = APIClient()
+        for portal in ["manager", "supplier", "guest", "staff", "site"]:
+            user = Guest.objects.create_user(
+                username="test-" + portal,
+                password="example-only-pass",
+                is_staff=portal in ("staff", "site"),
+                is_superuser=portal == "site",
+                is_manager=portal == "manager",
+            )
+            if portal == "supplier":
+                Supplier.objects.create(account=user, company="test")
+            data = dict(username=user.username, password="example-only-pass")
+            wrong = "manager" if portal == "guest" else "guest"
+            response = client.post("/api/v1/token/", dict(data, portal=wrong))
+            self.assertEqual(response.status_code, 401)
+            self.assertFalse(OutstandingToken.objects.filter(user=user).exists())
+            response = client.post("/api/v1/token/", dict(data, portal=portal))
+            self.assertEqual(response.status_code, 200)
+            client.credentials(HTTP_AUTHORIZATION="Bearer " + response.data["access"])
+            self.assertEqual(
+                client.get("/api/v1/management/roles/").status_code,
+                200 if portal == "manager" else 403,
+            )
+            if portal != "site":
+                self.assertEqual(client.get("/api/v1/site/draft/").status_code, 403)
+            client.credentials()

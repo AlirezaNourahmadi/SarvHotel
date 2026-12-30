@@ -6,10 +6,10 @@ export function imageUrl(id) {
 export function useSite() {
   const [site, apply] = useState(null);
   useEffect(() => {
-    fetch("/api/v1/site/", { cache: "no-store" })
+    fetch("/api/v1/site/", { cache: "no-store",signal:AbortSignal.timeout(10000) })
       .then((r) => (r.ok ? r.json() : null))
       .then(apply)
-      .catch(() => {});
+      .catch(() => apply(null));
   }, []);
   useEffect(() => {
     if (!site) return;
@@ -39,7 +39,19 @@ export function useSite() {
   }, [site]);
   return [site, apply];
 }
-export default function Site({ site, apply, api, run, t, en, busy }) {
+export default function Site(props) {
+  const {site,profile,t,apply}=props;
+  const [failed,fail]=useState(false)
+  function retry(){
+    fail(false)
+    fetch("/api/v1/site/",{cache:"no-store",signal:AbortSignal.timeout(10000)}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(apply).catch(()=>fail(true))
+  }
+  useEffect(()=>{if(!site)retry()},[])
+  if(!site)return <section className="studio"><p>{failed?t("دریافت تنظیمات سایت ناموفق بود","Settings unavailable"):t("در حال دریافت تنظیمات","Loading settings")}</p><button onClick={retry}>{t("تلاش مجدد","Retry")}</button></section>
+  if(!profile.is_site_admin)return <section className="studio"><h2>{t("نسخهٔ منتشرشده","Published website")}</h2><p>{t("پیش‌نمایش مدیر هتل فقط خواندنی است. انتشار و ویرایش با مدیر وب‌سایت است.","Read-only preview. Site administrators manage publishing.")}</p><div className="swatches">{[site.primary,site.paper,site.ink,site.accent].filter(Boolean).map((color,i)=><span key={i}><i style={{background:color}}/>{color}</span>)}</div><iframe title={t("نمای مهمان","Guest preview")} src="/?preview=guest" className="guestFrame"/></section>
+  return <Editor {...props}/>
+}
+function Editor({ site, apply, api, run, t, en, busy }) {
   const [draft, set] = useState(site),
     [q, search] = useState(""),
     [done, mark] = useState(false);

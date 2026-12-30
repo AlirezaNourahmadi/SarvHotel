@@ -152,7 +152,7 @@ export default function Desk(props) {
       "عملکرد و حقوق",
       "Staff performance",
     ],
-    ["site", Flower2, p.is_site_admin, "ظاهر سایت", "Site appearance"],
+    ["site", Flower2, m||p.is_site_admin, "ظاهر سایت", "Site appearance"],
   ].filter((row) => row[2]);
   const url = (k) => "/dashboard" + (k ? "/" + k : ""),
     current = tabs.find(([k]) => url(k) === path);
@@ -188,7 +188,7 @@ export default function Desk(props) {
             {t("خانه سرو", "Sarv House")}　 /　{" "}
             {current && t(current[3], current[4])}
           </span>
-          <time>
+          {(m||p.is_site_admin)&&<a className="previewSite" href="/" target="_blank" rel="noopener noreferrer">{t("پیش‌نمایش سایت ↗","Preview site ↗")}</a>}<time>
             {new Date().toLocaleDateString(en ? "en" : "fa-IR", {
               dateStyle: "full",
             })}

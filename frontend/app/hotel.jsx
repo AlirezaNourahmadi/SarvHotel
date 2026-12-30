@@ -35,7 +35,7 @@ export default function Hotel() {
     if (started.current) return;
     started.current = true;
     async function restore() {
-      if (!sessionStorage.getItem("sarv-tab")) return;
+      if(window.self!==window.top || !sessionStorage.getItem("sarv-tab"))return;
       const pair = await sessionRequest("refresh");
       const user = await api("me/", null, pair.access);
       if (roleOf(user) === "guest")
@@ -48,7 +48,7 @@ export default function Hotel() {
       .finally(() => setReady(true));
   }, []);
 
-  const [en, language] = useState(false),
+  const [reveal,toggle]=useState(false); const [en, language] = useState(false),
     [stays, setStays] = useState([]);
   const [profile, setProfile] = useState(null);
   const [session, signIn] = useState(null),
@@ -60,6 +60,7 @@ export default function Hotel() {
     login = path.startsWith("/login") || register,
     role = register ? "guest" : path.split("/")[2],
     desk = path.startsWith("/dashboard");
+  useEffect(()=>toggle(false),[path]);
   const account = path === "/account",
     payment = path.startsWith("/payment/");
   const [tab, choose] = useState("stays");
@@ -186,7 +187,7 @@ export default function Hotel() {
           password,
           ...(email ? { email } : {}),
         });
-      const pair = await sessionRequest("login", { username, password });
+      const pair = await sessionRequest("login", { username, password, portal:role }).catch(error=>{throw Error(error.message==="Wrong portal"?t("این حساب به این بخش دسترسی ندارد.","Wrong portal"):t("ورود انجام نشد. نام کاربری و رمز عبور را بررسی کنید.","Sign-in failed. Check your username and password."))});
       const account = await api("me/", null, pair.access);
       if (role === "site" ? !account.is_site_admin : roleOf(account) !== role) {
         await sessionRequest("logout");
@@ -316,9 +317,9 @@ export default function Hotel() {
         <p role="status">{message}</p>
         {path === "/login" ? (
           <section>
-            <h2>{t("از کدام بخش وارد می‌شوید؟", "Choose a portal")}</h2>
+            <h2>{t("ورود کارکنان و تأمین‌کنندگان", "Staff and supplier access")}</h2>
             <div className="portals">
-              {Object.entries(roles).map(([k, v]) => (
+              {Object.entries(roles).filter(([k])=>k!=="guest").map(([k, v]) => (
                 <button key={k} onClick={() => go("/login/" + k)}>
                   {t(...v)}
                 </button>
@@ -363,9 +364,9 @@ export default function Hotel() {
                   </div>
                 </>
               )}
-              {login && (
+              {login && role!=="guest" && (
                 <button className="link" onClick={() => go("/login")}>
-                  {t("همهٔ ورودی‌ها", "All portals")}
+                  {t("تغییر بخش", "Change portal")}
                 </button>
               )}
               {session && !account && (
@@ -421,20 +422,20 @@ export default function Hotel() {
                           {t("رمز عبور", "Password")}
                           <input
                             name="password"
-                            type="password"
+                            type={reveal?"text":"password"}
                             required
                             autoComplete={
                               register ? "new-password" : "current-password"
                             }
                           />
                         </label>
-                        <button disabled={busy}>
+                        <button className="link" type="button" aria-pressed={reveal} onClick={()=>toggle(!reveal)}>{reveal?t("پنهان کردن رمز","Hide password"):t("نمایش رمز","Show password")}</button><button disabled={busy}>
                           {register
                             ? t("ثبت نام", "Register")
                             : t("ورود", "Sign in")}
                         </button>
                       </form>
-                      <a href="/reset">{t("فراموشی رمز", "Forgot password")}</a>{" "}
+                      <a href={role==="guest"?"/reset":"/reset?portal="+role}>{t("فراموشی رمز", "Forgot password")}</a>{" "}
                       {role === "guest" && (
                         <button
                           className="link"
@@ -533,9 +534,7 @@ export default function Hotel() {
               {(en && b.title_en) || b.title}
             </a>
           ))}
-        <button onClick={() => go("/login")}>
-          {t("ورود کارکنان و تأمین‌کنندگان", "Staff and supplier login")}
-        </button>
+
         {t("خانه سرو", "Sarv House")}{" "}
         <a href="/credits.txt">{t("منابع تصاویر", "Photo credits")}</a>
       </footer>
