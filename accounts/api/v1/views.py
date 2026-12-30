@@ -16,7 +16,7 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework_simplejwt.views import TokenObtainPairView
 
 from .serializers import PersonalDetails
-from accounts.api.v1.permissions import ManagerOnly
+from accounts.api.v1.permissions import ManagerOnly, grants, allowed
 from accounts.models import Guest, RoleChange
 from procurement.models import Supplier
 from staff.models import WorkTask
@@ -129,7 +129,7 @@ def current_account(request):
             "is_supervisor": u.is_staff
             and u.groups.filter(name="supervisors").exists(),
             "username": u.username,
-            "display_name": u.get_full_name() or u.username,
+            "grants":sorted(grants(u)), "display_name": u.get_full_name() or u.username,
             "is_manager": u.is_manager,
             "is_site_admin": u.is_superuser,
             "is_staff": u.is_staff,
@@ -143,6 +143,9 @@ def current_account(request):
 
 
 class AccountManagement(viewsets.ReadOnlyModelViewSet):
+    def get_permissions(self):
+        if self.action in ("list","retrieve") and allowed(self.request.user,"accounts.r"): return []
+        return super().get_permissions()
     queryset = Guest.objects.order_by("username")
     serializer_class = AccountSummary
     permission_classes = [ManagerOnly]
@@ -194,6 +197,7 @@ class AccountManagement(viewsets.ReadOnlyModelViewSet):
         RoleChange.objects.create(
             actor=request.user, account=account, previous=previous, role=role
         )
+        account.access_roles.clear()
         account.groups.remove(*Group.objects.filter(name__in=groups.values()))
         if role in groups:
             account.groups.add(Group.objects.get_or_create(name=groups[role])[0])

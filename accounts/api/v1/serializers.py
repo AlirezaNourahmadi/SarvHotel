@@ -33,6 +33,7 @@ class RoleChoice(serializers.Serializer):
     role = serializers.ChoiceField(
         choices=[
             "guest",
+            "staff",
             "receptionist",
             "cleaner",
             "service_provider",

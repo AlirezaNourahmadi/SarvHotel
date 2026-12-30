@@ -1,5 +1,5 @@
 from rest_framework import serializers, viewsets
-from accounts.api.v1.permissions import ManagerOnly
+from accounts.api.v1.permissions import ManagerOnly, Delegated, allowed
 from rooms.models import ClassItem, RoomStock
 
 
@@ -18,7 +18,8 @@ class StockSerializer(serializers.ModelSerializer):
 
 
 class Items(viewsets.ModelViewSet):
-    permission_classes = [ManagerOnly]
+    resource="class-items"
+    permission_classes = [Delegated]
     serializer_class = ItemSerializer
     queryset = ClassItem.objects.order_by("item")
     http_method_names = ["get", "post", "put", "delete", "head", "options"]
@@ -26,8 +27,9 @@ class Items(viewsets.ModelViewSet):
 
 
 class Stock(viewsets.ModelViewSet):
-    permission_classes = [ManagerOnly]
+    resource="stock"
+    permission_classes = [Delegated]
     serializer_class = StockSerializer
     queryset = RoomStock.objects.order_by("item")
-    http_method_names = ["get", "post", "put", "head", "options"]
+    http_method_names = ["get", "post", "put", "delete", "head", "options"]
     pagination_class = None

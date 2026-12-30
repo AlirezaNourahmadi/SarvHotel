@@ -44,6 +44,12 @@ class WorkTask(models.Model):
 
 
 class TaskEvent(models.Model):
+    worker = models.ForeignKey(
+        "accounts.Guest",
+        null=True,
+        on_delete=models.PROTECT,
+        related_name="work_events",
+    )
     task = models.ForeignKey(WorkTask, related_name="history", on_delete=models.PROTECT)
     actor = models.ForeignKey("accounts.Guest", on_delete=models.PROTECT)
     action = models.CharField(max_length=20)
@@ -73,3 +79,31 @@ class HotelRole(models.Model):
     code = models.SlugField(unique=True)
     name = models.CharField(max_length=100)
     responsibilities = models.TextField()
+
+
+class AccessRole(models.Model):
+    name = models.CharField(max_length=100, unique=True)
+    grants = models.JSONField(default=list)
+    members = models.ManyToManyField(
+        "accounts.Guest", related_name="access_roles", blank=True
+    )
+
+
+class Contract(models.Model):
+    employee = models.ForeignKey(
+        Staff, on_delete=models.PROTECT, related_name="contracts"
+    )
+    start = models.DateField()
+    end = models.DateField()
+    monthly_salary = models.PositiveBigIntegerField()
+
+
+class SalaryPayment(models.Model):
+    employee = models.ForeignKey(
+        Staff, on_delete=models.PROTECT, related_name="payments"
+    )
+    paid_on = models.DateField()
+    amount = models.PositiveBigIntegerField()
+    reference = models.CharField(max_length=100, unique=True)
+    recorded_by = models.ForeignKey("accounts.Guest", on_delete=models.PROTECT)
+    recorded_at = models.DateTimeField(auto_now_add=True)

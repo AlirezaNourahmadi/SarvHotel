@@ -5,7 +5,7 @@ from services.models import Service
 from django.shortcuts import get_object_or_404
 from rest_framework import permissions, viewsets
 
-from accounts.api.v1.permissions import ManagerOnly
+from accounts.api.v1.permissions import ManagerOnly, Delegated, allowed
 from bookings.models import Booking
 from rooms.models import Amenity, Room, RoomImage
 
@@ -75,18 +75,32 @@ class RoomManagement(viewsets.ModelViewSet):
         cleaning=Exists(Service.objects.filter(room_id=OuterRef("pk"), service_type="cleaning", done=False)),
     ).order_by("id")
     serializer_class = ManagementRoomSerializer
-    permission_classes = [ManagerOnly]
-    http_method_names = ["get", "post", "patch", "head", "options"]
+    resource="rooms"
+    permission_classes = [Delegated]
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
 
+
+    def perform_destroy(self,instance):
+        from rest_framework.exceptions import ValidationError
+        if any(getattr(instance,rel.get_accessor_name()).exists() for rel in instance._meta.related_objects):
+            raise ValidationError("ابتدا ارتباطات اتاق را بررسی کنید یا اتاق را غیرفعال کنید")
+        instance.delete()
 
 class Amenities(viewsets.ModelViewSet):
-    permission_classes = [ManagerOnly]
+    resource="amenities"
+    permission_classes = [Delegated]
     serializer_class = AmenitySerializer
     queryset = Amenity.objects.order_by("name", "pk")
 
 
+    def perform_destroy(self,instance):
+        from rest_framework.exceptions import ValidationError
+        if instance.room_set.exists(): raise ValidationError("این امکان در اتاق استفاده شده است")
+        instance.delete()
+
 class RoomPhotos(viewsets.ModelViewSet):
-    permission_classes = [ManagerOnly]
+    resource="images"
+    permission_classes = [Delegated]
     serializer_class = RoomPhotoInput
     queryset = RoomImage.objects.order_by("room_id", "pk")
 

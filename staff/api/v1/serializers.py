@@ -4,6 +4,12 @@ from staff.models import Staff, TaskEvent, TaskNotice, WorkTask
 
 
 class StaffSerializer(serializers.ModelSerializer):
+    def validate_account(self,value):
+        if not self.context["request"].user.is_manager or (value and (not value.is_staff or value.is_superuser)):
+            raise serializers.ValidationError("انتخاب حساب مجاز نیست")
+        if self.instance and self.instance.account_id and value!=self.instance.account:
+            raise serializers.ValidationError("حساب متصل قابل تغییر نیست")
+        return value
     class Meta:
         model = Staff
         fields = "__all__"

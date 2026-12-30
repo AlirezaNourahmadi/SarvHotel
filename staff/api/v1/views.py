@@ -7,7 +7,7 @@ from rest_framework.decorators import action, api_view
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 
-from accounts.api.v1.permissions import ManagerOnly
+from accounts.api.v1.permissions import ManagerOnly, Delegated, allowed
 from accounts.models import Guest
 from staff.models import Staff, TaskEvent, TaskNotice, WorkTask
 
@@ -20,12 +20,26 @@ from .serializers import (
 )
 
 
+from .team import NewLogin
 class StaffDirectory(viewsets.ModelViewSet):
-    permission_classes = [ManagerOnly]
+    resource="staff"
+    permission_classes = [Delegated]
     serializer_class = StaffSerializer
     queryset = Staff.objects.order_by("last_name", "first_name")
-    http_method_names = ["get", "post", "patch", "head", "options"]
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
 
+
+    @action(detail=True,methods=["post"],permission_classes=[ManagerOnly],serializer_class=NewLogin)
+    def login(self,request,pk=None):
+        form=NewLogin(data=request.data,context={"employee":self.get_object().pk})
+        form.is_valid(raise_exception=True)
+        from django.core.exceptions import ValidationError
+        try: return Response({"account":form.save().pk},status=201)
+        except ValidationError as e: raise serializers.ValidationError(e.messages)
+    def perform_destroy(self,instance):
+        if instance.account_id or instance.payments.exists() or instance.contracts.exists():
+            raise serializers.ValidationError("پرونده دارای حساب یا سابقه مالی است")
+        instance.delete()
 
 class Tasks(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
     serializer_class = TaskSerializer
@@ -37,14 +51,14 @@ class Tasks(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
             return rows.none()
         return (
             rows
-            if user.is_manager
+            if allowed(user,"tasks.r")
             else rows.filter(Q(assignee=user) | Q(reviewer=user))
         )
 
     @transaction.atomic
     def perform_create(self, serializer):
         actor = self.request.user
-        if not actor.is_manager:
+        if not allowed(actor,"tasks.c"):
             if (
                 not actor.is_staff
                 or not actor.groups.filter(name="supervisors").exists()
@@ -96,7 +110,7 @@ class Tasks(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
                     )
                 task.state = "approved" if choice == "approve" else "returned"
         task.save()
-        TaskEvent.objects.create(task=task, actor=actor, action=choice, note=note)
+        TaskEvent.objects.create(task=task, actor=actor, worker=task.assignee, action=choice, note=note)
         return Response(TaskSerializer(WorkTask.objects.get(pk=pk)).data)
 
 
@@ -114,7 +128,7 @@ class Notices(viewsets.ReadOnlyModelViewSet):
 @api_view(["GET"])
 def task_roster(request):
     actor = request.user
-    if not actor.is_manager and not (
+    if not allowed(actor,"tasks.c") and not (
         actor.is_staff and actor.groups.filter(name="supervisors").exists()
     ):
         raise PermissionDenied()
