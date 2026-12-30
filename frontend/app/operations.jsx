@@ -1,4 +1,5 @@
 "use client";
+import Records from "./records";
 import { BedDouble, LogIn, LogOut, ListChecks } from "lucide-react";
 import TaskBoard from "./task-board";
 import { useEffect, useState } from "react";
@@ -300,43 +301,73 @@ export default function Operations({ api, run, t, profile, tab, go, en }) {
       {tab === "orders" && (
         <>
           <h3>{t("سفارش‌ها", "Orders")}</h3>
-          {!orders.length && t("سفارشی وجود ندارد", "No orders.")}
-          {orders.map((o) => (
-            <article key={o.id}>
-              {o.description} ·{" "}
-              {Number(o.amount_toman).toLocaleString(en ? "en" : "fa")}{" "}
-              {t("تومان", "toman")} ·{" "}
-              {t(
-                {
-                  issued: "صادر شده",
-                  accepted: "پذیرفته شده",
-                  delivered: "تحویل داده شده",
-                  received: "دریافت شده",
-                }[o.status] || o.status,
-                o.status,
-              )}{" "}
-              {((profile.is_manager && o.status === "delivered") ||
-                (profile.is_supplier &&
-                  ["issued", "accepted"].includes(o.status))) && (
-                <button
-                  onClick={() =>
-                    run(async () => {
-                      await api("purchase-orders/" + o.id + "/advance/", {
-                        status: {
-                          issued: "accepted",
-                          accepted: "delivered",
-                          delivered: "received",
-                        }[o.status],
-                      });
-                      await load();
-                    })
+          <Records
+            rows={orders}
+            t={t}
+            state={(o) => o.status}
+            labels={
+              en
+                ? {}
+                : {
+                    issued: "صادر شده",
+                    accepted: "پذیرفته شده",
+                    delivered: "تحویل داده شده",
+                    received: "دریافت شده",
+                  }
+            }
+            columns={[
+              t("شرح سفارش", "Order"),
+              t("مبلغ", "Amount"),
+              t("وضعیت", "Status"),
+              t("عملیات", "Actions"),
+            ]}
+          >
+            {(o) => (
+              <article key={o.id} className="recordRow">
+                <b>{o.description}</b>
+                <span>
+                  {Number(o.amount_toman).toLocaleString(en ? "en" : "fa")}{" "}
+                  {t("تومان", "toman")}
+                </span>
+                <span
+                  className={
+                    "pill " +
+                    ({ received: "s1", delivered: "s2" }[o.status] || "")
                   }
                 >
-                  {t("ثبت مرحله بعد", "Confirm next step")}
-                </button>
-              )}
-            </article>
-          ))}
+                  {t(
+                    {
+                      issued: "صادر شده",
+                      accepted: "پذیرفته شده",
+                      delivered: "تحویل داده شده",
+                      received: "دریافت شده",
+                    }[o.status],
+                    o.status,
+                  )}
+                </span>
+                {((profile.is_manager && o.status === "delivered") ||
+                  (profile.is_supplier &&
+                    ["issued", "accepted"].includes(o.status))) && (
+                  <button
+                    onClick={() =>
+                      run(async () => {
+                        await api("purchase-orders/" + o.id + "/advance/", {
+                          status: {
+                            issued: "accepted",
+                            accepted: "delivered",
+                            delivered: "received",
+                          }[o.status],
+                        });
+                        await load();
+                      })
+                    }
+                  >
+                    {t("ثبت مرحله بعد", "Confirm next step")}
+                  </button>
+                )}
+              </article>
+            )}
+          </Records>
         </>
       )}
     </section>

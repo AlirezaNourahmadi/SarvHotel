@@ -109,7 +109,8 @@ flowchart LR
 
 | نقش | ورودی | مقصد |
 |---|---|---|
-| مهمان | /login/guest | / |
+| مهمان | /login/guest | / و /account |
+| مدیر سایت | /login/site | /dashboard/site |
 | مدیر | /login/manager | /dashboard |
 | پذیرش | /login/receptionist | /dashboard/reception |
 | سرپرست | /login/supervisor | /dashboard/tasks |
@@ -171,6 +172,8 @@ SARV_BROWSER=webkit npx playwright test
 |---|---|
 | /session | نشست مستقل برگه و تمدید از طریق کوکی HttpOnly |
 | /health/ | آمادگی Django و پاسخ پایگاه داده |
+| /dashboard/inventory | الگوی اقلام کلاس و موجودی سالم و خراب اتاق‌ها |
+| /dashboard/site | مدیریت ظاهر، تصاویر و متن‌ها با حساب سوپریوزر |
 | /dashboard/finance | هزینهٔ جانبی مهمان، ابطال و گزارش تفکیکی |
 | /dashboard/suppliers | ثبت حساب اختصاصی شرکت |
 | deploy/Caddyfile | TLS و تفکیک ترافیک Next و API |

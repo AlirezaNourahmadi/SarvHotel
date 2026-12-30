@@ -680,3 +680,80 @@ body:not(:has(.desk)) :is(button, .tools a, .roomCard, .finder) {
     padding: 4px;
   }
 }
+.recordTools {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 20px auto;
+}
+.recordTools input,
+.recordTools select {
+  width: auto;
+  max-width: 100%;
+}
+.recordTools span {
+  color: #54756d;
+  margin-inline-start: auto;
+}
+.records .recordHead,
+.records article.recordRow {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1.2fr 1fr;
+  gap: 14px;
+  padding: 18px;
+  align-items: center;
+  margin: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+  border-top: 0;
+  background: white;
+  overflow-wrap: anywhere;
+}
+.records .recordHead {
+  background: #e5efeb;
+  border-radius: 16px 16px 0 0;
+}
+.records article.recordRow:last-child {
+  border-radius: 0 0 16px 16px;
+}
+.records .recordRow:hover {
+  background: #f8faf8;
+}
+.records .recordRow button {
+  font-size: 13px;
+  padding: 9px;
+}
+.records form,
+.desk main > section > form {
+  padding: 18px;
+  background: white;
+  border-radius: 14px;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: end;
+}
+.records form label,
+.desk main > section > form label {
+  margin: 0;
+  min-width: 0;
+  flex: 1 1 175px;
+}
+.records form :is(input, select),
+.desk main > section > form :is(input, select) {
+  width: 100%;
+}
+@media (max-width: 850px) {
+  .records .recordHead {
+    display: none;
+  }
+  .records article.recordRow {
+    grid-template-columns: 1fr 1fr;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    margin: 12px auto;
+  }
+  .records .recordRow bdi {
+    grid-column: span 2;
+  }
+}

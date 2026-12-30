@@ -210,4 +210,77 @@ test("Sarv visual review", async ({ page }) => {
   await shot("reception");
   await page.setViewportSize({ width: 390, height: 844 });
   await shot("mobile");
+  await page.setViewportSize({ width: 1440, height: 1010 });
+  await page.getByRole("button", { name: "امور مالی", exact: true }).click();
+  await expect(page.locator("main")).toHaveAttribute("aria-busy", "false");
+  await expect(page.locator(".records")).toBeVisible();
+  await expect(page.getByRole("status")).toBeEmpty();
+  await shot("finance");
+  await page
+    .getByRole("button", { name: "اموال اتاق‌ها", exact: true })
+    .click();
+  await expect(page.locator(".stock form").first()).toBeVisible();
+  await shot("assets");
+});
+
+test("template follows room class while inspection belongs to one room", async ({
+  page,
+}) => {
+  test.skip(!process.env.SARV_MANAGER_PASSWORD);
+  await signIn(page, "manager");
+  await expect(page.locator("progress")).toBeVisible();
+  const fixture = {
+    rooms: [
+      { id: 1, title: "A", room_type: "lux_double" },
+      { id: 2, title: "B", room_type: "lux_double" },
+      { id: 3, title: "C", room_type: "family_suite" },
+    ],
+    "class-items": [],
+    stock: [],
+  };
+  for (const [name, rows] of Object.entries(fixture)) {
+    await page.route("**/api/v1/management/" + name + "/", (route) => {
+      if (route.request().method() === "GET")
+        return route.fulfill({ json: rows });
+      const data = route.request().postDataJSON();
+      const row = {
+        ...data,
+        id: rows.length + 1,
+        inspected_at: "2026-01-01T10:00:00Z",
+      };
+      rows.push(row);
+      return route.fulfill({ status: 201, json: row });
+    });
+  }
+  await page.getByRole("button", { name: "Room assets", exact: true }).click();
+  const form = page.locator(".stock form").first();
+  await form.getByLabel("Item", { exact: true }).fill("Towel");
+  await form.getByLabel("Required").fill("4");
+  await form.getByRole("button").click();
+  const towel = page.locator(".stock article").filter({ hasText: "Towel" });
+  await expect(towel).toContainText("Unchecked");
+  await towel.getByLabel("Usable").fill("3");
+  await towel.getByLabel("Damaged").fill("1");
+  await towel.getByRole("button", { name: "Save inspection" }).click();
+  await expect(towel).toContainText("Short 1");
+  await page.getByLabel("Choose room").selectOption("2");
+  await expect(towel).toContainText("Unchecked");
+  await page.getByLabel("Choose room").selectOption("3");
+  await expect(towel).toHaveCount(0);
+});
+
+test("purchase register filters rows on mobile", async ({ page }) => {
+  test.skip(!process.env.SARV_MANAGER_PASSWORD);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signIn(page, "manager");
+  await page.getByRole("button", { name: "Procurement", exact: true }).click();
+  const field = page.getByRole("searchbox", { name: "Search entries" });
+  await expect(page.locator(".recordRow").first()).toBeVisible();
+  await field.fill("no-item-with-this-name-9949");
+  await expect(page.locator(".recordRow")).toHaveCount(0);
+  await field.clear();
+  await expect(page.locator(".recordRow").first()).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(390);
 });

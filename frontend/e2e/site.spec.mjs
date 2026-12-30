@@ -28,6 +28,16 @@ test("editor preview and publication payload with isolated session", async ({
   await page.getByLabel("Password", { exact: true }).fill("test-only");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/dashboard\/site$/);
+  if (process.env.SARV_SCREEN_DIR) {
+    await expect(page.locator(".studio .sample")).toBeVisible();
+    await page.getByRole("button", { name: "فارسی" }).click();
+    await expect(page.locator(".sample h2")).toContainText("آرامش در دل حیاط");
+    await page.screenshot({
+      path: process.env.SARV_SCREEN_DIR + "/editor.png",
+      animations: "disabled",
+    });
+    await page.getByRole("button", { name: "English" }).click();
+  }
   await page.getByRole("searchbox").fill("Courtyard calm");
   await page
     .getByPlaceholder("Courtyard calm", { exact: true })

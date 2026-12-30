@@ -1,3 +1,4 @@
+import Records from "./records";
 import { useState, useEffect, useRef } from "react";
 
 export function Finance({ api, run, t, profile, en, busy }) {
@@ -117,18 +118,35 @@ export function Finance({ api, run, t, profile, en, busy }) {
         </>
       )}
       <h3>{t("ریز هزینه‌های مهمان", "Guest charges")}</h3>
-      {!charges.length && (
-        <p>{t("هزینه‌ای ثبت نشده است", "No charges recorded")}</p>
-      )}
-      {charges.map((c) => (
-        <article key={c.id}>
-          #{c.booking} · {c.description} · {money(c.amount_toman)} ·{" "}
-          {new Date(c.created_at).toLocaleDateString(en ? "en" : "fa", {
-            timeZone: "Asia/Tehran",
-          })}
-          {c.voided_at
-            ? t(" · باطل شده", " · Voided")
-            : manager && (
+      <Records
+        t={t}
+        rows={charges}
+        state={(c) => (c.voided_at ? "void" : "recorded")}
+        labels={en ? {} : labels}
+        columns={[
+          t("شرح هزینه", "Charge"),
+          t("مبلغ", "Amount"),
+          t("تاریخ", "Date"),
+          t("وضعیت", "Status"),
+        ]}
+      >
+        {(c) => (
+          <article className="recordRow" key={c.id}>
+            <b>
+              #{c.booking} · {c.description}
+            </b>
+            <span>{money(c.amount_toman)}</span>
+            <time>
+              {new Date(c.created_at).toLocaleDateString(en ? "en" : "fa", {
+                timeZone: "Asia/Tehran",
+              })}
+            </time>
+            {c.voided_at ? (
+              <span className="pill s3">{t("باطل شده", "Voided")}</span>
+            ) : !manager ? (
+              <span className="pill s1">{t("ثبت شده", "Recorded")}</span>
+            ) : (
+              manager && (
                 <button
                   disabled={busy}
                   onClick={() => {
@@ -141,9 +159,11 @@ export function Finance({ api, run, t, profile, en, busy }) {
                 >
                   {t("ابطال", "Void")}
                 </button>
-              )}
-        </article>
-      ))}
+              )
+            )}
+          </article>
+        )}
+      </Records>
     </section>
   );
 }
@@ -191,11 +211,25 @@ export function Suppliers({ t, api, run, busy }) {
           {t("ثبت تأمین‌کننده", "Create supplier")}
         </button>
       </form>
-      {rows.map((r) => (
-        <article key={r.id}>
-          <b>{r.company}</b> · {r.username} · {r.email}
-        </article>
-      ))}
+      <Records
+        t={t}
+        rows={rows}
+        columns={[
+          t("شرکت", "Company"),
+          t("نام کاربری", "Username"),
+          t("ایمیل", "Email"),
+          t("شناسه", "ID"),
+        ]}
+      >
+        {(r) => (
+          <article className="recordRow" key={r.id}>
+            <b>{r.company}</b>
+            <bdi>{r.username}</bdi>
+            <bdi>{r.email}</bdi>
+            <span>#{r.id}</span>
+          </article>
+        )}
+      </Records>
     </section>
   );
 }

@@ -61,7 +61,7 @@ test("manager issues a purchase order and supplier reports delivery", async ({
   await form.getByLabel("Description").fill(item);
   await form.getByLabel("Amount (toman)").fill("125000");
   await form.getByRole("button").click();
-  await expect(manager.getByText(item, { exact: false })).toContainText(
+  await expect(manager.locator(".recordRow").filter({hasText:item}).locator(".pill")).toContainText(
     "issued",
   );
   await login(seller, "supplier", process.env.SARV_SUPPLIER_PASSWORD);

@@ -1,4 +1,5 @@
 "use client";
+import Records from "./records";
 import { useEffect, useState } from "react";
 
 export default function TaskBoard({ tasks, profile, api, t, submit }) {
@@ -83,80 +84,93 @@ export default function TaskBoard({ tasks, profile, api, t, submit }) {
       )}
       <h3>{t("کارها", "Tasks")}</h3>
       {!tasks.length && t("کاری ثبت نشده است", "No assigned tasks.")}
-      {tasks.map((task) => {
-        const worker = profile.id === task.assignee;
-        const reviewer =
-          !worker &&
-          (profile.is_manager ||
-            (profile.is_supervisor && profile.id === task.reviewer));
-        const pending = task.state === "submitted";
-        const open = task.state !== "approved";
-        const url = "tasks/" + task.id + "/decision/";
-        const notice = notices.find((n) => n.task === task.id);
-        return (
-          <article key={task.id} id={"task-"+task.id}>
-            <h3>{task.title}</h3>
-            <p>{task.description}</p>
-            <p>
-              {actions[task.state]} ·{" "}
-              {names.get(task.assignee) || "#" + task.assignee} ·{" "}
-              {new Date(task.due_at).toLocaleString(t("fa-IR", "en-GB"))}
-            </p>
-            {open && notice && (
+      <Records t={t} rows={tasks} state={(r) => r.state} labels={actions}>
+        {(task) => {
+          const worker = profile.id === task.assignee;
+          const reviewer =
+            !worker &&
+            (profile.is_manager ||
+              (profile.is_supervisor && profile.id === task.reviewer));
+          const pending = task.state === "submitted";
+          const open = task.state !== "approved";
+          const url = "tasks/" + task.id + "/decision/";
+          const notice = notices.find((n) => n.task === task.id);
+          return (
+            <article key={task.id} id={"task-" + task.id}>
+              <h3>{task.title}</h3>
+              <p>{task.description}</p>
               <p>
-                {notice.kind === "escalation"
-                  ? t("مهلت گذشته است", "Overdue")
-                  : t("یادآوری مهلت", "Due reminder")}
+                <span
+                  className={
+                    "pill " +
+                    ({ approved: "s1", submitted: "s2", returned: "s3" }[
+                      task.state
+                    ] || "")
+                  }
+                >
+                  {actions[task.state]}
+                </span>{" "}
+                · {names.get(task.assignee) || "#" + task.assignee} ·{" "}
+                {new Date(task.due_at).toLocaleString(t("fa-IR", "en-GB"))}
               </p>
-            )}
-            <details>
-              <summary>{t("سوابق کار", "History")}</summary>
-              {task.history.map((event, i) => (
-                <p key={i}>
-                  {actions[event.action] || event.action} ·{" "}
-                  {names.get(event.actor) || "#" + event.actor} ·{" "}
-                  {new Date(event.created_at).toLocaleString(
-                    t("fa-IR", "en-GB"),
-                  )}{" "}
-                  · {event.note}
+              {open && notice && (
+                <p>
+                  {notice.kind === "escalation"
+                    ? t("مهلت گذشته است", "Overdue")
+                    : t("یادآوری مهلت", "Due reminder")}
                 </p>
-              ))}
-            </details>
-            {open && ((worker && !pending) || (reviewer && pending)) && (
-              <form onSubmit={submit(url)}>
-                <label>
-                  {t("اقدام", "Action")}
-                  <select name="action">
-                    {(worker ? ["submit"] : ["approve", "return"]).map((a) => (
-                      <option key={a} value={a}>
-                        {actions[a]}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  {t("گزارش یا دلیل", "Evidence or reason")}
-                  <input name="note" maxLength="1000" />
-                </label>
-                <button>{t("ثبت", "Save")}</button>
-              </form>
-            )}
-            {open && reviewer && (
-              <form onSubmit={submit(url)}>
-                <input type="hidden" name="action" value="reassign" />
-                <label>
-                  {t("مسئول جدید", "New assignee")}
-                  <select name="assignee" required>
-                    <option value=""></option>
-                    {options}
-                  </select>
-                </label>
-                <button>{actions.reassign}</button>
-              </form>
-            )}
-          </article>
-        );
-      })}
+              )}
+              <details>
+                <summary>{t("سوابق کار", "History")}</summary>
+                {task.history.map((event, i) => (
+                  <p key={i}>
+                    {actions[event.action] || event.action} ·{" "}
+                    {names.get(event.actor) || "#" + event.actor} ·{" "}
+                    {new Date(event.created_at).toLocaleString(
+                      t("fa-IR", "en-GB"),
+                    )}{" "}
+                    · {event.note}
+                  </p>
+                ))}
+              </details>
+              {open && ((worker && !pending) || (reviewer && pending)) && (
+                <form onSubmit={submit(url)}>
+                  <label>
+                    {t("اقدام", "Action")}
+                    <select name="action">
+                      {(worker ? ["submit"] : ["approve", "return"]).map(
+                        (a) => (
+                          <option key={a} value={a}>
+                            {actions[a]}
+                          </option>
+                        ),
+                      )}
+                    </select>
+                  </label>
+                  <label>
+                    {t("گزارش یا دلیل", "Evidence or reason")}
+                    <input name="note" maxLength="1000" />
+                  </label>
+                  <button>{t("ثبت", "Save")}</button>
+                </form>
+              )}
+              {open && reviewer && (
+                <form onSubmit={submit(url)}>
+                  <input type="hidden" name="action" value="reassign" />
+                  <label>
+                    {t("مسئول جدید", "New assignee")}
+                    <select name="assignee" required>
+                      <option value=""></option>
+                      {options}
+                    </select>
+                  </label>
+                  <button>{actions.reassign}</button>
+                </form>
+              )}
+            </article>
+          );
+        }}
+      </Records>
     </>
   );
 }
