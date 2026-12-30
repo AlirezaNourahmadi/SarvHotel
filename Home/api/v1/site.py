@@ -9,7 +9,9 @@ from rest_framework import permissions, serializers, generics
 from rest_framework.response import Response
 from rest_framework.parsers import MultiPartParser
 
-from Home.models import Appearance, SitePhoto
+from Home.models import Appearance, SitePhoto, SiteDraft
+from drf_spectacular.utils import extend_schema
+from django.db import transaction
 
 
 class SiteEditor(permissions.BasePermission):
@@ -17,7 +19,37 @@ class SiteEditor(permissions.BasePermission):
         return request.user.is_authenticated and request.user.is_superuser
 
 
+class ContentBlock(serializers.Serializer):
+    title = serializers.CharField(max_length=100)
+    title_en = serializers.CharField(max_length=100, allow_blank=True)
+    text = serializers.CharField(max_length=2400, allow_blank=True)
+    text_en = serializers.CharField(max_length=2400, allow_blank=True)
+    image = serializers.IntegerField(min_value=1, allow_null=True)
+    visible = serializers.BooleanField()
+    placement = serializers.ChoiceField(choices=["before", "after", "page"])
+    slug = serializers.RegexField(r"^[a-z0-9][a-z0-9-]{0,59}$")
+    button = serializers.CharField(max_length=60, allow_blank=True)
+    button_en = serializers.CharField(max_length=60, allow_blank=True)
+    link = serializers.RegexField(r"^/[a-zA-Z0-9#_-][a-zA-Z0-9#_/-]*$|^/$", allow_blank=True)
+
+    def validate_image(self, value):
+        if value and not SitePhoto.objects.filter(pk=value).exists():
+            raise serializers.ValidationError("Unknown image")
+        return value
+
+
 class Theme(serializers.Serializer):
+    blocks = ContentBlock(many=True, required=False, max_length=30)
+    font_size = serializers.IntegerField(min_value=14, max_value=20, required=False)
+    accent = serializers.RegexField(r"^#[0-9a-fA-F]{6}$", required=False)
+    contact = serializers.CharField(max_length=200, required=False, allow_blank=True)
+    about_first = serializers.BooleanField(required=False)
+
+    def validate_blocks(self, blocks):
+        if len({b["slug"] for b in blocks}) != len(blocks):
+            raise serializers.ValidationError("Duplicate slug")
+        return blocks
+
     primary = serializers.RegexField(r"^#[0-9a-fA-F]{6}$")
     paper = serializers.RegexField(r"^#[0-9a-fA-F]{6}$")
     ink = serializers.RegexField(r"^#[0-9a-fA-F]{6}$")
@@ -44,7 +76,12 @@ class SiteSettings(generics.GenericAPIView):
 
     def get(self, request):
         current = Appearance.objects.last()
-        return Response(current.content if current else {
+        if current:
+            content = current.content.copy()
+            if "blocks" in content:
+                content["blocks"] = [b for b in content["blocks"] if b["visible"]]
+            return Response(content)
+        return Response({
             "primary": "#09574d", "paper": "#f8f7f1", "ink": "#113132", "radius": 14,
             "labels": {}, "photos": {}, "show_about": True,
         })
@@ -57,7 +94,9 @@ class Publish(generics.GenericAPIView):
     def post(self, request):
         data = self.get_serializer(data=request.data)
         data.is_valid(raise_exception=True)
-        record = Appearance.objects.create(content=data.validated_data, author=request.user)
+        with transaction.atomic():
+            record = Appearance.objects.create(content=data.validated_data, author=request.user)
+            SiteDraft.objects.filter(author=request.user).delete()
         return Response(record.content)
 
 
@@ -93,3 +132,40 @@ def site_photo(request, pk):
         return FileResponse(photo.image.open("rb"), content_type="image/webp")
     except FileNotFoundError:
         raise Http404
+
+
+class Revision(serializers.ModelSerializer):
+    class Meta:
+        model = Appearance
+        fields = ("id", "published_at", "content")
+
+
+class Versions(generics.ListAPIView):
+    permission_classes = [SiteEditor]
+    serializer_class = Revision
+    pagination_class = None
+    queryset = Appearance.objects.order_by("-pk")
+
+
+class Draft(generics.GenericAPIView):
+    permission_classes = [SiteEditor]
+    serializer_class = Theme
+
+    def get(self, request):
+        row = SiteDraft.objects.filter(author=request.user).first()
+        if not row:
+            return Response(status=204)
+        return Response(row.content)
+
+    def put(self, request):
+        data = self.get_serializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        row, _ = SiteDraft.objects.update_or_create(
+            author=request.user, defaults={"content": data.validated_data}
+        )
+        return Response(row.content)
+
+    @extend_schema(responses={204: None})
+    def delete(self, request):
+        SiteDraft.objects.filter(author=request.user).delete()
+        return Response(status=204)

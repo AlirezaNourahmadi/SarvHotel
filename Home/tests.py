@@ -34,3 +34,29 @@ class AppearanceTests(TestCase):
             photo = client.get(f"{base}images/{pk}/")
             self.assertEqual(photo["Content-Type"], "image/webp")
             photo.close()
+
+    def test_draft_privacy_and_versions(self):
+        client = APIClient()
+        base = "/api/v1/site/"
+        initial = client.get(base).json()
+        editor = Guest.objects.create_user(username="admin1", is_superuser=True)
+        other = Guest.objects.create_user(username="admin2", is_superuser=True)
+        for route in ("versions/", "draft/"):
+            self.assertIn(client.get(base+route).status_code, [401, 403])
+        client.force_authenticate(editor)
+        block = dict(title="سرو", title_en="", text="", text_en="", visible=False,
+                     placement="page", slug="story", image=None, button="", button_en="", link="/")
+        theme = dict(initial, blocks=[block])
+        for bad in ([block,block], [dict(block,link="//example.com")]):
+            self.assertEqual(client.put(base+"draft/", dict(theme, blocks=bad), format="json").status_code,400)
+        self.assertEqual(client.put(base+"draft/", theme, format="json").status_code,200)
+        self.assertEqual(client.get(base).json(), initial)
+        client.force_authenticate(other)
+        self.assertEqual(client.get(base+"draft/").status_code,204)
+        client.force_authenticate(editor)
+        self.assertEqual(client.get(base+"draft/").json(),theme)
+        for data in (theme, initial):
+            self.assertEqual(client.post(base+"publish/",data,format="json").status_code,200)
+            self.assertFalse(client.get(base).json().get("blocks"))
+        self.assertEqual(client.get(base+"draft/").status_code,204)
+        self.assertEqual(client.get(base+"versions/").json()[1]["content"],theme)

@@ -1596,6 +1596,54 @@ paths:
               schema:
                 $ref: '#/components/schemas/Theme'
           description: ''
+  /api/v1/site/draft/:
+    get:
+      operationId: site_draft_retrieve
+      tags:
+      - site
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Theme'
+          description: ''
+    put:
+      operationId: site_draft_update
+      tags:
+      - site
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Theme'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Theme'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Theme'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Theme'
+          description: ''
+    delete:
+      operationId: site_draft_destroy
+      tags:
+      - site
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/site/images/:
     post:
       operationId: site_images_create
@@ -1641,6 +1689,22 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Theme'
+          description: ''
+  /api/v1/site/versions/:
+    get:
+      operationId: site_versions_list
+      tags:
+      - site
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Revision'
           description: ''
   /api/v1/stay-services/:
     get:
@@ -2149,6 +2213,56 @@ components:
       - id
       - request_id
       - voided_at
+    ContentBlock:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 100
+        title_en:
+          type: string
+          maxLength: 100
+        text:
+          type: string
+          maxLength: 2400
+        text_en:
+          type: string
+          maxLength: 2400
+        image:
+          type: integer
+          minimum: 1
+          nullable: true
+        visible:
+          type: boolean
+        placement:
+          $ref: '#/components/schemas/PlacementEnum'
+        slug:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9-]{0,59}$
+        button:
+          type: string
+          maxLength: 60
+        button_en:
+          type: string
+          maxLength: 60
+        link:
+          oneOf:
+          - type: string
+            pattern: ^/[a-zA-Z0-9#_-][a-zA-Z0-9#_/-]*$|^/$
+          - type: string
+            maxLength: 0
+      required:
+      - button
+      - button_en
+      - image
+      - link
+      - placement
+      - slug
+      - text
+      - text_en
+      - title
+      - title_en
+      - visible
     CurrentAccount:
       type: object
       properties:
@@ -2547,6 +2661,16 @@ components:
       required:
       - id
       - image
+    PlacementEnum:
+      enum:
+      - before
+      - after
+      - page
+      type: string
+      description: |-
+        * `before` - before
+        * `after` - after
+        * `page` - page
     RecordDetail:
       type: object
       properties:
@@ -2633,6 +2757,20 @@ components:
       - id
       - rating
       - room
+    Revision:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        published_at:
+          type: string
+          format: date-time
+          readOnly: true
+        content: {}
+      required:
+      - id
+      - published_at
     RoleChoice:
       type: object
       properties:
@@ -3060,6 +3198,22 @@ components:
     Theme:
       type: object
       properties:
+        blocks:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContentBlock'
+        font_size:
+          type: integer
+          maximum: 20
+          minimum: 14
+        accent:
+          type: string
+          pattern: ^#[0-9a-fA-F]{6}$
+        contact:
+          type: string
+          maxLength: 200
+        about_first:
+          type: boolean
         primary:
           type: string
           pattern: ^#[0-9a-fA-F]{6}$

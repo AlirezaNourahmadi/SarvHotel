@@ -11,3 +11,9 @@ class Appearance(models.Model):
 
 class SitePhoto(models.Model):
     image = models.ImageField(upload_to="site/%Y/%m/")
+
+
+class SiteDraft(models.Model):
+    author = models.OneToOneField("accounts.Guest", on_delete=models.CASCADE)
+    content = models.JSONField(default=dict)
+    updated_at = models.DateTimeField(auto_now=True)
