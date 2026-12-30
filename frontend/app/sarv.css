@@ -526,3 +526,157 @@ body:not(:has(.desk)) :is(button, .tools a, .roomCard, .finder) {
   border-bottom: 1px solid var(--line);
   padding-block: 14px;
 }
+.desk .line > b[title] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.line i {
+  flex-shrink: 0;
+}
+.line bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.desk .line button {
+  padding: 9px;
+}
+.desk .trend section {
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+}
+.desk .trend button {
+  width: 100%;
+  justify-content: start;
+  padding: 8px;
+}
+.desk .trend section > div {
+  min-height: 145px;
+  background: repeating-linear-gradient(#edf2f0 0 1px, transparent 1px 36px);
+}
+.reportTools,
+.reportTools label,
+.upcoming button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.reportTools {
+  justify-content: end;
+  margin-block: 0 12px;
+}
+.reportTools select {
+  width: auto;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+.metrics button,
+.upcoming {
+  display: block;
+  color: var(--ink);
+  background: white;
+  text-align: start;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.metrics b {
+  display: block;
+  font-size: 26px;
+  margin-top: 8px;
+}
+.metrics .occupancy {
+  background: var(--green);
+  color: white;
+}
+.metrics svg {
+  float: inline-end;
+  padding: 6px;
+  border-radius: 10px;
+  background: #a5c3b634;
+  width: 32px;
+  height: 32px;
+}
+.metrics progress {
+  width: 50%;
+  margin-inline-end: 12px;
+  accent-color: #dbb673;
+}
+.upcoming button {
+  background: white;
+  color: var(--green);
+  width: 100%;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.thumb {
+  width: 68px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 10px;
+  vertical-align: middle;
+  margin-inline: 8px;
+}
+.desk #department details[open] {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-end: 0;
+  overflow: auto;
+  z-index: 12;
+  background: white;
+  box-shadow: 0 8px 65px #11313244;
+  width: min(550px, 97vw);
+  padding: 26px;
+  border-radius: 0;
+}
+.desk #department:has(details[open]) {
+  animation: none;
+}
+.desk #department details[open] form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(204px, 100%), 1fr));
+  gap: 14px;
+  align-items: end;
+}
+.desk #department details[open] label {
+  margin: 0;
+}
+.desk #department details[open] input:not([type="checkbox"]),
+.desk #department details[open] select {
+  width: 100%;
+  min-width: 0;
+}
+.dismiss {
+  position: sticky;
+  top: 0;
+  margin-block: 12px;
+}
+@media (min-width: 1050px) {
+  .reportTools {
+    margin-top: -62px;
+    margin-bottom: 20px;
+  }
+}
+@media (max-width: 1000px) {
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .metrics button {
+    padding: 12px;
+    font-size: 13px;
+  }
+  .metrics svg {
+    width: 24px;
+    height: 24px;
+    padding: 4px;
+  }
+}

@@ -81,7 +81,7 @@ test("mobile booking resumes after registration and shows refund", async ({
   await expect(page.getByRole("status")).toHaveText("Reservation confirmed");
   await page.getByRole("button", { name: "Simulate payment" }).click();
   await expect(page).toHaveURL(/\/payment\/\d+$/);
-  await page.getByRole("button",{name:"Confirm simulated payment"}).click();
+  await page.getByRole("button", { name: "Confirm simulated payment" }).click();
   await expect(page.getByRole("status")).toHaveText(
     "Simulated payment recorded",
   );

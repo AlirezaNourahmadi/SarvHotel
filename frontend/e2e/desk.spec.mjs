@@ -87,9 +87,14 @@ test("manager saves staff, inactive room, photo and supplier and reads finance",
   const id = crypto.randomUUID();
   await signIn(page, "manager");
   const tab = async (name) => {
-    await page.locator("aside").getByRole("button", { name, exact: true }).click();
-    await expect(page.getByRole("heading",{level:1,name,exact:true})).toBeVisible();
-    await expect(page.locator("main")).toHaveAttribute("aria-busy","false");
+    await page
+      .locator("aside")
+      .getByRole("button", { name, exact: true })
+      .click();
+    await expect(
+      page.getByRole("heading", { level: 1, name, exact: true }),
+    ).toBeVisible();
+    await expect(page.locator("main")).toHaveAttribute("aria-busy", "false");
   };
   const create = async (data) => {
     await page.locator("#department>details>summary").click();
@@ -152,45 +157,57 @@ test("manager saves staff, inactive room, photo and supplier and reads finance",
   await expect(page.getByRole("status")).toBeEmpty();
 });
 
-test("weekly occupancy and reception drawer", async ({page})=>{
-  test.skip(!process.env.SARV_MANAGER_PASSWORD)
-  await signIn(page,"manager")
-  await expect(page.locator(".trend i")).toHaveCount(7)
-  await page.getByRole("button",{name:"Front desk",exact:true}).click()
-  await page.locator(".ledger article button").first().click()
-  await expect(page.locator("dialog.drawer article")).toBeVisible()
-  await page.keyboard.press("Escape")
-  await expect(page.locator("dialog.drawer")).not.toBeVisible()
-})
+test("weekly occupancy and reception drawer", async ({ page }) => {
+  test.skip(!process.env.SARV_MANAGER_PASSWORD);
+  await signIn(page, "manager");
+  await expect(page.locator(".trend i")).toHaveCount(7);
+  await page.getByRole("button", { name: "Front desk", exact: true }).click();
+  await page.locator(".ledger article button").first().click();
+  await expect(page.locator("dialog.drawer article")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("dialog.drawer")).not.toBeVisible();
+});
 
-test("room asset checklist separates template and usable inventory",async({page})=>{
- test.skip(!process.env.SARV_MANAGER_PASSWORD)
- await signIn(page,"manager")
- await page.getByRole("button",{name:"Room assets",exact:true}).click()
- await expect(page.getByLabel("Choose room")).toBeVisible()
- await expect(page.getByLabel("Required",{exact:true})).toHaveValue("1")
- await expect(page.getByText("Extra item",{exact:true})).toBeVisible()
- await expect(page.getByRole("status")).toBeEmpty()
-})
+test("room asset checklist separates template and usable inventory", async ({
+  page,
+}) => {
+  test.skip(!process.env.SARV_MANAGER_PASSWORD);
+  await signIn(page, "manager");
+  await page.getByRole("button", { name: "Room assets", exact: true }).click();
+  await expect(page.getByLabel("Choose room")).toBeVisible();
+  await expect(page.getByLabel("Required", { exact: true })).toHaveValue("1");
+  await expect(page.getByText("Extra item", { exact: true })).toBeVisible();
+  await expect(page.getByRole("status")).toBeEmpty();
+});
 
-test("Sarv visual review",async({page})=>{
- test.skip(!process.env.SARV_SCREEN_DIR||!process.env.SARV_MANAGER_PASSWORD)
- const shot=async(name)=>{await page.screenshot({path:process.env.SARV_SCREEN_DIR+"/"+name+".png",animations:"disabled"})}
- await page.setViewportSize({width:1440,height:1010})
- await page.goto("/")
- await expect(page.locator(".roomCard img").first()).toBeVisible()
- await shot("home")
- await page.goto("/login/manager")
- await expect(page.getByRole("button",{name:"English"})).toBeVisible()
- await shot("login")
- await page.locator("input[name=username]").fill("sarv-demo-manager")
- await page.locator("input[name=password]").fill(process.env.SARV_MANAGER_PASSWORD)
- await page.locator("#account form button").click()
- await expect(page.locator(".trend i")).toHaveCount(7)
- await shot("dashboard")
- await page.getByRole("button",{name:"رزرو و پذیرش"}).click()
- await expect(page.locator(".ledger article").first()).toBeVisible()
- await shot("reception")
- await page.setViewportSize({width:390,height:844})
- await shot("mobile")
-})
+test("Sarv visual review", async ({ page }) => {
+  test.skip(!process.env.SARV_SCREEN_DIR || !process.env.SARV_MANAGER_PASSWORD);
+  const shot = async (name) => {
+    await page.screenshot({
+      path: process.env.SARV_SCREEN_DIR + "/" + name + ".png",
+      animations: "disabled",
+    });
+  };
+  await page.setViewportSize({ width: 1440, height: 1010 });
+  await page.goto("/");
+  await expect(page.locator(".roomCard img").first()).toBeVisible();
+  await page
+    .locator(".roomCard img")
+    .evaluateAll((images) => Promise.all(images.map((img) => img.decode())));
+  await shot("home");
+  await page.goto("/login/manager");
+  await expect(page.getByRole("button", { name: "English" })).toBeVisible();
+  await shot("login");
+  await page.locator("input[name=username]").fill("sarv-demo-manager");
+  await page
+    .locator("input[name=password]")
+    .fill(process.env.SARV_MANAGER_PASSWORD);
+  await page.locator("#account form button").click();
+  await expect(page.locator(".trend i")).toHaveCount(7);
+  await shot("dashboard");
+  await page.getByRole("button", { name: "رزرو و پذیرش" }).click();
+  await expect(page.locator(".ledger article").first()).toBeVisible();
+  await shot("reception");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await shot("mobile");
+});

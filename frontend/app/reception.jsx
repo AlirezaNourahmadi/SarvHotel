@@ -62,9 +62,9 @@ export default function Reception({ rows, t, en, children }) {
         </div>
         {list.slice(index * 8, index * 8 + 8).map((r) => (
           <article className="line" key={r.id}>
-            <b>
+            <b title={r.guest_name}>
               <i>{r.guest_name?.[0] || "•"}</i>
-              {r.guest_name || r.guest}
+              <bdi>{r.guest_name || r.guest}</bdi>
             </b>
             <span>#{number(r.id)}</span>
             <span>{r.room_title || r.room}</span>

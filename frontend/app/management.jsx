@@ -71,7 +71,10 @@ export default function Management({ api, run, t, profile, area, en }) {
               undefined,
               row.id ? "PATCH" : "POST",
             );
-            if (!row.id) form.reset();
+            if (!row.id) {
+              form.reset();
+              form.closest("details").open = false;
+            }
             await load();
           });
         }}
@@ -155,12 +158,18 @@ export default function Management({ api, run, t, profile, area, en }) {
   const renderRecord = (r) => (
     <article id={"booking-" + r.id} key={r.id}>
       {staff || features ? (
-        <details>
+        <details name="recordEditor">
           <summary>
             {features
               ? r.name
               : r.first_name + " " + r.last_name + " · " + r.role}
           </summary>
+          <button
+            className="dismiss"
+            onClick={(e) => (e.currentTarget.closest("details").open = false)}
+          >
+            {t("بستن", "Close")} ×
+          </button>
           {editor(r)}
         </details>
       ) : (
@@ -272,14 +281,33 @@ export default function Management({ api, run, t, profile, area, en }) {
             </>
           ) : area === "management/rooms" ? (
             <>
-              <details>
+              <details name="recordEditor">
                 <summary>
+                  {(r.images?.[0] || r.demo_photo) && (
+                    <img
+                      className="thumb"
+                      alt=""
+                      src={
+                        r.images?.[0]
+                          ? "/api/v1/photos/" + r.images[0].id + "/"
+                          : r.demo_photo
+                      }
+                    />
+                  )}
                   {(en && r.title_en) || r.title} · {r.capacity}{" "}
                   {t("نفر", "guests")} ·{" "}
                   {r.is_available
                     ? t("فعال", "Active")
                     : t("غیرفعال", "Inactive")}
                 </summary>
+                <button
+                  className="dismiss"
+                  onClick={(e) =>
+                    (e.currentTarget.closest("details").open = false)
+                  }
+                >
+                  {t("بستن", "Close")} ×
+                </button>
                 {editor(r)}
                 <form
                   onSubmit={(e) => {
@@ -309,7 +337,8 @@ export default function Management({ api, run, t, profile, area, en }) {
                 </form>
               </details>
               <p>
-                {r.price_per_night} {t("تومان", "toman")}
+                {r.price_per_night?.toLocaleString(en ? "en" : "fa")}{" "}
+                {t("تومان", "toman")}
               </p>
             </>
           ) : (
@@ -370,7 +399,18 @@ export default function Management({ api, run, t, profile, area, en }) {
     </article>
   );
   return (
-    <section id="department">
+    <section
+      id="department"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          const box = e.target.closest("details");
+          if (box) {
+            box.open = false;
+            box.querySelector("summary")?.focus();
+          }
+        }
+      }}
+    >
       <label>
         {t("جست‌وجو در فهرست", "Search records")} · {filtered.length}
         <input
@@ -380,8 +420,14 @@ export default function Management({ api, run, t, profile, area, en }) {
         />
       </label>
       {(staff || rooms || features) && (
-        <details>
+        <details name="recordEditor">
           <summary>{t("＋ افزودن مورد جدید", "＋ Add new record")}</summary>
+          <button
+            className="dismiss"
+            onClick={(e) => (e.currentTarget.closest("details").open = false)}
+          >
+            {t("بستن", "Close")} ×
+          </button>
           {editor()}
         </details>
       )}

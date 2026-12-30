@@ -23,7 +23,7 @@ test("guest registers, books, simulates payment and cancels", async ({
   await expect(page.getByRole("status")).toHaveText("Reservation confirmed");
   await page.getByRole("button", { name: "Simulate payment" }).click();
   await expect(page).toHaveURL(/\/payment\/\d+$/);
-  await page.getByRole("button",{name:"Confirm simulated payment"}).click();
+  await page.getByRole("button", { name: "Confirm simulated payment" }).click();
   await expect(page.getByRole("status")).toHaveText(
     "Simulated payment recorded",
   );
@@ -165,19 +165,23 @@ test("staff resubmission requires independent review", async ({ browser }) => {
   }
 });
 
-test("guest updates private profile and reads service history", async ({page})=>{
- await page.goto("/register")
- await page.getByRole("button",{name:"English"}).click()
- await page.getByLabel("Username").fill("profile-"+randomUUID())
- await page.getByLabel("Password").fill(randomUUID()+"bA2")
- await page.getByRole("button",{name:"Register",exact:true}).click()
- await page.getByRole("button",{name:"Open guest panel"}).click()
- await page.getByRole("button",{name:"Profile",exact:true}).click()
- await page.getByLabel("First name").fill("Maryam")
- await page.getByRole("button",{name:"Save changes"}).click()
- await expect(page.getByText("Saved",{exact:true})).toBeVisible()
- await page.getByRole("button",{name:"Requests"}).click()
- await expect(page.getByText("Open your stay to request a service")).toBeVisible()
- await page.getByRole("button",{name:"Profile",exact:true}).click()
- await expect(page.getByLabel("First name")).toHaveValue("Maryam")
-})
+test("guest updates private profile and reads service history", async ({
+  page,
+}) => {
+  await page.goto("/register");
+  await page.getByRole("button", { name: "English" }).click();
+  await page.getByLabel("Username").fill("profile-" + randomUUID());
+  await page.getByLabel("Password").fill(randomUUID() + "bA2");
+  await page.getByRole("button", { name: "Register", exact: true }).click();
+  await page.getByRole("button", { name: "Open guest panel" }).click();
+  await page.getByRole("button", { name: "Profile", exact: true }).click();
+  await page.getByLabel("First name").fill("Maryam");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Requests" }).click();
+  await expect(
+    page.getByText("Open your stay to request a service"),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Profile", exact: true }).click();
+  await expect(page.getByLabel("First name")).toHaveValue("Maryam");
+});
