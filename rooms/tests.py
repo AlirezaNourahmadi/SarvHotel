@@ -85,3 +85,25 @@ class RoomSearch(TestCase):
         url = response.data["images"][0]["image"]
         self.assertEqual(url,f"/api/v1/photos/{photo.pk}/")
         self.assertEqual(resolve(url).url_name,"room-photo")
+
+
+class StockTests(TestCase):
+    def test_inventory_permissions_and_validation(self):
+        manager = Guest.objects.create_user(username="boss", is_manager=True)
+        client = APIClient()
+        room = Room.objects.create(room_type="lux_double")
+        templates = "/api/v1/management/class-items/"
+        stock = "/api/v1/management/stock/"
+        client.force_authenticate(Guest.objects.create_user(username="visitor"))
+        for url in (templates, stock):
+            self.assertEqual(client.get(url).status_code, 403)
+            self.assertEqual(client.post(url, {}).status_code, 403)
+        client.force_authenticate(manager)
+        data = dict(item="Towel", required=4, room_type="lux_double")
+        self.assertEqual(client.post(templates, data).status_code, 201)
+        self.assertEqual(client.post(templates, data).status_code, 400)
+        data = dict(room=room.pk, item="Towel", usable=3, damaged=1)
+        result = client.post(stock, data)
+        self.assertEqual(result.status_code, 201)
+        self.assertEqual(client.put(stock+str(result.data["id"])+"/", dict(data, usable=-1)).status_code, 400)
+        self.assertEqual(client.get(stock).data[0]["usable"], 3)

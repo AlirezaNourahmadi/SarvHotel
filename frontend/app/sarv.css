@@ -1,78 +1,383 @@
-:root{--ink:#113132;--green:#09574d;--paper:#f8f7f1;--line:#dce7e3;--width:min(1352px,94%)}
-body:has(.mast){background:linear-gradient(white 0 230px,var(--paper) 230px)}
-header{height:94px;color:var(--ink)}
-.logo,.logo svg,.tools button,nav a:hover{color:var(--green)}
-.tools a{background:var(--green);color:white;border-radius:11px}
-.mast{width:var(--width);margin:auto;border-radius:26px}
-.intro{padding:80px 5% 175px;width:100%}
-.intro h1{font-size:clamp(34px,4.7vw,68px);margin:14px 0}
-.finder{width:88%;margin:-82px auto 0;padding:26px;border:1px solid var(--line);box-shadow:0 6px 24px #14363508}
-.roomCard{padding:10px;background:white;border:1px solid var(--line);border-radius:20px}
-.roomCard .cover{border-radius:14px;overflow:hidden}
-.desk{background:#f4f6f5;font-size:14px}
-.desk aside{background:#113132}
-.desk aside strong{color:white}
-.desk aside svg{width:20px;color:#c4d9d4}
-.desk aside strong svg,.desk aside [aria-current] svg{color:#ebc27b}
-.desk aside button{border-radius:10px;padding:12px 18px;font-size:15px}
-.desk aside [aria-current=page]{background:#2b534f;color:white;box-shadow:inset -4px 0 #e7ba75}
-.desk main{width:100%;margin:0 auto;padding:0 3% 96px;max-width:1550px}
-.desk .portalTop{background:white;margin-inline:-3.2%;padding:14px 3%;border-bottom:1px solid var(--line);color:#516969}
-.desk .portalTop time{margin-inline-start:auto}
-.desk .portalTop button{background:white;color:var(--green)}
-.desk main h1{font-size:32px;margin:22px 0 10px}
-.desk main>section{padding:0;background:transparent;border:none}
-.desk article,.desk details,.desk input,.desk select,.desk button{border-radius:12px}
-.desk article{border:1px solid var(--line);background:white}
-.desk .pulse{background:var(--green);border-radius:16px}
-.desk .grid article{margin:0;padding:18px}
-.desk .grid{margin-block:20px}
-.desk .grid h3{margin:6px 0}
-.desk .grid button{font-size:22px;color:var(--ink)}
-.desk #department>label{display:block;max-width:520px}
-.desk #department>article{margin:0;padding:18px 22px;border-radius:0;border-top:0}
-.desk #department>article:nth-of-type(even){background:#f9fbfa}
-.desk #department>article:first-of-type{border-radius:16px 16px 0 0;border-top:1px solid var(--line)}
-.desk #department>article:last-of-type{border-radius:0 0 16px 16px}
-.desk #department summary{color:var(--green);font-weight:650}
-.desk #department>article>details:not([open])+p{margin:0;color:#526b65}
-@media(min-width:851px){
-.desk aside{height:100dvh;position:sticky;top:0;overflow:auto}
-.desk #department article:has(>details:not([open])){display:flex;align-items:center;justify-content:space-between}
+:root {
+  --ink: #113132;
+  --green: #09574d;
+  --paper: #f8f7f1;
+  --line: #dce7e3;
+  --width: min(1352px, 94%);
 }
-@media(max-width:850px){
-.desk .tabs{position:fixed;bottom:0;inset-inline:0;background:#113132;margin:0;padding:6px 8px max(6px,env(safe-area-inset-bottom));z-index:8}
-.desk .tabs button{flex-direction:column;font-size:12px;padding:7px;min-width:max-content}
-.desk .portalTop time{display:none}
-.desk main h1{font-size:23px}
-.desk #department>article{border:1px solid var(--line);margin-block:10px;border-radius:12px}
-.intro{padding:48px 6% 115px}
-.finder{width:96%;padding:14px}
-header{height:76px}
-.tools a,.tools button{padding:7px;font-size:12px}
+body:has(.mast) {
+  background: linear-gradient(white 0 230px, var(--paper) 230px);
 }
-.totals,.trend{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}
-.totals button,.trend section,.ledger{background:white;color:var(--ink);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.totals button{display:grid;text-align:start;padding:18px}
-.totals b{font-size:24px}
-.totals button[aria-pressed=true],.totals button:hover{background:var(--green);color:white}
-.trend{grid-template-columns:2fr 1fr}
-.trend section{padding:18px}
-.trend section>div{display:flex;justify-content:space-around;gap:4px;align-items:end;font-size:12px}
-.trend section>div>div{display:grid;text-align:center;gap:6px;flex:1}
-.trend i{background:#c9e2db;border-radius:8px;min-height:2px}
-.trend div:first-child>i,.trend i:hover{background:var(--green)}
-.trend button,.line button,.pager button{background:transparent;color:var(--green)}
-.line{display:grid;grid-template-columns:1.35fr .7fr 1fr 1.6fr 1fr .75fr;align-items:center;gap:8px;padding:14px;overflow-wrap:anywhere}
-.desk .ledger article{border:0;border-bottom:1px solid var(--line);margin:0;border-radius:0}
-.captions,.desk .ledger article:hover{background:#ecf2f0}
-.line i{display:inline-grid;place-items:center;width:34px;height:34px;margin-inline-end:8px;background:#d5ece4;font-style:normal;border-radius:50%}
-.pill{background:#fff1d6;color:#825100;border-radius:22px;padding:6px 12px;width:fit-content;font-size:12px}
-.s1{background:#dcf4ea;color:#075541}.s2{background:#e5efff;color:#285282}.s3{background:#ffe5df;color:#973723}
-.pager{padding:8px}
-dialog.drawer{margin:0;width:min(480px,97vw);height:100dvh;max-height:100dvh;padding:24px;border-radius:0}
-@media(max-width:1000px){
-.line,.totals{grid-template-columns:1fr 1fr}
-.captions{display:none}.trend{grid-template-columns:1fr}
-.trend section{padding:10px}.trend section>div{font-size:10px}
+header {
+  height: 94px;
+  color: var(--ink);
+}
+.logo,
+.logo svg,
+.tools button,
+nav a:hover {
+  color: var(--green);
+}
+.tools a {
+  background: var(--green);
+  color: white;
+  border-radius: 11px;
+}
+.mast {
+  width: var(--width);
+  margin: auto;
+  border-radius: 26px;
+}
+.intro {
+  padding: 80px 5% 175px;
+  width: 100%;
+}
+.intro h1 {
+  font-size: clamp(34px, 4.7vw, 68px);
+  margin: 14px 0;
+}
+.finder {
+  width: 88%;
+  margin: -82px auto 0;
+  padding: 26px;
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 24px #14363508;
+}
+.roomCard {
+  padding: 10px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+.roomCard .cover {
+  border-radius: 14px;
+  overflow: hidden;
+}
+.desk {
+  background: #f4f6f5;
+  font-size: 14px;
+}
+.desk aside {
+  background: #113132;
+}
+.desk aside strong {
+  color: white;
+}
+.desk aside svg {
+  width: 20px;
+  color: #c4d9d4;
+}
+.desk aside strong svg,
+.desk aside [aria-current] svg {
+  color: #ebc27b;
+}
+.desk aside button {
+  border-radius: 10px;
+  padding: 12px 18px;
+  font-size: 15px;
+}
+.desk aside [aria-current="page"] {
+  background: #2b534f;
+  color: white;
+  box-shadow: inset -4px 0 #e7ba75;
+}
+.desk main {
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 3% 96px;
+  max-width: 1550px;
+}
+.desk .portalTop {
+  background: white;
+  margin-inline: -3.2%;
+  padding: 14px 3%;
+  border-bottom: 1px solid var(--line);
+  color: #516969;
+}
+.desk .portalTop time {
+  margin-inline-start: auto;
+}
+.desk .portalTop button {
+  background: white;
+  color: var(--green);
+}
+.desk main h1 {
+  font-size: 32px;
+  margin: 22px 0 10px;
+}
+.desk main > section {
+  padding: 0;
+  background: transparent;
+  border: none;
+}
+.desk article,
+.desk details,
+.desk input,
+.desk select,
+.desk button {
+  border-radius: 12px;
+}
+.desk article {
+  border: 1px solid var(--line);
+  background: white;
+}
+.desk .pulse {
+  background: var(--green);
+  border-radius: 16px;
+}
+.desk .grid article {
+  margin: 0;
+  padding: 18px;
+}
+.desk .grid {
+  margin-block: 20px;
+}
+.desk .grid h3 {
+  margin: 6px 0;
+}
+.desk .grid button {
+  font-size: 22px;
+  color: var(--ink);
+}
+.desk #department > label {
+  display: block;
+  max-width: 520px;
+}
+.desk #department > article {
+  margin: 0;
+  padding: 18px 22px;
+  border-radius: 0;
+  border-top: 0;
+}
+.desk #department > article:nth-of-type(even) {
+  background: #f9fbfa;
+}
+.desk #department > article:first-of-type {
+  border-radius: 16px 16px 0 0;
+  border-top: 1px solid var(--line);
+}
+.desk #department > article:last-of-type {
+  border-radius: 0 0 16px 16px;
+}
+.desk #department summary {
+  color: var(--green);
+  font-weight: 650;
+}
+.desk #department > article > details:not([open]) + p {
+  margin: 0;
+  color: #526b65;
+}
+@media (min-width: 851px) {
+  .desk aside {
+    height: 100dvh;
+    position: sticky;
+    top: 0;
+    overflow: auto;
+  }
+  .desk #department article:has(> details:not([open])) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+@media (max-width: 850px) {
+  .desk .tabs {
+    position: fixed;
+    bottom: 0;
+    inset-inline: 0;
+    background: #113132;
+    margin: 0;
+    padding: 6px 8px max(6px, env(safe-area-inset-bottom));
+    z-index: 8;
+  }
+  .desk .tabs button {
+    flex-direction: column;
+    font-size: 12px;
+    padding: 7px;
+    min-width: max-content;
+  }
+  .desk .portalTop time {
+    display: none;
+  }
+  .desk main h1 {
+    font-size: 23px;
+  }
+  .desk #department > article {
+    border: 1px solid var(--line);
+    margin-block: 10px;
+    border-radius: 12px;
+  }
+  .intro {
+    padding: 48px 6% 115px;
+  }
+  .finder {
+    width: 96%;
+    padding: 14px;
+  }
+  header {
+    height: 76px;
+  }
+  .tools a,
+  .tools button {
+    padding: 7px;
+    font-size: 12px;
+  }
+}
+.totals,
+.trend {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin: 20px 0;
+}
+.totals button,
+.trend section,
+.ledger {
+  background: white;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.totals button {
+  display: grid;
+  text-align: start;
+  padding: 18px;
+}
+.totals b {
+  font-size: 24px;
+}
+.totals button[aria-pressed="true"],
+.totals button:hover {
+  background: var(--green);
+  color: white;
+}
+.trend {
+  grid-template-columns: 2fr 1fr;
+}
+.trend section {
+  padding: 18px;
+}
+.trend section > div {
+  display: flex;
+  justify-content: space-around;
+  gap: 4px;
+  align-items: end;
+  font-size: 12px;
+}
+.trend section > div > div {
+  display: grid;
+  text-align: center;
+  gap: 6px;
+  flex: 1;
+}
+.trend i {
+  background: #c9e2db;
+  border-radius: 8px;
+  min-height: 2px;
+}
+.trend div:first-child > i,
+.trend i:hover {
+  background: var(--green);
+}
+.trend button,
+.line button,
+.pager button {
+  background: transparent;
+  color: var(--green);
+}
+.line {
+  display: grid;
+  grid-template-columns: 1.35fr 0.7fr 1fr 1.6fr 1fr 0.75fr;
+  align-items: center;
+  gap: 8px;
+  padding: 14px;
+  overflow-wrap: anywhere;
+}
+.desk .ledger article {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  margin: 0;
+  border-radius: 0;
+}
+.captions,
+.desk .ledger article:hover {
+  background: #ecf2f0;
+}
+.line i {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-inline-end: 8px;
+  background: #d5ece4;
+  font-style: normal;
+  border-radius: 50%;
+}
+.pill {
+  background: #fff1d6;
+  color: #825100;
+  border-radius: 22px;
+  padding: 6px 12px;
+  width: fit-content;
+  font-size: 12px;
+}
+.s1 {
+  background: #dcf4ea;
+  color: #075541;
+}
+.s2 {
+  background: #e5efff;
+  color: #285282;
+}
+.s3 {
+  background: #ffe5df;
+  color: #973723;
+}
+.pager {
+  padding: 8px;
+}
+dialog.drawer {
+  margin: 0;
+  width: min(480px, 97vw);
+  height: 100dvh;
+  max-height: 100dvh;
+  padding: 24px;
+  border-radius: 0;
+}
+@media (max-width: 1000px) {
+  .line,
+  .totals {
+    grid-template-columns: 1fr 1fr;
+  }
+  .captions {
+    display: none;
+  }
+  .trend {
+    grid-template-columns: 1fr;
+  }
+  .trend section {
+    padding: 10px;
+  }
+  .trend section > div {
+    font-size: 10px;
+  }
+}
+.stock form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  align-items: end;
+}
+.stock form label {
+  margin: 0;
+  min-width: 0;
+}
+.stock input,
+.stock select {
+  width: 100%;
+  display: block;
+}
+.stock time {
+  font-size: 13px;
+  color: #516969;
 }

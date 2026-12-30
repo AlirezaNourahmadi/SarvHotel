@@ -138,6 +138,7 @@ export default function Hotel() {
       }
       res = await send((await refreshInFlight.current).access);
     }
+    if (res.status === 204) return null;
     const data = await res.json();
     if (!res.ok) throw Error(Object.values(data).flat().join(" · "));
     return data;

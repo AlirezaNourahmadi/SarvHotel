@@ -1,3 +1,4 @@
+import Inventory from "./inventory";
 import {
   TreePine,
   LayoutDashboard,
@@ -76,6 +77,7 @@ export default function Desk(props) {
       "reception",
     ],
     ["rooms", BedDouble, m, "اتاق‌ها", "Room inventory", "management/rooms"],
+    ["inventory", ListChecks, m, "اموال اتاق‌ها", "Room assets"],
     ["amenities", Flower2, m, "امکانات", "Amenities", "management/amenities"],
     [
       "services",
@@ -136,20 +138,29 @@ export default function Desk(props) {
       </aside>
       <main aria-busy={busy}>
         <div className="portalTop">
-          <span>{t("خانه سرو", "Sarv House")}　 /　 {current && t(current[3],current[4])}</span>
-          <time>{new Date().toLocaleDateString(en?"en":"fa-IR",{dateStyle:"full"})}</time>
+          <span>
+            {t("خانه سرو", "Sarv House")}　 /　{" "}
+            {current && t(current[3], current[4])}
+          </span>
+          <time>
+            {new Date().toLocaleDateString(en ? "en" : "fa-IR", {
+              dateStyle: "full",
+            })}
+          </time>
           <button onClick={() => language(!en)}>{t("English", "فارسی")}</button>
         </div>
-          <h1>
-            {current
-              ? t(current[3], current[4])
-              : t("دسترسی ندارید", "Access denied")}
-          </h1>
+        <h1>
+          {current
+            ? t(current[3], current[4])
+            : t("دسترسی ندارید", "Access denied")}
+        </h1>
         <p role="status">
           {message || (busy ? t("در حال دریافت…", "Loading…") : "")}
         </p>
         {current &&
-          (current[0] === "finance" ? (
+          (current[0] === "inventory" ? (
+            <Inventory {...props} />
+          ) : current[0] === "finance" ? (
             <Finance {...props} />
           ) : current[0] === "suppliers" ? (
             <Suppliers {...props} />

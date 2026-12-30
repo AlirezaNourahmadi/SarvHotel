@@ -162,3 +162,13 @@ test("weekly occupancy and reception drawer", async ({page})=>{
   await page.keyboard.press("Escape")
   await expect(page.locator("dialog.drawer")).not.toBeVisible()
 })
+
+test("room asset checklist separates template and usable inventory",async({page})=>{
+ test.skip(!process.env.SARV_MANAGER_PASSWORD)
+ await signIn(page,"manager")
+ await page.getByRole("button",{name:"Room assets",exact:true}).click()
+ await expect(page.getByLabel("Choose room")).toBeVisible()
+ await expect(page.getByLabel("Required",{exact:true})).toHaveValue("1")
+ await expect(page.getByText("Extra item",{exact:true})).toBeVisible()
+ await expect(page.getByRole("status")).toBeEmpty()
+})

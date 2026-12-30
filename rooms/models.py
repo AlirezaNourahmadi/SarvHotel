@@ -53,3 +53,23 @@ class RoomImage(models.Model):
 
     def __str__(self):
         return f"Image for {self.room.title}"
+
+class ClassItem(models.Model):
+    room_type = models.CharField(max_length=30, choices=Room.ROOM_TYPES)
+    item = models.CharField(max_length=100)
+    required = models.PositiveSmallIntegerField()
+
+    class Meta:
+        unique_together = ("room_type", "item")
+
+
+class RoomStock(models.Model):
+    room = models.ForeignKey(Room, on_delete=models.PROTECT)
+    item = models.CharField(max_length=100)
+    usable = models.PositiveSmallIntegerField()
+    damaged = models.PositiveSmallIntegerField()
+    note = models.CharField(max_length=250, blank=True)
+    inspected_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ("room", "item")
