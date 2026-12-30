@@ -279,6 +279,13 @@ test("template follows room class while inspection belongs to one room", async (
   test.skip(!process.env.SARV_MANAGER_PASSWORD);
   await signIn(page, "manager");
   await expect(page.locator("progress")).toBeVisible();
+  // Delay one response to verify that the default class never replaces an in-progress edit.
+  let releaseCatalog;
+  const catalogReady = new Promise((resolve) => {releaseCatalog = resolve});
+  await page.route("**/api/v1/management/catalog/", async route => {
+    await catalogReady;
+    await route.fulfill({json:[]});
+  });
   const fixture = {
     rooms: [
       { id: 1, title: "A", room_type: "lux_double" },
@@ -303,6 +310,9 @@ test("template follows room class while inspection belongs to one room", async (
     });
   }
   await page.getByRole("button", { name: "Room assets", exact: true }).click();
+  await expect(page.getByText("Loading inventory…", {exact:true})).toBeVisible();
+  await expect(page.locator(".recipeForm")).toHaveCount(0);
+  releaseCatalog();
   const form = page.locator(".stock form").first();
   await form.getByLabel("Item", { exact: true }).fill("Towel");
   await form.getByLabel("Required").fill("4");

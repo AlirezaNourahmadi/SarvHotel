@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { categories } from "./explore";
 
 export default function Inventory({ profile, api, run, t, busy, en }) {
-  const [catalog, library] = useState([]),
+  const [catalog, library] = useState(null),
     [type, choose] = useState(""),
     [draft, edit] = useState({}),
     [query, search] = useState("");
@@ -25,6 +25,7 @@ export default function Inventory({ profile, api, run, t, busy, en }) {
   useEffect(() => {
     run(load);
   }, []);
+  if(catalog===null)return <p>{busy?t("در حال دریافت اموال…","Loading inventory…"):<button onClick={()=>run(load)}>{t("تلاش مجدد","Retry")}</button>}</p>;
   const room = rooms.find((r) => r.id === Number(id)) || rooms[0];
   const selected = type || room?.room_type || "twin",
     matches = rooms.filter((x) =>
