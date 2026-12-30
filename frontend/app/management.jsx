@@ -1,7 +1,7 @@
 "use client";
 import { categories } from "./explore";
 import { useEffect, useState } from "react";
-export default function Management({ api, run, t, profile, area }) {
+export default function Management({ api, run, t, profile, area, en }) {
   const [roster, setRoster] = useState([]);
   const [rows, setRows] = useState([]),
     [query, search] = useState(""),
@@ -26,7 +26,10 @@ export default function Management({ api, run, t, profile, area }) {
           ["hire_date", "تاریخ استخدام", "Hire date", "date"],
         ]
       : features
-        ? [["name", "نام امکان", "Amenity name"]]
+        ? [
+            ["name", "نام امکان", "Amenity name"],
+            ["name_en", "نام انگلیسی", "English amenity"],
+          ]
         : [
             ["title", "نام اتاق", "Room name"],
             ["price_per_night", "نرخ شبانه (تومان)", "Nightly rate", "number"],
@@ -35,6 +38,10 @@ export default function Management({ api, run, t, profile, area }) {
             ["bed_type", "نوع تخت", "Bed type"],
             ["view", "چشم‌انداز", "View"],
             ["description", "شرح", "Description"],
+            ["title_en", "نام انگلیسی", "English room name"],
+            ["description_en", "شرح انگلیسی", "English description"],
+            ["view_en", "چشم‌انداز انگلیسی", "English view"],
+            ["bed_type_en", "تخت به انگلیسی", "English bed type"],
           ];
     const types = staff
       ? {
@@ -76,7 +83,10 @@ export default function Management({ api, run, t, profile, area }) {
               type={type || "text"}
               min={type === "number" ? 1 : undefined}
               defaultValue={row[name] ?? ""}
-              required={!["size", "view", "description"].includes(name)}
+              required={
+                !name.endsWith("_en") &&
+                !["size", "view", "description"].includes(name)
+              }
             />
           </label>
         ))}
@@ -113,7 +123,7 @@ export default function Management({ api, run, t, profile, area }) {
                   value={a.id}
                   defaultChecked={row.amenities?.some((x) => x.id === a.id)}
                 />
-                {a.name}
+                {(en && a.name_en) || a.name}
               </label>
             ))}
           </>
@@ -282,7 +292,8 @@ export default function Management({ api, run, t, profile, area }) {
                 <>
                   <details>
                     <summary>
-                      {r.title} · {r.capacity} {t("نفر", "guests")} ·{" "}
+                      {(en && r.title_en) || r.title} · {r.capacity}{" "}
+                      {t("نفر", "guests")} ·{" "}
                       {r.is_available
                         ? t("فعال", "Active")
                         : t("غیرفعال", "Inactive")}
@@ -322,7 +333,15 @@ export default function Management({ api, run, t, profile, area }) {
               ) : (
                 <>
                   <h3>
-                    {r.service_type} #{r.id}
+                    {t(
+                      {
+                        cleaning: "نظافت",
+                        maintenance: "تعمیرات",
+                        laundry: "خشکشویی",
+                      }[r.service_type] || r.service_type,
+                      r.service_type,
+                    )}{" "}
+                    #{r.id}
                   </h3>
                   <p>{r.description}</p>
                   {profile.is_manager && !r.done && (

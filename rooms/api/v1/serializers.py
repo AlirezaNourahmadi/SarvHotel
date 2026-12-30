@@ -41,7 +41,7 @@ class RoomSerializer(serializers.ModelSerializer):
         model = Room
         fields = (
             "id",
-            "title",
+            "title", "title_en", "description_en", "bed_type_en", "view_en",
             "room_type",
             "bed_type",
             "size",

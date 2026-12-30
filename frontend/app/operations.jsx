@@ -187,7 +187,18 @@ export default function Operations({ api, run, t, profile, tab, go, en }) {
           <h3>{t("فعالیت کارکنان", "Staff activity")}</h3>
           {summary.staff_activity.map((row) => (
             <p key={row.actor__username + row.action}>
-              {row.actor__username} · {row.action} · {row.count}
+              {row.actor__username} ·{" "}
+              {t(
+                {
+                  assign: "واگذاری",
+                  approve: "تأیید",
+                  submit: "ارسال",
+                  return: "بازگشت",
+                  reassign: "واگذاری مجدد",
+                }[row.action] || row.action,
+                row.action,
+              )}{" "}
+              · {row.count}
             </p>
           ))}
         </>

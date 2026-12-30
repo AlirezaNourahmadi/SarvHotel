@@ -141,10 +141,12 @@ export function Explore({
         }).format(new Date(d))
       : t("انتخاب تاریخ", "Choose date");
   const title = (r) =>
+    (en && r.title_en) ||
     demo[r.demo_photo]?.[en ? 1 : 0] ||
     r.title ||
     categories[r.room_type]?.[+en];
-  const amenity = (a) => (en ? a.name : features[a.name] || a.name);
+  const amenity = (a) =>
+    en ? a.name_en || a.name : features[a.name] || a.name;
   const types = [...new Set(catalog.map((r) => r.room_type))];
   const amenities = [
     ...new Map(
@@ -661,19 +663,27 @@ export function Explore({
               <h2>{title(room)}</h2>
               <p>
                 {en
-                  ? demo[room.demo_photo]?.[4] || room.description
+                  ? room.description_en ||
+                    demo[room.demo_photo]?.[4] ||
+                    room.description
                   : room.description}
               </p>
               <div className="facts">
                 <BedDouble />
                 {en
-                  ? demo[room.demo_photo]?.[2] || room.bed_type
+                  ? room.bed_type_en ||
+                    demo[room.demo_photo]?.[2] ||
+                    room.bed_type
                   : room.bed_type}
                 <Users />
                 {num(room.capacity)} {t("نفر", "guests")}
                 <Maximize2 />
                 {num(room.size)} m²
               </div>
+              <p>
+                {(en && (room.view_en || demo[room.demo_photo]?.[3])) ||
+                  room.view}
+              </p>
               <p>{room.amenities.map(amenity).join(" · ")}</p>
               <div className="dates">{dates(true)}</div>
               {counters()}

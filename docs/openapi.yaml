@@ -1716,6 +1716,9 @@ components:
         id:
           type: integer
           readOnly: true
+        name_en:
+          type: string
+          maxLength: 100
         name:
           type: string
           maxLength: 100
@@ -2032,6 +2035,9 @@ components:
         id:
           type: integer
           readOnly: true
+        name_en:
+          type: string
+          maxLength: 100
         name:
           type: string
           maxLength: 100
@@ -2044,6 +2050,17 @@ components:
         title:
           type: string
           nullable: true
+          maxLength: 100
+        title_en:
+          type: string
+          maxLength: 100
+        description_en:
+          type: string
+        bed_type_en:
+          type: string
+          maxLength: 100
+        view_en:
+          type: string
           maxLength: 100
         room_type:
           $ref: '#/components/schemas/RoomTypeEnum'
@@ -2266,6 +2283,17 @@ components:
         title:
           type: string
           nullable: true
+          maxLength: 100
+        title_en:
+          type: string
+          maxLength: 100
+        description_en:
+          type: string
+        bed_type_en:
+          type: string
+          maxLength: 100
+        view_en:
+          type: string
           maxLength: 100
         room_type:
           $ref: '#/components/schemas/RoomTypeEnum'

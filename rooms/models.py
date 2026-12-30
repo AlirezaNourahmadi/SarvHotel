@@ -2,12 +2,17 @@ from django.db import models
 
 # Amenity model
 class Amenity(models.Model):
+    name_en = models.CharField(max_length=100, blank=True)
     name = models.CharField(max_length=100)
 
     def __str__(self):
         return self.name
 
 class Room(models.Model):
+    title_en = models.CharField(max_length=100, blank=True)
+    description_en = models.TextField(blank=True)
+    bed_type_en = models.CharField(max_length=100, blank=True)
+    view_en = models.CharField(max_length=100, blank=True)
     ROOM_TYPES = [
         ('lux_double', 'اتاق دبل لوکس'),
         ('suite_city', 'سوییت با منظره شهر'),

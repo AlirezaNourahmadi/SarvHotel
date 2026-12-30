@@ -89,25 +89,30 @@ test("mobile booking resumes after registration and shows refund", async ({
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(390);
 });
-test("Persian calendar selects ISO dates and age changes quote",async({page})=>{
- await page.goto("/")
- await page.getByRole("button",{name:"تقویم شمسی ورود"}).click()
- await page.locator(".jalali[open]").getByText("بعد",{exact:true}).click()
- await page.locator(".jalali[open] .month button").first().click()
- await expect(page.getByLabel("تاریخ ورود")).toHaveValue(/^\d{4}-\d\d-\d\d$/)
- await page.getByRole("button",{name:"English"}).click()
- await page.getByLabel("Search arrival").fill("2094-01-03")
- await page.getByLabel("Search departure").fill("2094-01-06")
- await page.locator(".people > button").click()
- await page.getByLabel("+children").click()
- await page.keyboard.press("Escape")
- await page.getByRole("button",{name:"Check availability"}).click()
- await expect(page.locator(".roomCard")).toHaveCount(2)
- await page.getByRole("button",{name:"Select",exact:true}).first().click()
- const dialog=page.getByRole("dialog")
- const total=dialog.locator("h3").last()
- await dialog.getByLabel("Child age").selectOption("5")
- const before=await total.innerText()
- await dialog.getByLabel("Child age").selectOption("6")
- await expect(total).not.toHaveText(before)
-})
+test("Persian calendar selects ISO dates and age changes quote", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "تقویم شمسی ورود" }).click();
+  await page.locator(".jalali[open]").getByText("بعد", { exact: true }).click();
+  await page.locator(".jalali[open] .month button").first().click();
+  await expect(page.getByLabel("تاریخ ورود")).toHaveValue(/^\d{4}-\d\d-\d\d$/);
+  await page.getByRole("button", { name: "English" }).click();
+  await page.getByLabel("Search arrival").fill("2094-01-03");
+  await page.getByLabel("Search departure").fill("2094-01-06");
+  await page.locator(".people > button").click();
+  await page.getByLabel("+children").click();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Check availability" }).click();
+  await expect(page.locator(".roomCard")).toHaveCount(2);
+  await page
+    .getByRole("button", { name: "Select", exact: true })
+    .first()
+    .click();
+  const dialog = page.getByRole("dialog");
+  const total = dialog.locator("h3").last();
+  await dialog.getByLabel("Child age").selectOption("5");
+  const before = await total.innerText();
+  await dialog.getByLabel("Child age").selectOption("6");
+  await expect(total).not.toHaveText(before);
+});
