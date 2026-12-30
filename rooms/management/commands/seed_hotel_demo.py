@@ -1,4 +1,5 @@
 from datetime import timedelta
+from .persian_demo import NAMES
 from secrets import token_urlsafe
 from django.contrib.auth.models import Group
 from django.core.management.base import BaseCommand
@@ -15,15 +16,16 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **options):
-        for title, category, price, capacity in (
-            ("سرو · Courtyard Double", "lux_double", 4400000, 2),
-            ("انار · Garden Suite", "junior_suite", 7200000, 3),
-            ("نارنج · Family Suite", "family_suite", 11500000, 4),
+        for title, old, category, price, capacity in (
+            ("دبل سرو", "سرو · Courtyard Double", "lux_double", 4400000, 2),
+            ("سوئیت انار", "انار · Garden Suite", "junior_suite", 7200000, 3),
+            ("خانوادگی نارنج", "نارنج · Family Suite", "family_suite", 11500000, 4),
         ):
             room, _ = Room.objects.get_or_create(
-                title=title,
+                title=old if Room.objects.filter(title=old).exists() else title,
                 defaults={
                     "room_type": category,
+                    "title_en": old.split(" · ")[1],
                     "price_per_night": price,
                     "capacity": capacity,
                 },
@@ -72,7 +74,16 @@ class Command(BaseCommand):
                     ]
                 )
                 for feature in features:
-                    amenity, _ = Amenity.objects.get_or_create(name=feature)
+                    amenity, _ = Amenity.objects.get_or_create(
+                        name={
+                            "Wi-Fi": "وای‌فای",
+                            "AC": "تهویه مطبوع",
+                            "Safe": "گاوصندوق",
+                            "Minibar": "مینی‌بار",
+                            "Balcony": "بالکن",
+                        }.get(feature, feature),
+                        defaults={"name_en": feature},
+                    )
                     room.amenities.add(amenity)
         duties = {
             "manager": (
@@ -116,6 +127,7 @@ class Command(BaseCommand):
                 defaults={"is_staff": role in duties, "is_manager": role == "manager"},
             )
             if created:
+                account.first_name, account.last_name = NAMES[role].split()
                 password = token_urlsafe(16)
                 account.set_password(password)
                 account.save()
@@ -128,21 +140,25 @@ class Command(BaseCommand):
                     account.groups.add(
                         Group.objects.get_or_create(name="supervisors")[0]
                     )
-            if role in ("cleaner", "service_provider") and account.is_staff and not account.groups.exists():
+            if (
+                role in ("cleaner", "service_provider")
+                and account.is_staff
+                and not account.groups.exists()
+            ):
                 name = "cleaners" if role == "cleaner" else "service providers"
                 account.groups.add(Group.objects.get_or_create(name=name)[0])
             actors[role] = account
         Supplier.objects.get_or_create(
-            account=actors["supplier"], defaults={"company": "Sarv Demo Linen"}
+            account=actors["supplier"], defaults={"company": "نساجی کویر یزد"}
         )
         for title, desc in (
             (
-                "Inspect courtyard room",
-                "Check bed linen, windows and bathroom supplies.",
+                "بازبینی اتاق حیاط",
+                "بررسی ملحفه، پنجره و لوازم بهداشتی",
             ),
             (
-                "Prepare family suite",
-                "Prepare four places and report any maintenance issues.",
+                "آماده‌سازی سوئیت خانوادگی",
+                "آماده‌سازی چهار تخت و گزارش ایرادهای فنی",
             ),
         ):
             task, created = WorkTask.objects.get_or_create(
