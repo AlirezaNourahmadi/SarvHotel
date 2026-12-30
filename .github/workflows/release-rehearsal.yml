@@ -1,0 +1,19 @@
+name: Release rehearsal
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  package-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          echo "DJANGO_SECRET_KEY=$(openssl rand -hex 48)" >> "$GITHUB_ENV"
+          echo "HOTEL_DB_PASSWORD=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+      - run: docker compose build --pull
+      - run: docker compose up -d
+      - run: curl --retry 30 --retry-all-errors --retry-delay 2 -fsS http://localhost:18080/api/v1/rooms/
+      - run: docker compose exec -T api python manage.py test
+      - run: curl -fsS http://localhost:13000/api/v1/rooms/
+      - if: always()
+        run: docker compose down -v

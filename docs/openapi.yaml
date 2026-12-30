@@ -1,0 +1,4383 @@
+openapi: 3.0.3
+info:
+  title: Hotel API
+  version: '1.0'
+paths:
+  /api/v1/bookings/:
+    get:
+      operationId: bookings_list
+      tags:
+      - bookings
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Booking'
+          description: ''
+    post:
+      operationId: bookings_create
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Booking'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Booking'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Booking'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/v1/bookings/{booking_id}/simulated-payment/:
+    post:
+      operationId: bookings_simulated_payment_create
+      parameters:
+      - in: path
+        name: booking_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SimulationInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SimulationInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SimulationInput'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SimulationResult'
+          description: ''
+  /api/v1/bookings/{id}/:
+    get:
+      operationId: bookings_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this booking.
+        required: true
+      tags:
+      - bookings
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/v1/bookings/{id}/cancel/:
+    post:
+      operationId: bookings_cancel_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this booking.
+        required: true
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Booking'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Booking'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Booking'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/v1/charges/:
+    get:
+      operationId: charges_list
+      tags:
+      - charges
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Charge'
+          description: ''
+    post:
+      operationId: charges_create
+      tags:
+      - charges
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Charge'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Charge'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Charge'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Charge'
+          description: ''
+  /api/v1/charges/{id}/void/:
+    post:
+      operationId: charges_void_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this guest charge.
+        required: true
+      tags:
+      - charges
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Charge'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Charge'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Charge'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Charge'
+          description: ''
+  /api/v1/management/accounts/:
+    get:
+      operationId: management_accounts_list
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AccountSummary'
+          description: ''
+  /api/v1/management/accounts/{id}/:
+    get:
+      operationId: management_accounts_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this user.
+        required: true
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountSummary'
+          description: ''
+  /api/v1/management/accounts/{id}/role/:
+    post:
+      operationId: management_accounts_role_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this user.
+        required: true
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoleChoice'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RoleChoice'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RoleChoice'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountSummary'
+          description: ''
+  /api/v1/management/amenities/:
+    get:
+      operationId: management_amenities_list
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Amenity'
+          description: ''
+    post:
+      operationId: management_amenities_create
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Amenity'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Amenity'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Amenity'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Amenity'
+          description: ''
+  /api/v1/management/amenities/{id}/:
+    get:
+      operationId: management_amenities_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this amenity.
+        required: true
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Amenity'
+          description: ''
+    put:
+      operationId: management_amenities_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this amenity.
+        required: true
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Amenity'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Amenity'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Amenity'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Amenity'
+          description: ''
+    patch:
+      operationId: management_amenities_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this amenity.
+        required: true
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAmenity'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAmenity'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAmenity'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Amenity'
+          description: ''
+    delete:
+      operationId: management_amenities_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this amenity.
+        required: true
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/management/catalog/:
+    get:
+      operationId: management_catalog_list
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Catalog'
+          description: ''
+    post:
+      operationId: management_catalog_create
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Catalog'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Catalog'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Catalog'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Catalog'
+          description: ''
+  /api/v1/management/catalog/{id}/:
+    get:
+      operationId: management_catalog_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this catalog item.
+        required: true
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Catalog'
+          description: ''
+    put:
+      operationId: management_catalog_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this catalog item.
+        required: true
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Catalog'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Catalog'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Catalog'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Catalog'
+          description: ''
+    patch:
+      operationId: management_catalog_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this catalog item.
+        required: true
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCatalog'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCatalog'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCatalog'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Catalog'
+          description: ''
+    delete:
+      operationId: management_catalog_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this catalog item.
+        required: true
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/management/class-items/:
+    get:
+      operationId: management_class_items_list
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Item'
+          description: ''
+    post:
+      operationId: management_class_items_create
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Item'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Item'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Item'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+          description: ''
+  /api/v1/management/class-items/{id}/:
+    get:
+      operationId: management_class_items_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this class item.
+        required: true
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+          description: ''
+    put:
+      operationId: management_class_items_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this class item.
+        required: true
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Item'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Item'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Item'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+          description: ''
+    delete:
+      operationId: management_class_items_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this class item.
+        required: true
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/management/contracts/:
+    get:
+      operationId: management_contracts_list
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ContractForm'
+          description: ''
+    post:
+      operationId: management_contracts_create
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContractForm'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ContractForm'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ContractForm'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContractForm'
+          description: ''
+  /api/v1/management/contracts/{id}/:
+    get:
+      operationId: management_contracts_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this contract.
+        required: true
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContractForm'
+          description: ''
+    put:
+      operationId: management_contracts_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this contract.
+        required: true
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContractForm'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ContractForm'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ContractForm'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContractForm'
+          description: ''
+    patch:
+      operationId: management_contracts_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this contract.
+        required: true
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedContractForm'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedContractForm'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedContractForm'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContractForm'
+          description: ''
+    delete:
+      operationId: management_contracts_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this contract.
+        required: true
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/management/dashboard/:
+    get:
+      operationId: management_dashboard_retrieve
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardData'
+          description: ''
+  /api/v1/management/dashboard/records/:
+    get:
+      operationId: management_dashboard_records_list
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RecordDetail'
+          description: ''
+  /api/v1/management/finance/:
+    get:
+      operationId: management_finance_list
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FinanceRow'
+          description: ''
+  /api/v1/management/images/:
+    get:
+      operationId: management_images_list
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RoomPhotoInput'
+          description: ''
+    post:
+      operationId: management_images_create
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomPhotoInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RoomPhotoInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RoomPhotoInput'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomPhotoInput'
+          description: ''
+  /api/v1/management/images/{id}/:
+    get:
+      operationId: management_images_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this room image.
+        required: true
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomPhotoInput'
+          description: ''
+    put:
+      operationId: management_images_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this room image.
+        required: true
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomPhotoInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RoomPhotoInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RoomPhotoInput'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomPhotoInput'
+          description: ''
+    patch:
+      operationId: management_images_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this room image.
+        required: true
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedRoomPhotoInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedRoomPhotoInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedRoomPhotoInput'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomPhotoInput'
+          description: ''
+    delete:
+      operationId: management_images_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this room image.
+        required: true
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/management/payments/:
+    get:
+      operationId: management_payments_list
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PaymentForm'
+          description: ''
+    post:
+      operationId: management_payments_create
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentForm'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PaymentForm'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PaymentForm'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentForm'
+          description: ''
+  /api/v1/management/payments/{id}/:
+    get:
+      operationId: management_payments_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this salary payment.
+        required: true
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentForm'
+          description: ''
+  /api/v1/management/performance/:
+    get:
+      operationId: management_performance_retrieve
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/management/roles/:
+    get:
+      operationId: management_roles_list
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RoleForm'
+          description: ''
+    post:
+      operationId: management_roles_create
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoleForm'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RoleForm'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RoleForm'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoleForm'
+          description: ''
+  /api/v1/management/roles/{id}/:
+    get:
+      operationId: management_roles_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this access role.
+        required: true
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoleForm'
+          description: ''
+    put:
+      operationId: management_roles_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this access role.
+        required: true
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoleForm'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RoleForm'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RoleForm'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoleForm'
+          description: ''
+    patch:
+      operationId: management_roles_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this access role.
+        required: true
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedRoleForm'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedRoleForm'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedRoleForm'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoleForm'
+          description: ''
+    delete:
+      operationId: management_roles_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this access role.
+        required: true
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/management/roles/assign/:
+    post:
+      operationId: management_roles_assign_create
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Assignment'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Assignment'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Assignment'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Assignment'
+          description: ''
+  /api/v1/management/roles/catalog/:
+    get:
+      operationId: management_roles_catalog_retrieve
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/management/rooms/:
+    get:
+      operationId: management_rooms_list
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ManagementRoom'
+          description: ''
+    post:
+      operationId: management_rooms_create
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ManagementRoom'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ManagementRoom'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ManagementRoom'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManagementRoom'
+          description: ''
+  /api/v1/management/rooms/{id}/:
+    get:
+      operationId: management_rooms_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this room.
+        required: true
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManagementRoom'
+          description: ''
+    patch:
+      operationId: management_rooms_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this room.
+        required: true
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedManagementRoom'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedManagementRoom'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedManagementRoom'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManagementRoom'
+          description: ''
+    delete:
+      operationId: management_rooms_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this room.
+        required: true
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/management/staff/:
+    get:
+      operationId: management_staff_list
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Staff'
+          description: ''
+    post:
+      operationId: management_staff_create
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Staff'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Staff'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Staff'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Staff'
+          description: ''
+  /api/v1/management/staff/{id}/:
+    get:
+      operationId: management_staff_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this staff.
+        required: true
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Staff'
+          description: ''
+    patch:
+      operationId: management_staff_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this staff.
+        required: true
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedStaff'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedStaff'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedStaff'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Staff'
+          description: ''
+    delete:
+      operationId: management_staff_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this staff.
+        required: true
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/management/staff/{id}/login/:
+    post:
+      operationId: management_staff_login_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this staff.
+        required: true
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewLogin'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NewLogin'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NewLogin'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NewLogin'
+          description: ''
+  /api/v1/management/stock/:
+    get:
+      operationId: management_stock_list
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Stock'
+          description: ''
+    post:
+      operationId: management_stock_create
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Stock'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Stock'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Stock'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Stock'
+          description: ''
+  /api/v1/management/stock/{id}/:
+    get:
+      operationId: management_stock_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this room stock.
+        required: true
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Stock'
+          description: ''
+    put:
+      operationId: management_stock_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this room stock.
+        required: true
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Stock'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Stock'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Stock'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Stock'
+          description: ''
+    delete:
+      operationId: management_stock_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this room stock.
+        required: true
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/management/suppliers/:
+    get:
+      operationId: management_suppliers_list
+      tags:
+      - management
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Supplier'
+          description: ''
+    post:
+      operationId: management_suppliers_create
+      tags:
+      - management
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Supplier'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Supplier'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Supplier'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Supplier'
+          description: ''
+  /api/v1/me/:
+    get:
+      operationId: me_retrieve
+      tags:
+      - me
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentAccount'
+          description: ''
+  /api/v1/me/profile/:
+    get:
+      operationId: me_profile_retrieve
+      tags:
+      - me
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonalDetails'
+          description: ''
+    patch:
+      operationId: me_profile_partial_update
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPersonalDetails'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPersonalDetails'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPersonalDetails'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonalDetails'
+          description: ''
+  /api/v1/notices/:
+    get:
+      operationId: notices_list
+      tags:
+      - notices
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Notice'
+          description: ''
+  /api/v1/notices/{id}/:
+    get:
+      operationId: notices_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this task notice.
+        required: true
+      tags:
+      - notices
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notice'
+          description: ''
+  /api/v1/password/confirm/:
+    post:
+      operationId: password_confirm_create
+      tags:
+      - password
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ResetInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ResetInput'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResetInput'
+          description: ''
+  /api/v1/password/reset/:
+    post:
+      operationId: password_reset_create
+      tags:
+      - password
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Address'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Address'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Address'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+          description: ''
+  /api/v1/purchase-orders/:
+    get:
+      operationId: purchase_orders_list
+      tags:
+      - purchase-orders
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Order'
+          description: ''
+    post:
+      operationId: purchase_orders_create
+      tags:
+      - purchase-orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Order'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Order'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Order'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+  /api/v1/purchase-orders/{id}/:
+    get:
+      operationId: purchase_orders_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this purchase order.
+        required: true
+      tags:
+      - purchase-orders
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+  /api/v1/purchase-orders/{id}/advance/:
+    post:
+      operationId: purchase_orders_advance_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this purchase order.
+        required: true
+      tags:
+      - purchase-orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Order'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Order'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Order'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+  /api/v1/reception/:
+    get:
+      operationId: reception_list
+      tags:
+      - reception
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/v1/reception/{id}/:
+    get:
+      operationId: reception_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this booking.
+        required: true
+      tags:
+      - reception
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/v1/reception/{id}/arrive/:
+    post:
+      operationId: reception_arrive_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this booking.
+        required: true
+      tags:
+      - reception
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Booking'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Booking'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Booking'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/v1/reception/{id}/depart/:
+    post:
+      operationId: reception_depart_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this booking.
+        required: true
+      tags:
+      - reception
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Booking'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Booking'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Booking'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/v1/register/:
+    post:
+      operationId: register_create
+      tags:
+      - register
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Register'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Register'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Register'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Register'
+          description: ''
+  /api/v1/reviews/:
+    get:
+      operationId: reviews_list
+      tags:
+      - reviews
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Review'
+          description: ''
+    post:
+      operationId: reviews_create
+      tags:
+      - reviews
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Review'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Review'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Review'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+          description: ''
+  /api/v1/reviews/{id}/:
+    get:
+      operationId: reviews_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this review.
+        required: true
+      tags:
+      - reviews
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+          description: ''
+  /api/v1/rooms/:
+    get:
+      operationId: rooms_list
+      parameters:
+      - in: query
+        name: adults
+        schema:
+          type: integer
+          maximum: 20
+          minimum: 1
+      - in: query
+        name: amenities
+        schema:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+          maxItems: 32
+      - in: query
+        name: arrival
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: capacity
+        schema:
+          type: integer
+          minimum: 1
+      - in: query
+        name: children
+        schema:
+          type: integer
+          maximum: 20
+          minimum: 0
+      - in: query
+        name: departure
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: price_max
+        schema:
+          type: integer
+          minimum: 0
+      - in: query
+        name: price_min
+        schema:
+          type: integer
+          minimum: 0
+      - in: query
+        name: room_type
+        schema:
+          type: array
+          items:
+            enum:
+            - twin
+            - lux_double
+            - suite_city
+            - single_modern
+            - royal_king
+            - junior_suite
+            - family_suite
+            type: string
+            description: |-
+              * `twin` - تویین
+              * `lux_double` - اتاق دبل لوکس
+              * `suite_city` - سوییت با منظره شهر
+              * `single_modern` - اتاق سینگل مدرن
+              * `royal_king` - رویال کینگ
+              * `junior_suite` - جونیور سوییت
+              * `family_suite` - سوییت خانوادگی
+          maxItems: 10
+      - in: query
+        name: sort
+        schema:
+          enum:
+          - price
+          - -price
+          - capacity
+          type: string
+          minLength: 1
+        description: |-
+          * `price` - price
+          * `-price` - -price
+          * `capacity` - capacity
+      tags:
+      - rooms
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Room'
+          description: ''
+  /api/v1/rooms/{id}/:
+    get:
+      operationId: rooms_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this room.
+        required: true
+      tags:
+      - rooms
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Room'
+          description: ''
+  /api/v1/site/:
+    get:
+      operationId: site_retrieve
+      tags:
+      - site
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Theme'
+          description: ''
+  /api/v1/site/draft/:
+    get:
+      operationId: site_draft_retrieve
+      tags:
+      - site
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Theme'
+          description: ''
+    put:
+      operationId: site_draft_update
+      tags:
+      - site
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Theme'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Theme'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Theme'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Theme'
+          description: ''
+    delete:
+      operationId: site_draft_destroy
+      tags:
+      - site
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/site/images/:
+    post:
+      operationId: site_images_create
+      tags:
+      - site
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PhotoInput'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PhotoInput'
+          description: ''
+  /api/v1/site/publish/:
+    post:
+      operationId: site_publish_create
+      tags:
+      - site
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Theme'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Theme'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Theme'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Theme'
+          description: ''
+  /api/v1/site/versions/:
+    get:
+      operationId: site_versions_list
+      tags:
+      - site
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Revision'
+          description: ''
+  /api/v1/stay-services/:
+    get:
+      operationId: stay_services_list
+      tags:
+      - stay-services
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StayService'
+          description: ''
+    post:
+      operationId: stay_services_create
+      tags:
+      - stay-services
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StayService'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StayService'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StayService'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StayService'
+          description: ''
+  /api/v1/stay-services/{id}/:
+    get:
+      operationId: stay_services_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this service.
+        required: true
+      tags:
+      - stay-services
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StayService'
+          description: ''
+  /api/v1/stay-services/{id}/assign/:
+    post:
+      operationId: stay_services_assign_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this service.
+        required: true
+      tags:
+      - stay-services
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StayService'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StayService'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StayService'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StayService'
+          description: ''
+  /api/v1/stay-services/{id}/complete/:
+    post:
+      operationId: stay_services_complete_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this service.
+        required: true
+      tags:
+      - stay-services
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StayService'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StayService'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StayService'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StayService'
+          description: ''
+  /api/v1/task-roster/:
+    get:
+      operationId: task_roster_list
+      tags:
+      - task-roster
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RosterEntry'
+          description: ''
+  /api/v1/tasks/:
+    get:
+      operationId: tasks_list
+      tags:
+      - tasks
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Task'
+          description: ''
+    post:
+      operationId: tasks_create
+      tags:
+      - tasks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Task'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Task'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Task'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+          description: ''
+  /api/v1/tasks/{id}/:
+    get:
+      operationId: tasks_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this work task.
+        required: true
+      tags:
+      - tasks
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+          description: ''
+  /api/v1/tasks/{id}/decision/:
+    post:
+      operationId: tasks_decision_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this work task.
+        required: true
+      tags:
+      - tasks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Decision'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Decision'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Decision'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+          description: ''
+  /api/v1/token/:
+    post:
+      operationId: token_create
+      description: |-
+        Takes a set of user credentials and returns an access and refresh JSON web
+        token pair to prove the authentication of those credentials.
+      tags:
+      - token
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PortalLogin'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PortalLogin'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PortalLogin'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortalLogin'
+          description: ''
+  /api/v1/token/logout/:
+    post:
+      operationId: token_logout_create
+      description: |-
+        Takes a token and blacklists it. Must be used with the
+        `rest_framework_simplejwt.token_blacklist` app installed.
+      tags:
+      - token
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenBlacklist'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenBlacklist'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenBlacklist'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenBlacklist'
+          description: ''
+  /api/v1/token/refresh/:
+    post:
+      operationId: token_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - token
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+components:
+  schemas:
+    AccountSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        is_staff:
+          type: boolean
+          title: Staff status
+          description: Designates whether the user can log into this admin site.
+        is_manager:
+          type: boolean
+          title: Manager
+      required:
+      - id
+      - username
+    ActionEnum:
+      enum:
+      - submit
+      - return
+      - approve
+      - reassign
+      type: string
+      description: |-
+        * `submit` - submit
+        * `return` - return
+        * `approve` - approve
+        * `reassign` - reassign
+    Address:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+      required:
+      - email
+    Amenity:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name_en:
+          type: string
+          maxLength: 100
+        name:
+          type: string
+          maxLength: 100
+      required:
+      - id
+      - name
+    Assignment:
+      type: object
+      properties:
+        account:
+          type: integer
+        roles:
+          type: array
+          items:
+            type: integer
+      required:
+      - account
+      - roles
+    Booking:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        guest_name:
+          type: string
+          readOnly: true
+        guest:
+          type: integer
+          readOnly: true
+        room:
+          type: integer
+        adults:
+          type: integer
+          maximum: 20
+          minimum: 1
+          default: 1
+        children:
+          type: integer
+          maximum: 20
+          minimum: 0
+          default: 0
+        child_ages:
+          type: array
+          items:
+            type: integer
+            maximum: 17
+            minimum: 0
+          maxItems: 20
+        expected_rate:
+          type: integer
+          minimum: 0
+          writeOnly: true
+        check_in:
+          type: string
+          format: date
+        check_out:
+          type: string
+          format: date
+        cancelled_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        arrived_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        departed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        simulated_state:
+          type: string
+          readOnly: true
+        room_title:
+          type: string
+          readOnly: true
+          nullable: true
+        quoted_total_toman:
+          type: integer
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - arrived_at
+      - cancelled_at
+      - check_in
+      - check_out
+      - created_at
+      - departed_at
+      - guest
+      - guest_name
+      - id
+      - quoted_total_toman
+      - room
+      - room_title
+      - simulated_state
+    Catalog:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        item:
+          type: string
+          maxLength: 100
+        category:
+          type: string
+          maxLength: 80
+        unit:
+          type: string
+          maxLength: 32
+        specification:
+          type: string
+          maxLength: 180
+      required:
+      - category
+      - id
+      - item
+      - unit
+    Charge:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        booking:
+          type: integer
+        description:
+          type: string
+          maxLength: 180
+        amount_toman:
+          type: integer
+          maximum: 1000000000000
+          minimum: 1
+          format: int64
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        voided_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        request_id:
+          type: string
+          format: uuid
+          writeOnly: true
+      required:
+      - amount_toman
+      - booking
+      - created_at
+      - description
+      - id
+      - request_id
+      - voided_at
+    ContentBlock:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 100
+        title_en:
+          type: string
+          maxLength: 100
+        text:
+          type: string
+          maxLength: 2400
+        text_en:
+          type: string
+          maxLength: 2400
+        image:
+          type: integer
+          minimum: 1
+          nullable: true
+        visible:
+          type: boolean
+        placement:
+          $ref: '#/components/schemas/PlacementEnum'
+        slug:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9-]{0,59}$
+        button:
+          type: string
+          maxLength: 60
+        button_en:
+          type: string
+          maxLength: 60
+        link:
+          oneOf:
+          - type: string
+            pattern: ^/[a-zA-Z0-9#_-][a-zA-Z0-9#_/-]*$|^/$
+          - type: string
+            maxLength: 0
+      required:
+      - button
+      - button_en
+      - image
+      - link
+      - placement
+      - slug
+      - text
+      - text_en
+      - title
+      - title_en
+      - visible
+    ContractForm:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        monthly_salary:
+          type: integer
+          maximum: 100000000000000
+          minimum: 1
+          format: int64
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+        employee:
+          type: integer
+      required:
+      - employee
+      - end
+      - id
+      - monthly_salary
+      - start
+    CurrentAccount:
+      type: object
+      properties:
+        id:
+          type: integer
+        is_supervisor:
+          type: boolean
+        username:
+          type: string
+        display_name:
+          type: string
+        grants:
+          type: array
+          items:
+            type: string
+        is_manager:
+          type: boolean
+        is_site_admin:
+          type: boolean
+        is_staff:
+          type: boolean
+        is_reception:
+          type: boolean
+        is_supplier:
+          type: boolean
+        is_cleaner:
+          type: boolean
+        is_provider:
+          type: boolean
+      required:
+      - display_name
+      - grants
+      - id
+      - is_cleaner
+      - is_manager
+      - is_provider
+      - is_reception
+      - is_site_admin
+      - is_staff
+      - is_supervisor
+      - is_supplier
+      - username
+    DashboardData:
+      type: object
+      properties:
+        week:
+          type: array
+          items: {}
+        staff_activity:
+          type: array
+          items: {}
+        room_metrics:
+          type: object
+          additionalProperties: {}
+        period_days:
+          type: integer
+        arrivals:
+          type: integer
+        departures:
+          type: integer
+        overdue:
+          type: integer
+        approvals:
+          type: integer
+        staff:
+          type: array
+          items: {}
+        suppliers:
+          type: array
+          items: {}
+      required:
+      - approvals
+      - arrivals
+      - departures
+      - overdue
+      - period_days
+      - room_metrics
+      - staff
+      - staff_activity
+      - suppliers
+      - week
+    Decision:
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/ActionEnum'
+        note:
+          type: string
+          maxLength: 1000
+        assignee:
+          type: integer
+          minimum: 1
+      required:
+      - action
+    FinanceRow:
+      type: object
+      properties:
+        category:
+          type: string
+        state:
+          type: string
+        amount_toman:
+          type: integer
+        count:
+          type: integer
+      required:
+      - amount_toman
+      - category
+      - count
+      - state
+    GrantsEnum:
+      enum:
+      - rooms.c
+      - rooms.r
+      - rooms.u
+      - rooms.d
+      - amenities.c
+      - amenities.r
+      - amenities.u
+      - amenities.d
+      - images.c
+      - images.r
+      - images.u
+      - images.d
+      - staff.c
+      - staff.r
+      - staff.u
+      - staff.d
+      - class-items.c
+      - class-items.r
+      - class-items.u
+      - class-items.d
+      - stock.c
+      - stock.r
+      - stock.u
+      - stock.d
+      - contracts.c
+      - contracts.r
+      - contracts.u
+      - contracts.d
+      - payments.c
+      - payments.r
+      - performance.r
+      - tasks.c
+      - tasks.r
+      - tasks.u
+      - reception.r
+      - reception.u
+      - services.r
+      - services.u
+      - orders.c
+      - orders.r
+      - orders.u
+      - finance.r
+      - charges.c
+      - charges.r
+      - charges.u
+      - accounts.r
+      - suppliers.c
+      - suppliers.r
+      type: string
+      description: |-
+        * `rooms.c` - rooms.c
+        * `rooms.r` - rooms.r
+        * `rooms.u` - rooms.u
+        * `rooms.d` - rooms.d
+        * `amenities.c` - amenities.c
+        * `amenities.r` - amenities.r
+        * `amenities.u` - amenities.u
+        * `amenities.d` - amenities.d
+        * `images.c` - images.c
+        * `images.r` - images.r
+        * `images.u` - images.u
+        * `images.d` - images.d
+        * `staff.c` - staff.c
+        * `staff.r` - staff.r
+        * `staff.u` - staff.u
+        * `staff.d` - staff.d
+        * `class-items.c` - class-items.c
+        * `class-items.r` - class-items.r
+        * `class-items.u` - class-items.u
+        * `class-items.d` - class-items.d
+        * `stock.c` - stock.c
+        * `stock.r` - stock.r
+        * `stock.u` - stock.u
+        * `stock.d` - stock.d
+        * `contracts.c` - contracts.c
+        * `contracts.r` - contracts.r
+        * `contracts.u` - contracts.u
+        * `contracts.d` - contracts.d
+        * `payments.c` - payments.c
+        * `payments.r` - payments.r
+        * `performance.r` - performance.r
+        * `tasks.c` - tasks.c
+        * `tasks.r` - tasks.r
+        * `tasks.u` - tasks.u
+        * `reception.r` - reception.r
+        * `reception.u` - reception.u
+        * `services.r` - services.r
+        * `services.u` - services.u
+        * `orders.c` - orders.c
+        * `orders.r` - orders.r
+        * `orders.u` - orders.u
+        * `finance.r` - finance.r
+        * `charges.c` - charges.c
+        * `charges.r` - charges.r
+        * `charges.u` - charges.u
+        * `accounts.r` - accounts.r
+        * `suppliers.c` - suppliers.c
+        * `suppliers.r` - suppliers.r
+    History:
+      type: object
+      properties:
+        actor:
+          type: integer
+        action:
+          type: string
+          maxLength: 20
+        note:
+          type: string
+          maxLength: 1000
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - action
+      - actor
+      - created_at
+    Item:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        item:
+          type: string
+          maxLength: 100
+        required:
+          type: integer
+          maximum: 32767
+          minimum: 1
+        room_type:
+          $ref: '#/components/schemas/RoomTypeEnum'
+        category:
+          type: string
+          maxLength: 80
+        unit:
+          type: string
+          maxLength: 32
+        specification:
+          type: string
+          maxLength: 180
+      required:
+      - id
+      - item
+      - required
+      - room_type
+    KindEnum:
+      enum:
+      - reminder
+      - escalation
+      type: string
+      description: |-
+        * `reminder` - Reminder
+        * `escalation` - Escalation
+    ManagementRoom:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          nullable: true
+          maxLength: 100
+        title_en:
+          type: string
+          maxLength: 100
+        description_en:
+          type: string
+        bed_type_en:
+          type: string
+          maxLength: 100
+        view_en:
+          type: string
+          maxLength: 100
+        room_type:
+          $ref: '#/components/schemas/RoomTypeEnum'
+        bed_type:
+          type: string
+          maxLength: 50
+        size:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+          nullable: true
+          description: متراژ بر حسب متر مربع
+        capacity:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+          nullable: true
+          description: حداکثر تعداد نفرات
+        view:
+          type: string
+          nullable: true
+          maxLength: 100
+        description:
+          type: string
+          nullable: true
+        price_per_night:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+          nullable: true
+          description: قیمت هر شب به تومان
+        demo_photo:
+          type: string
+          readOnly: true
+        features:
+          type: string
+          nullable: true
+        is_available:
+          type: boolean
+        amenities:
+          type: array
+          items:
+            $ref: '#/components/schemas/Amenity'
+          readOnly: true
+        amenity_ids:
+          type: array
+          items:
+            type: integer
+            writeOnly: true
+          writeOnly: true
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoomImage'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        occupied:
+          type: boolean
+          readOnly: true
+        cleaning:
+          type: boolean
+          readOnly: true
+      required:
+      - amenities
+      - cleaning
+      - created_at
+      - demo_photo
+      - id
+      - images
+      - occupied
+      - room_type
+      - updated_at
+    NewLogin:
+      type: object
+      properties:
+        username:
+          type: string
+          maxLength: 150
+        password:
+          type: string
+          writeOnly: true
+          minLength: 10
+      required:
+      - password
+      - username
+    Notice:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        task:
+          type: integer
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        due_at:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - due_at
+      - id
+      - kind
+      - task
+    Order:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        supplier:
+          type: integer
+        buyer:
+          type: integer
+        budget_toman:
+          type: integer
+          maximum: 100000000000000
+          minimum: 1
+          format: int64
+        buyer_name:
+          type: string
+          readOnly: true
+        creator:
+          type: string
+          readOnly: true
+        company:
+          type: string
+          readOnly: true
+        description:
+          type: string
+          maxLength: 250
+        amount_toman:
+          type: integer
+          maximum: 100000000000000
+          minimum: 1
+          format: int64
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StatusEnum'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - amount_toman
+      - buyer_name
+      - company
+      - created_at
+      - creator
+      - description
+      - id
+      - status
+      - supplier
+    OutcomeEnum:
+      enum:
+      - pending
+      - paid
+      - failed
+      type: string
+      description: |-
+        * `pending` - pending
+        * `paid` - paid
+        * `failed` - failed
+    PatchedAmenity:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name_en:
+          type: string
+          maxLength: 100
+        name:
+          type: string
+          maxLength: 100
+    PatchedCatalog:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        item:
+          type: string
+          maxLength: 100
+        category:
+          type: string
+          maxLength: 80
+        unit:
+          type: string
+          maxLength: 32
+        specification:
+          type: string
+          maxLength: 180
+    PatchedContractForm:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        monthly_salary:
+          type: integer
+          maximum: 100000000000000
+          minimum: 1
+          format: int64
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+        employee:
+          type: integer
+    PatchedManagementRoom:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          nullable: true
+          maxLength: 100
+        title_en:
+          type: string
+          maxLength: 100
+        description_en:
+          type: string
+        bed_type_en:
+          type: string
+          maxLength: 100
+        view_en:
+          type: string
+          maxLength: 100
+        room_type:
+          $ref: '#/components/schemas/RoomTypeEnum'
+        bed_type:
+          type: string
+          maxLength: 50
+        size:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+          nullable: true
+          description: متراژ بر حسب متر مربع
+        capacity:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+          nullable: true
+          description: حداکثر تعداد نفرات
+        view:
+          type: string
+          nullable: true
+          maxLength: 100
+        description:
+          type: string
+          nullable: true
+        price_per_night:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+          nullable: true
+          description: قیمت هر شب به تومان
+        demo_photo:
+          type: string
+          readOnly: true
+        features:
+          type: string
+          nullable: true
+        is_available:
+          type: boolean
+        amenities:
+          type: array
+          items:
+            $ref: '#/components/schemas/Amenity'
+          readOnly: true
+        amenity_ids:
+          type: array
+          items:
+            type: integer
+            writeOnly: true
+          writeOnly: true
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoomImage'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        occupied:
+          type: boolean
+          readOnly: true
+        cleaning:
+          type: boolean
+          readOnly: true
+    PatchedPersonalDetails:
+      type: object
+      properties:
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        phone_number:
+          oneOf:
+          - type: string
+            pattern: ^\+?[0-9]{7,14}$
+          - type: string
+            maxLength: 0
+        address:
+          type: string
+          maxLength: 350
+    PatchedRoleForm:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+        grants:
+          type: array
+          items:
+            $ref: '#/components/schemas/GrantsEnum'
+        members:
+          type: array
+          items:
+            type: integer
+          readOnly: true
+    PatchedRoomPhotoInput:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        room:
+          type: integer
+        image:
+          type: string
+          format: uri
+        caption:
+          type: string
+          maxLength: 255
+    PatchedStaff:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        first_name:
+          type: string
+          maxLength: 100
+        last_name:
+          type: string
+          maxLength: 100
+        job_title:
+          type: string
+          maxLength: 100
+        role:
+          $ref: '#/components/schemas/StaffRoleEnum'
+        phone_number:
+          type: string
+          maxLength: 15
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        hire_date:
+          type: string
+          format: date
+        account:
+          type: integer
+          nullable: true
+    PaymentForm:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        amount:
+          type: integer
+          maximum: 100000000000000
+          minimum: 1
+          format: int64
+        paid_on:
+          type: string
+          format: date
+        reference:
+          type: string
+          maxLength: 100
+        recorded_at:
+          type: string
+          format: date-time
+          readOnly: true
+        employee:
+          type: integer
+        recorded_by:
+          type: integer
+          readOnly: true
+      required:
+      - amount
+      - employee
+      - id
+      - paid_on
+      - recorded_at
+      - recorded_by
+      - reference
+    PersonalDetails:
+      type: object
+      properties:
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        phone_number:
+          oneOf:
+          - type: string
+            pattern: ^\+?[0-9]{7,14}$
+          - type: string
+            maxLength: 0
+        address:
+          type: string
+          maxLength: 350
+    PhotoInput:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        image:
+          type: string
+          format: uri
+          writeOnly: true
+      required:
+      - id
+      - image
+    PlacementEnum:
+      enum:
+      - before
+      - after
+      - page
+      type: string
+      description: |-
+        * `before` - before
+        * `after` - after
+        * `page` - page
+    PortalEnum:
+      enum:
+      - guest
+      - site
+      - manager
+      - supplier
+      - staff
+      - supervisor
+      - receptionist
+      - cleaner
+      - provider
+      type: string
+      description: |-
+        * `guest` - guest
+        * `site` - site
+        * `manager` - manager
+        * `supplier` - supplier
+        * `staff` - staff
+        * `supervisor` - supervisor
+        * `receptionist` - receptionist
+        * `cleaner` - cleaner
+        * `provider` - provider
+    PortalLogin:
+      type: object
+      properties:
+        portal:
+          allOf:
+          - $ref: '#/components/schemas/PortalEnum'
+          default: guest
+        username:
+          type: string
+          writeOnly: true
+        password:
+          type: string
+          writeOnly: true
+      required:
+      - password
+      - username
+    RecordDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        label:
+          type: string
+        detail:
+          type: string
+      required:
+      - detail
+      - id
+      - label
+    Register:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        email:
+          title: Email address
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        password:
+          type: string
+          writeOnly: true
+          minLength: 8
+      required:
+      - id
+      - password
+      - username
+    ResetInput:
+      type: object
+      properties:
+        uid:
+          type: string
+          maxLength: 100
+        token:
+          type: string
+          maxLength: 150
+        password:
+          type: string
+          writeOnly: true
+          maxLength: 256
+      required:
+      - password
+      - token
+      - uid
+    Review:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        guest:
+          type: integer
+          readOnly: true
+        room:
+          type: integer
+        rating:
+          type: integer
+          maximum: 10
+          minimum: 0
+        comment:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - guest
+      - id
+      - rating
+      - room
+    Revision:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        published_at:
+          type: string
+          format: date-time
+          readOnly: true
+        content: {}
+      required:
+      - id
+      - published_at
+    RoleChoice:
+      type: object
+      properties:
+        role:
+          $ref: '#/components/schemas/RoleChoiceRoleEnum'
+      required:
+      - role
+    RoleChoiceRoleEnum:
+      enum:
+      - guest
+      - staff
+      - receptionist
+      - cleaner
+      - service_provider
+      - supervisor
+      - manager
+      type: string
+      description: |-
+        * `guest` - guest
+        * `staff` - staff
+        * `receptionist` - receptionist
+        * `cleaner` - cleaner
+        * `service_provider` - service_provider
+        * `supervisor` - supervisor
+        * `manager` - manager
+    RoleForm:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+        grants:
+          type: array
+          items:
+            $ref: '#/components/schemas/GrantsEnum'
+        members:
+          type: array
+          items:
+            type: integer
+          readOnly: true
+      required:
+      - grants
+      - id
+      - members
+      - name
+    Room:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          nullable: true
+          maxLength: 100
+        title_en:
+          type: string
+          maxLength: 100
+        description_en:
+          type: string
+        bed_type_en:
+          type: string
+          maxLength: 100
+        view_en:
+          type: string
+          maxLength: 100
+        room_type:
+          $ref: '#/components/schemas/RoomTypeEnum'
+        bed_type:
+          type: string
+          maxLength: 50
+        size:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+          nullable: true
+          description: متراژ بر حسب متر مربع
+        capacity:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+          nullable: true
+          description: حداکثر تعداد نفرات
+        view:
+          type: string
+          nullable: true
+          maxLength: 100
+        description:
+          type: string
+          nullable: true
+        price_per_night:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+          nullable: true
+          description: قیمت هر شب به تومان
+        demo_photo:
+          type: string
+          readOnly: true
+        features:
+          type: string
+          nullable: true
+        is_available:
+          type: boolean
+        amenities:
+          type: array
+          items:
+            $ref: '#/components/schemas/Amenity'
+          readOnly: true
+        amenity_ids:
+          type: array
+          items:
+            type: integer
+            writeOnly: true
+          writeOnly: true
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoomImage'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - amenities
+      - created_at
+      - demo_photo
+      - id
+      - images
+      - room_type
+      - updated_at
+    RoomImage:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        image:
+          type: string
+          readOnly: true
+        caption:
+          type: string
+          maxLength: 255
+      required:
+      - id
+      - image
+    RoomPhotoInput:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        room:
+          type: integer
+        image:
+          type: string
+          format: uri
+        caption:
+          type: string
+          maxLength: 255
+      required:
+      - id
+      - image
+      - room
+    RoomTypeEnum:
+      enum:
+      - twin
+      - lux_double
+      - suite_city
+      - single_modern
+      - royal_king
+      - junior_suite
+      - family_suite
+      type: string
+      description: |-
+        * `twin` - تویین
+        * `lux_double` - اتاق دبل لوکس
+        * `suite_city` - سوییت با منظره شهر
+        * `single_modern` - اتاق سینگل مدرن
+        * `royal_king` - رویال کینگ
+        * `junior_suite` - جونیور سوییت
+        * `family_suite` - سوییت خانوادگی
+    RosterEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        can_review:
+          type: boolean
+      required:
+      - can_review
+      - id
+      - username
+    ServiceTypeEnum:
+      enum:
+      - cleaning
+      - laundry
+      - maintenance
+      type: string
+      description: |-
+        * `cleaning` - نظافت
+        * `laundry` - خشکشویی
+        * `maintenance` - تعمیرات
+    SimulationInput:
+      type: object
+      properties:
+        request_id:
+          type: string
+          format: uuid
+        outcome:
+          $ref: '#/components/schemas/OutcomeEnum'
+      required:
+      - outcome
+      - request_id
+    SimulationResult:
+      type: object
+      properties:
+        booking_id:
+          type: integer
+          readOnly: true
+        amount_toman:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        state:
+          $ref: '#/components/schemas/SimulationResultStateEnum'
+      required:
+      - amount_toman
+      - booking_id
+    SimulationResultStateEnum:
+      enum:
+      - pending
+      - failed
+      - paid
+      - refunded
+      - void
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `failed` - Failed
+        * `paid` - Paid
+        * `refunded` - Refunded
+        * `void` - Void
+    Staff:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        first_name:
+          type: string
+          maxLength: 100
+        last_name:
+          type: string
+          maxLength: 100
+        job_title:
+          type: string
+          maxLength: 100
+        role:
+          $ref: '#/components/schemas/StaffRoleEnum'
+        phone_number:
+          type: string
+          maxLength: 15
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        hire_date:
+          type: string
+          format: date
+        account:
+          type: integer
+          nullable: true
+      required:
+      - email
+      - first_name
+      - hire_date
+      - id
+      - last_name
+      - phone_number
+      - role
+    StaffRoleEnum:
+      enum:
+      - RCPT
+      - CLNR
+      - MGMT
+      - SVP
+      type: string
+      description: |-
+        * `RCPT` - Receptionist
+        * `CLNR` - Cleaner
+        * `MGMT` - Manager
+        * `SVP` - Service Provider
+    StatusEnum:
+      enum:
+      - issued
+      - accepted
+      - delivered
+      - received
+      type: string
+      description: |-
+        * `issued` - Issued
+        * `accepted` - Accepted
+        * `delivered` - Delivered
+        * `received` - Received
+    StayService:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        booking:
+          type: integer
+          nullable: true
+        room:
+          type: integer
+          readOnly: true
+          nullable: true
+        requested_at:
+          type: string
+          format: date-time
+          readOnly: true
+        service_type:
+          $ref: '#/components/schemas/ServiceTypeEnum'
+        description:
+          type: string
+          nullable: true
+        assigned_to:
+          type: integer
+          readOnly: true
+          nullable: true
+        completed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        done:
+          type: boolean
+          readOnly: true
+      required:
+      - assigned_to
+      - completed_at
+      - done
+      - id
+      - requested_at
+      - room
+      - service_type
+    Stock:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        item:
+          type: string
+          maxLength: 100
+        room:
+          type: integer
+        usable:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        damaged:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        specification:
+          type: string
+          maxLength: 180
+        note:
+          type: string
+          maxLength: 250
+        inspected_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - damaged
+      - id
+      - inspected_at
+      - item
+      - room
+      - usable
+    Supplier:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        company:
+          type: string
+          maxLength: 150
+        username:
+          type: string
+          maxLength: 150
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          writeOnly: true
+          minLength: 8
+      required:
+      - company
+      - email
+      - id
+      - password
+      - username
+    Task:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          maxLength: 140
+        description:
+          type: string
+        assignee:
+          type: integer
+        reviewer:
+          type: integer
+        due_at:
+          type: string
+          format: date-time
+        state:
+          allOf:
+          - $ref: '#/components/schemas/TaskStateEnum'
+          readOnly: true
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/History'
+          readOnly: true
+      required:
+      - assignee
+      - description
+      - due_at
+      - history
+      - id
+      - reviewer
+      - state
+      - title
+    TaskStateEnum:
+      enum:
+      - assigned
+      - submitted
+      - returned
+      - approved
+      type: string
+      description: |-
+        * `assigned` - assigned
+        * `submitted` - submitted
+        * `returned` - returned
+        * `approved` - approved
+    Theme:
+      type: object
+      properties:
+        blocks:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContentBlock'
+        font_size:
+          type: integer
+          maximum: 20
+          minimum: 14
+        accent:
+          type: string
+          pattern: ^#[0-9a-fA-F]{6}$
+        contact:
+          type: string
+          maxLength: 200
+        about_first:
+          type: boolean
+        primary:
+          type: string
+          pattern: ^#[0-9a-fA-F]{6}$
+        paper:
+          type: string
+          pattern: ^#[0-9a-fA-F]{6}$
+        ink:
+          type: string
+          pattern: ^#[0-9a-fA-F]{6}$
+        radius:
+          type: integer
+          maximum: 36
+          minimum: 0
+        show_about:
+          type: boolean
+        photos:
+          type: object
+          additionalProperties:
+            type: integer
+        labels:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 600
+      required:
+      - ink
+      - labels
+      - paper
+      - photos
+      - primary
+      - radius
+      - show_about
+    TokenBlacklist:
+      type: object
+      properties:
+        refresh:
+          type: string
+          writeOnly: true
+      required:
+      - refresh
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+      required:
+      - access
+      - refresh
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

@@ -1,0 +1,96 @@
+name: sarv-release
+x-app: &app
+  image: sarv-api:${RELEASE_TAG:?}
+  environment: &env
+    DJANGO_SETTINGS_MODULE: HotelMain.production_settings
+    DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?}
+    DJANGO_ALLOWED_HOSTS: ${SITE_ADDRESS:?},api
+    PUBLIC_WEB_ORIGIN: ${PUBLIC_WEB_ORIGIN:?}
+    EMAIL_HOST: ${EMAIL_HOST:?}
+    EMAIL_HOST_USER: ${EMAIL_HOST_USER:-}
+    EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:-}
+    DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:?}
+    HSTS_SUBDOMAINS: ${HSTS_SUBDOMAINS:-0}
+    HSTS_PRELOAD: ${HSTS_PRELOAD:-0}
+    PGHOST: db
+    PGUSER: hotel
+    PGDATABASE: hotel
+    PGPASSWORD: ${HOTEL_DB_PASSWORD:?}
+    CELERY_BROKER_URL: amqp://sarv:${BROKER_PASSWORD:?}@broker:5672//
+  init: true
+  restart: unless-stopped
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: hotel
+      POSTGRES_USER: hotel
+      POSTGRES_PASSWORD: ${HOTEL_DB_PASSWORD:?}
+    volumes: [database:/var/lib/postgresql/data]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U hotel -d hotel"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+  migrate:
+    <<: *app
+    restart: "no"
+    command: python manage.py migrate --noinput
+    depends_on:
+      db: {condition: service_healthy}
+  api:
+    <<: *app
+    build:
+      context: .
+      args: {RELEASE: "1"}
+    volumes: [uploads:/app/media]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    command: gunicorn HotelMain.wsgi:application --no-control-socket --bind 0.0.0.0:8000 --workers 2 --threads 2 --timeout 40 --access-logfile - --error-logfile -
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request as u; u.urlopen(u.Request('http://api:8000/health/',headers={'X-Forwarded-Proto':'https'}),timeout=4)"]
+      interval: 10s
+      timeout: 6s
+      retries: 10
+  broker:
+    image: rabbitmq:4-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: sarv
+      RABBITMQ_DEFAULT_PASS: ${BROKER_PASSWORD:?}
+    restart: unless-stopped
+    volumes: [queue:/var/lib/rabbitmq]
+    hostname: broker
+  worker:
+    <<: *app
+    depends_on:
+      api: {condition: service_healthy}
+      broker: {condition: service_started}
+    command: celery -A HotelMain.celery worker --concurrency=2 -l INFO
+  scheduler:
+    <<: *app
+    depends_on: [worker]
+    command: celery -A HotelMain.celery beat --schedule=/tmp/schedule -l INFO
+  web:
+    image: sarv-web:${RELEASE_TAG:?}
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      api: {condition: service_healthy}
+  edge:
+    image: caddy:2.10-alpine
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${HTTPS_PORT:-18443}:443"
+      - "${BIND_ADDRESS:-127.0.0.1}:${HTTP_PORT:-18090}:80"
+    restart: unless-stopped
+    depends_on: [web]
+volumes:
+  database:
+  uploads:
+  certificates:
+  queue:

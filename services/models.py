@@ -13,6 +13,7 @@ class Service(models.Model):
         ('maintenance', 'تعمیرات'),
     ]
 
+    booking = models.ForeignKey("bookings.Booking", null=True, blank=True, on_delete=models.PROTECT)
     service_type = models.CharField(max_length=50, choices=SERVICE_CHOICES)
     room = models.ForeignKey(Room, on_delete=models.CASCADE, null=True, blank=True)
     assigned_to = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
@@ -22,4 +23,4 @@ class Service(models.Model):
     description = models.TextField(blank=True, null=True)
 
     def __str__(self):
-        return f"{self.get_service_type_display()} برای اتاق {self.room.number}"
+        return f"{self.get_service_type_display()} برای اتاق {self.room_id}"

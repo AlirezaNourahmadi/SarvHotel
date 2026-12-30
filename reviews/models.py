@@ -17,5 +17,5 @@ class Review(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     
     def __str__(self):
-        return f"{self.guest.username} - Room {self.room.number} - {self.rating}/10"
+        return f"{self.guest.username} - Room {self.room_id} - {self.rating}/10"
     

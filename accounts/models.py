@@ -13,6 +13,18 @@ class Guest(AbstractUser):
         if self.is_manager:
             self.is_staff = True
         super().save(*args, **kwargs)
-    
+
     def __str__(self):
         return f"{self.username} , ({self.email})"
+
+
+class RoleChange(models.Model):
+    actor = models.ForeignKey(
+        Guest, on_delete=models.PROTECT, related_name="role_decisions"
+    )
+    account = models.ForeignKey(
+        Guest, on_delete=models.PROTECT, related_name="role_history"
+    )
+    previous = models.CharField(max_length=100)
+    role = models.CharField(max_length=30)
+    recorded_at = models.DateTimeField(auto_now_add=True)

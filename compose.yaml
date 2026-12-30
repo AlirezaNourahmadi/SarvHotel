@@ -1,0 +1,55 @@
+name: sarv-hotel-dev
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: hotel
+      POSTGRES_USER: hotel
+      POSTGRES_PASSWORD: ${HOTEL_DB_PASSWORD:?Set a local database password}
+    volumes: [hotel-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hotel -d hotel"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: hotel
+      PGDATABASE: hotel
+      PGPASSWORD: ${HOTEL_DB_PASSWORD}
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set a local signing key}
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,api
+    command: sh -ec 'python manage.py migrate --noinput && exec python manage.py runserver 0.0.0.0:8000 --noreload --insecure'
+    volumes: [hotel-media:/app/media]
+    ports: ["127.0.0.1:${HOTEL_API_PORT:-18080}:8000"]
+  web:
+    build: ./frontend
+    depends_on: [api]
+    ports: ["127.0.0.1:${HOTEL_WEB_PORT:-13000}:3000"]
+  broker:
+    profiles: [jobs]
+    image: rabbitmq:4-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: sarv
+      RABBITMQ_DEFAULT_PASS: ${HOTEL_DB_PASSWORD}
+  worker:
+    profiles: [jobs]
+    build: .
+    depends_on: [broker,api]
+    environment:
+      PGHOST: db
+      PGUSER: hotel
+      PGDATABASE: hotel
+      PGPASSWORD: ${HOTEL_DB_PASSWORD}
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY}
+      CELERY_BROKER_URL: amqp://sarv:${HOTEL_DB_PASSWORD}@broker:5672//
+    command: celery -A HotelMain.celery worker --concurrency=1 --beat --schedule=/tmp/sarv-beat -l INFO
+
+volumes:
+  hotel-data:
+  hotel-media:

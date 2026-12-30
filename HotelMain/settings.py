@@ -22,13 +22,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-wv=ab9h9_%+8lqt(ton)$_-r3*805qf16@m0nccn%b7!&jqo%2"
-
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
-
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'testserver']
-
+SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
+DEBUG = os.environ.get("DJANGO_DEBUG", "0") == "1"
+ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
 
 # Application definition
 
@@ -40,6 +36,10 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "Home.apps.HomeConfig",
+    "rest_framework",
+    "procurement",
+    "drf_spectacular",
+    "rest_framework_simplejwt.token_blacklist",
     'django.contrib.humanize',
     "payments",
     "reviews",
@@ -66,14 +66,13 @@ ROOT_URLCONF = "HotelMain.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [BASE_DIR/"templates"],
+        "DIRS": [],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
-                "accounts.context_processors.user_roles",
             ],
         },
     },
@@ -85,17 +84,14 @@ WSGI_APPLICATION = "HotelMain.wsgi.application"
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": "hoteldjango",
-        "USER": "postgres",
-        "PASSWORD": "138067sh",
-        "HOST": "localhost",
-        "PORT": 5432,
-    }
-}
-
+DATABASES = {"default": {
+    "ENGINE": "django.db.backends.postgresql",
+    "NAME": os.environ.get("PGDATABASE", "hotel"),
+    "USER": os.environ.get("PGUSER", ""),
+    "PASSWORD": os.environ.get("PGPASSWORD", ""),
+    "HOST": os.environ.get("PGHOST", ""),
+    "PORT": os.environ.get("PGPORT", ""),
+}}
 
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
@@ -140,9 +136,24 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 AUTH_USER_MODEL = 'accounts.Guest'
 
-# مسیر لاگین و ریدایرکت پیش‌فرض بعد از لاگین
-LOGIN_URL = '/accounts/login/'  # آدرس view لاگین (یا همونی که تو پروژه‌ت هست)
-LOGIN_REDIRECT_URL = '/'  # بعد از لاگین موفق، کجا بره
-
 MEDIA_ROOT = os.path.join(BASE_DIR , 'media')
 MEDIA_URL = '/media/'
+
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework_simplejwt.authentication.JWTAuthentication"],
+    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+}
+SIMPLE_JWT = {"ROTATE_REFRESH_TOKENS": True, "BLACKLIST_AFTER_ROTATION": True}
+SPECTACULAR_SETTINGS = {"TITLE": "Hotel API", "VERSION": "1.0", "SERVE_INCLUDE_SCHEMA": False}
+
+REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = {"sign_in":"20/min","reset":"5/min"}
+SIMPLE_JWT.update({"CHECK_REVOKE_TOKEN": True, "ISSUER": "sarv-house", "AUDIENCE": "sarv-hotel-api"})
+PASSWORD_RESET_TIMEOUT = 1800
+PUBLIC_WEB_ORIGIN = os.environ.get("PUBLIC_WEB_ORIGIN", "http://localhost:13000")
+EMAIL_BACKEND = os.environ.get("DJANGO_EMAIL_BACKEND", "django.core.mail.backends.locmem.EmailBackend")
+
+CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL", "amqp://guest:guest@localhost:5672//")
+CELERY_WORKER_PREFETCH_MULTIPLIER = 1
+CELERY_TASK_IGNORE_RESULT = True
+CELERY_BEAT_SCHEDULE = {"refresh-task-reminders":{"task":"staff.tasks.refresh_due_notices","schedule":300.0}}
