@@ -24,7 +24,7 @@ services:
       PGPASSWORD: ${HOTEL_DB_PASSWORD}
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set a local signing key}
       DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,api
-    command: sh -ec 'python manage.py migrate --noinput && exec python manage.py runserver 0.0.0.0:8000 --noreload'
+    command: sh -ec 'python manage.py migrate --noinput && exec python manage.py runserver 0.0.0.0:8000 --noreload --insecure'
     volumes: [hotel-media:/app/media]
     ports: ["127.0.0.1:${HOTEL_API_PORT:-18080}:8000"]
   web:
