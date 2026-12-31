@@ -1,3 +1,5 @@
+from secrets import token_urlsafe
+
 from django.test import TestCase
 from django.utils import timezone
 from datetime import timedelta
@@ -97,8 +99,12 @@ class TeamTests(TestCase):
         self.staff.account = None
         self.staff.save()
         path = "staff/%s/login" % self.staff.pk
-        self.post(path, dict(username="test-login", password="sample-2jd5&hjj"))
-        self.post(path, dict(username="test-login", password="sample-2jd5&hjj"), 400)
+        credentials = {"username": "test-login", "password": token_urlsafe(32)}
+        created = self.post(path, credentials)
+        account = Guest.objects.get(pk=created["account"])
+        self.assertTrue(account.check_password(credentials["password"]))
+        self.assertNotIn("password", created)
+        self.post(path, credentials, 400)
 
     def test_read_only_operational_access(self):
         role = self.post(
